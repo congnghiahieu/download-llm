@@ -161,11 +161,13 @@ The operation table shows the remaining jobs and shared caps for the selected ph
 The planner starts with one slot per operation and only adds slots if enough jobs remain and the disk and compute budgets permit it. Unknown disk capacity prevents scaling up and still requires confirmation before execution.
 JSON output also includes network estimates, capacity inputs, and both the configured and effective task limits.
 
-On WSL 2, the planner checks the Linux filesystem and the Windows drive backing its VHDX separately.
-For Docker Desktop with its WSL backend, it measures the daemon's guest filesystem and checks the Windows drive containing `docker_data.vhdx`.
+For Docker Engine on native Linux, the planner checks the filesystem containing `DockerRootDir` reported by the active local daemon.
+On WSL 2, the planner uses the same filesystem probe for Docker Engine running in the current distribution and separately checks the Windows drive backing its VHDX when `DockerRootDir` is on that VHDX.
+If the active daemon reports Docker Desktop on WSL 2, the planner instead measures Docker storage inside the `docker-desktop` distribution and checks the Windows drive containing `docker_data.vhdx`.
+The native probe assumes the daemon and CLI see the same filesystem; it does not check a separate containerd filesystem outside `DockerRootDir`.
 Paths already on a Windows-mounted drive are counted only on that drive. If Ubuntu, the Hugging Face cache, and Docker use the same Windows drive, their `*_host` roles share one budget and one headroom.
 Host estimates conservatively reserve space for task writes; deleting guest files does not imply that Windows gets the space back. Free bytes are rechecked before admitting each task.
-The probe uses read-only Windows interop with the WSL registry and Docker Desktop settings; unsupported layouts, disabled interop, or unreadable mounts are shown as `unknown` rather than substituted with the Linux root's free space.
+WSL backing-drive probes use read-only Windows interop with the WSL registry and, for Docker Desktop only, Docker Desktop settings; unsupported layouts, disabled interop, or unreadable mounts are shown as `unknown` rather than substituted with the Linux root's free space.
 
 In `pull_llm,push_docker`, file downloads and splits can overlap with image builds and pushes as soon as each group has its parts.
 Builds use an isolated context; newly published pinned models record Docker image digests in `state.json` and are ready for the receiving machine only after the complete manifest is saved.

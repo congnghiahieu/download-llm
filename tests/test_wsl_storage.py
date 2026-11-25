@@ -8,7 +8,9 @@ from pathlib import Path
 from threading import Event
 from unittest.mock import Mock, patch
 
-from src.planning import Estimate, PhasePlan
+from main import parse_args
+from src.planner_capacity import ResourceCapacity
+from src.planning import Estimate, PhasePlan, make_plan
 from src.scheduling import DEFAULT_LIMITS, DISK_HEADROOM, Device, Scheduler, Storage
 from src.wsl_storage import (
     DockerWslStorage,
@@ -29,6 +31,66 @@ class FixedStorage(Storage):
 
 
 class WslStorageTests(unittest.TestCase):
+    def test_plan_chooses_docker_storage_from_active_daemon(self) -> None:
+        cases = (
+            ("Linux native", False, "Ubuntu 24.04 LTS", False),
+            ("WSL native", True, "Ubuntu 24.04 LTS", False),
+            ("WSL Docker Desktop", True, "Docker Desktop", True),
+        )
+        wsl = Mock(spec=WslStorageProbe)
+        wsl.guest_host.return_value = FixedStorage("windows-ubuntu", 20 * DISK_HEADROOM)
+        wsl.docker_host.return_value = FixedStorage("windows-desktop", 30 * DISK_HEADROOM)
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.dict(
+                "os.environ",
+                {"DOCKER_CONTEXT": "", "DOCKER_HOST": "unix:///var/run/docker.sock"},
+            ),
+            patch("src.scheduling._docker_output") as docker_info,
+            patch.object(WslStorageProbe, "detect") as detect_wsl,
+            patch.object(
+                DockerWslStorage, "measure",
+                return_value=("docker-wsl:1", 10 * DISK_HEADROOM),
+            ),
+            patch("src.pipeline.model_snapshot", return_value=("a" * 40, [("a.bin", 2)])),
+            patch("src.planning.planning_cache_dir", return_value=None),
+            patch("src.planning.docker_uses_containerd_store", return_value=False),
+            patch(
+                "src.planning.measure_resources",
+                return_value=ResourceCapacity(2, 4 * DISK_HEADROOM),
+            ),
+        ):
+            weights = Path(tmp).resolve()
+            docker_root = weights / "custom-docker-root"
+            docker_root.mkdir()
+            args = parse_args([
+                "--phases", "pull_llm,push_docker",
+                "--model-weights-dir", str(weights),
+                "--huggingface-link", "https://huggingface.co/o/m",
+            ])
+            for name, is_wsl, daemon_os, is_desktop in cases:
+                with self.subTest(name=name):
+                    docker_info.return_value = f"{daemon_os}\n{docker_root}"
+                    detect_wsl.return_value = wsl if is_wsl else None
+                    plan = make_plan(args)
+
+                    self.assertEqual(plan.storage["docker"].path, docker_root)
+                    filesystems = {
+                        role: fs for fs in plan.output()["filesystems"] for role in fs["roles"]
+                    }
+                    self.assertIsNotNone(filesystems["docker"]["free_bytes"])
+                    if is_desktop:
+                        self.assertIsNot(filesystems["docker"], filesystems["weights"])
+                        self.assertEqual(filesystems["docker"]["free_bytes"], 10 * DISK_HEADROOM)
+                        self.assertIsNot(filesystems["docker_host"], filesystems["weights_host"])
+                        self.assertEqual(filesystems["docker_host"]["free_bytes"], 30 * DISK_HEADROOM)
+                    else:
+                        self.assertIs(filesystems["docker"], filesystems["weights"])
+                        if is_wsl:
+                            self.assertIs(filesystems["docker_host"], filesystems["weights_host"])
+                        else:
+                            self.assertNotIn("docker_host", filesystems)
+
     def test_registry_keeps_distribution_and_backing_path_paired(self) -> None:
         entries = _registry_entries(
             "HKEY_CURRENT_USER\\Software\\Lxss\\{1}\n"

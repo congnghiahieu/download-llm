@@ -1,0 +1,176 @@
+{
+  "model_name": "timesfm-3.0-pytorch",
+  "docker_repo_name": "timesfm-3.0-pytorch",
+  "repo_id": "google/timesfm-3.0-pytorch",
+  "revision": "main",
+  "url": "https://huggingface.co/google/timesfm-3.0-pytorch?utm_source=chatgpt.com",
+  "max_part_size_bytes": 5000000000,
+  "max_part_size": "5.00GB",
+  "max_docker_image_size_bytes": 5000000000,
+  "max_docker_image_size": "5.00GB",
+  "raw": [
+    {
+      "filename": ".gitattributes",
+      "path": "raw/.gitattributes",
+      "size_bytes": 1519,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "1.52KB",
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361"
+    },
+    {
+      "filename": "LICENSE",
+      "path": "raw/LICENSE",
+      "size_bytes": 7270,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.27KB",
+      "sha256": "3e36db7240d23adb6ac6d7d931892dcc5706a14a7d31581f08c35d2f25736dfd"
+    },
+    {
+      "filename": "README.md",
+      "path": "raw/README.md",
+      "size_bytes": 1436,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "1.44KB",
+      "sha256": "eb66e35dd67cc44dc711b18bc2b833d8f0fcd48892b7341042a5b4a36fc37228"
+    },
+    {
+      "filename": "config.json",
+      "path": "raw/config.json",
+      "size_bytes": 1273,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "1.27KB",
+      "sha256": "ff17bbc07b792c5a904cca265b8468579d736a4fe84981da25eb871b0a125bc6"
+    },
+    {
+      "filename": "model.safetensors",
+      "path": "raw/model.safetensors",
+      "size_bytes": 1322898824,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "1.32GB",
+      "sha256": "a7592b0a8432baee54483254e5647856911ce69e09d09a9bb65904b2d98f17da"
+    }
+  ],
+  "parts": [
+    {
+      "raw_filename": "README.md",
+      "index": 1,
+      "part_filename": "README-part0001.md",
+      "path": "parts/README-part0001.md",
+      "size_bytes": 1436,
+      "size": "1.44KB",
+      "sha256": "eb66e35dd67cc44dc711b18bc2b833d8f0fcd48892b7341042a5b4a36fc37228",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": ".gitattributes",
+      "index": 1,
+      "part_filename": ".gitattributes-part0001",
+      "path": "parts/.gitattributes-part0001",
+      "size_bytes": 1519,
+      "size": "1.52KB",
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "LICENSE",
+      "index": 1,
+      "part_filename": "LICENSE-part0001",
+      "path": "parts/LICENSE-part0001",
+      "size_bytes": 7270,
+      "size": "7.27KB",
+      "sha256": "3e36db7240d23adb6ac6d7d931892dcc5706a14a7d31581f08c35d2f25736dfd",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "config.json",
+      "index": 1,
+      "part_filename": "config-part0001.json",
+      "path": "parts/config-part0001.json",
+      "size_bytes": 1273,
+      "size": "1.27KB",
+      "sha256": "ff17bbc07b792c5a904cca265b8468579d736a4fe84981da25eb871b0a125bc6",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model.safetensors",
+      "index": 1,
+      "part_filename": "model-part0001.safetensors",
+      "path": "parts/model-part0001.safetensors",
+      "size_bytes": 1322898824,
+      "size": "1.32GB",
+      "sha256": "a7592b0a8432baee54483254e5647856911ce69e09d09a9bb65904b2d98f17da",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    }
+  ],
+  "dockerfiles": [
+    {
+      "index": 1,
+      "label": "part0001",
+      "dockerfile": "dockerfiles/Dockerfile.part0001",
+      "tag": "hieucien/timesfm-3.0-pytorch:part0001-12593f70a870fead13a71f4bf99373311d52573da7f8ddced261c056939d68a3",
+      "included_parts": [
+        ".gitattributes-part0001",
+        "LICENSE-part0001",
+        "README-part0001.md",
+        "config-part0001.json",
+        "model-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "removed": true,
+      "size_bytes": 2562271306,
+      "size": "2.56GB",
+      "digest": "sha256:b7ac4f3963c51424e001b5806566e7048614a7c9f812e88c9b83df4956288844"
+    }
+  ],
+  "restore": [],
+  "snapshot": {
+    "commit": "43046b85ec22d584a13f8098c2ed39c889e129c2",
+    "files": [
+      [
+        ".gitattributes",
+        1519
+      ],
+      [
+        "LICENSE",
+        7270
+      ],
+      [
+        "README.md",
+        1436
+      ],
+      [
+        "config.json",
+        1273
+      ],
+      [
+        "model.safetensors",
+        1322898824
+      ]
+    ]
+  },
+  "publication": {
+    "complete": true,
+    "commit": "43046b85ec22d584a13f8098c2ed39c889e129c2"
+  }
+}

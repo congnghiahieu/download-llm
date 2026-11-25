@@ -1,0 +1,149 @@
+{
+  "model_name": "timesfm-2.5-200m-transformers",
+  "docker_repo_name": "timesfm-2.5-200m-transformers",
+  "repo_id": "google/timesfm-2.5-200m-transformers",
+  "revision": "main",
+  "url": "https://huggingface.co/google/timesfm-2.5-200m-transformers?utm_source=chatgpt.com",
+  "max_part_size_bytes": 5000000000,
+  "max_part_size": "5.00GB",
+  "max_docker_image_size_bytes": 5000000000,
+  "max_docker_image_size": "5.00GB",
+  "raw": [
+    {
+      "filename": ".gitattributes",
+      "path": "raw/.gitattributes",
+      "size_bytes": 1519,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "1.52KB",
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361"
+    },
+    {
+      "filename": "README.md",
+      "path": "raw/README.md",
+      "size_bytes": 2396,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "2.40KB",
+      "sha256": "f449dbb1e046aa6437270f52fbdc604ef9808a5af8dbd9830a090784006a305d"
+    },
+    {
+      "filename": "config.json",
+      "path": "raw/config.json",
+      "size_bytes": 914,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "914B",
+      "sha256": "452ecae918f67b2e7d0f2892ab424d1876939e70d077db3708a4fe8ca03a7de5"
+    },
+    {
+      "filename": "model.safetensors",
+      "path": "raw/model.safetensors",
+      "size_bytes": 925187448,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "925.19MB",
+      "sha256": "b53f6d52114e2ad786890f3c4637ce05f580b7800d6e24401f88b398b76035ef"
+    }
+  ],
+  "parts": [
+    {
+      "raw_filename": ".gitattributes",
+      "index": 1,
+      "part_filename": ".gitattributes-part0001",
+      "path": "parts/.gitattributes-part0001",
+      "size_bytes": 1519,
+      "size": "1.52KB",
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "README.md",
+      "index": 1,
+      "part_filename": "README-part0001.md",
+      "path": "parts/README-part0001.md",
+      "size_bytes": 2396,
+      "size": "2.40KB",
+      "sha256": "f449dbb1e046aa6437270f52fbdc604ef9808a5af8dbd9830a090784006a305d",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "config.json",
+      "index": 1,
+      "part_filename": "config-part0001.json",
+      "path": "parts/config-part0001.json",
+      "size_bytes": 914,
+      "size": "914B",
+      "sha256": "452ecae918f67b2e7d0f2892ab424d1876939e70d077db3708a4fe8ca03a7de5",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model.safetensors",
+      "index": 1,
+      "part_filename": "model-part0001.safetensors",
+      "path": "parts/model-part0001.safetensors",
+      "size_bytes": 925187448,
+      "size": "925.19MB",
+      "sha256": "b53f6d52114e2ad786890f3c4637ce05f580b7800d6e24401f88b398b76035ef",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    }
+  ],
+  "dockerfiles": [
+    {
+      "index": 1,
+      "label": "part0001",
+      "dockerfile": "dockerfiles/Dockerfile.part0001",
+      "tag": "hieucien/timesfm-2.5-200m-transformers:part0001-bb37e8dcd0f196262dda432f49b7a1b94a57ee517ac8be58bbf679250994ba65",
+      "included_parts": [
+        ".gitattributes-part0001",
+        "README-part0001.md",
+        "config-part0001.json",
+        "model-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "removed": true,
+      "size_bytes": 1796603530,
+      "size": "1.80GB",
+      "digest": "sha256:679d1d762ad28eb6bd73c9d45376c2a6f612b79fa2c2c92fd0b3552e5321ddb0"
+    }
+  ],
+  "restore": [],
+  "snapshot": {
+    "commit": "5a9806b9b291fad9233b5249d88263f1846304d3",
+    "files": [
+      [
+        ".gitattributes",
+        1519
+      ],
+      [
+        "README.md",
+        2396
+      ],
+      [
+        "config.json",
+        914
+      ],
+      [
+        "model.safetensors",
+        925187448
+      ]
+    ]
+  },
+  "publication": {
+    "complete": true,
+    "commit": "5a9806b9b291fad9233b5249d88263f1846304d3"
+  }
+}

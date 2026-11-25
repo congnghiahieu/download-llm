@@ -252,7 +252,9 @@ def list_model_dirs(base_dir: Path | None = None) -> list[Path]:
     return sorted([path for path in root.iterdir() if (path / STATE_FILENAME).exists()])
 
 
-def resolve_model_alias(alias: str, base_dir: Path | None = None) -> str:
+def resolve_model_alias(
+    alias: str, base_dir: Path | None = None, *, include_invalid_folders: bool = False
+) -> str:
     root = base_dir or BASE_DIR
     wanted = alias.strip()
     if not wanted:
@@ -262,7 +264,9 @@ def resolve_model_alias(alias: str, base_dir: Path | None = None) -> str:
     for model_dir in list_model_dirs(root):
         try:
             state = load_state(model_dir)
-        except Exception:  # noqa: BLE001, S112 - invalid state must not fail alias scan
+        except Exception:  # noqa: BLE001 - invalid state must not fail alias scan
+            if include_invalid_folders and wanted_lower == model_dir.name.strip().lower():
+                matches.append(model_dir.name)
             continue
         candidates_ci = [
             str(state.get("model_name", "")).strip().lower(),

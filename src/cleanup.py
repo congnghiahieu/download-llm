@@ -7,6 +7,7 @@ import shutil
 import stat
 import subprocess
 import sys
+from collections.abc import Callable
 from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path
@@ -24,6 +25,7 @@ from src.naming import docker_pull_tag
 from src.sizes import human_size
 from src.state import (
     effective_base_dir,
+    get_model_names,
     load_state,
     model_lock,
     resolve_model_alias,
@@ -68,6 +70,9 @@ class CleanupPlan:
     snapshot: tuple[str, str] | None
     prefix: str | None
     state_error: str | None
+
+
+CleanupSelection = tuple[CleanupPlan, set[str]]
 
 
 def _location(root: Path, target: Path) -> os.stat_result | None:
@@ -295,13 +300,9 @@ def _inventory(
     return CleanupPlan(directory, items, state, snapshot, prefix, state_error)
 
 
-def make_cleanup_plan(
-    args: argparse.Namespace, selected: set[str] | None = None
-) -> CleanupPlan:
-    root = effective_base_dir(args)
-    name = args.model_name
+def resolve_cleanup_model(name: str, root: Path) -> str:
     try:
-        name = resolve_model_alias(name, root)
+        return resolve_model_alias(name, root)
     except ValueError as exc:
         direct = root / name
         if (
@@ -315,7 +316,20 @@ def make_cleanup_plan(
             )
         ):
             raise
-    return _inventory(root / name, getattr(args, "docker_pull_prefix", None), selected)
+    return name
+
+
+def make_cleanup_plans(
+    args: argparse.Namespace, selected: set[str] | None = None
+) -> list[CleanupPlan]:
+    root = effective_base_dir(args)
+    names = dict.fromkeys(
+        resolve_cleanup_model(alias, root) for alias in get_model_names(args)
+    )
+    if not names:
+        raise ValueError("Cleanup requires at least one model")
+    prefix = getattr(args, "docker_pull_prefix", None)
+    return [_inventory(root / name, prefix, selected) for name in names]
 
 
 def render_cleanup(plan: CleanupPlan, selected: set[str] | None = None) -> None:
@@ -530,14 +544,76 @@ def _require_inspected(plan: CleanupPlan, category: str) -> None:
         raise RuntimeError(f"Cannot clean {category}: {item.error}")
 
 
+def _validate_cleanup_batch(batch: list[CleanupSelection]) -> None:
+    shared: dict[tuple[str, str], Path] = {}
+    for plan, selected in batch:
+        if not selected or not selected.issubset(CATEGORIES):
+            raise ValueError("Select cleanup categories explicitly")
+        for category in sorted(selected):
+            try:
+                _require_inspected(plan, category)
+            except RuntimeError as exc:
+                raise RuntimeError(f"{plan.directory.name}: {exc}") from exc
+            for target in plan.items[category].targets:
+                if category == "hf-cache":
+                    keys = (("HF cache path", target.location),)
+                elif category == "images":
+                    keys = (
+                        ("Docker reference", target.location),
+                        ("Docker image", target.identity),
+                    )
+                else:
+                    continue
+                for kind, key in keys:
+                    owner = shared.setdefault((kind, key), plan.directory)
+                    if owner != plan.directory:
+                        raise RuntimeError(
+                            f"Selected models {owner.name!r} and {plan.directory.name!r} "
+                            f"share {kind} {key!r}; select it for only one model"
+                        )
+
+
+def apply_cleanup_batch(
+    batch: list[CleanupSelection], *, confirm: Callable[[], bool] | None = None
+) -> int:
+    _validate_cleanup_batch(batch)
+    if not batch or (confirm is not None and not confirm()):
+        return 0
+    for index, (plan, selected) in enumerate(batch):
+        try:
+            status = apply_cleanup(plan, selected)
+        except (OSError, RuntimeError, ValueError) as exc:
+            print(f"Cleanup failed for {plan.directory.name}: {exc}", file=sys.stderr)
+            status = 1
+        if status:
+            print(f"Cleanup incomplete: {plan.directory.name}", file=sys.stderr)
+            remaining = ", ".join(
+                pending.directory.name for pending, _ in batch[index + 1 :]
+            )
+            if remaining:
+                print(f"Cleanup not attempted: {remaining}", file=sys.stderr)
+            return status
+        print(f"Cleanup completed: {plan.directory.name}")
+    return 0
+
+
 def run_cleanup(args: argparse.Namespace) -> int:
     try:
         if not args.dry_run and not args.yes:
             raise ValueError("Cleanup requires --yes")
         selected = set(args.delete)
-        plan = make_cleanup_plan(args, selected or None)
-        render_cleanup(plan, selected or None)
-        return 0 if args.dry_run else apply_cleanup(plan, selected)
+        plans = make_cleanup_plans(args, selected or None)
+        for plan in plans:
+            render_cleanup(plan, selected or None)
+        batch = [(plan, selected) for plan in plans]
+        if args.dry_run:
+            if selected:
+                try:
+                    _validate_cleanup_batch(batch)
+                except RuntimeError as exc:
+                    print(f"Cleanup would be blocked: {exc}", file=sys.stderr)
+            return 0
+        return apply_cleanup_batch(batch)
     except (OSError, RuntimeError, ValueError) as exc:
         print(f"Cleanup failed: {exc}", file=sys.stderr)
         return 1

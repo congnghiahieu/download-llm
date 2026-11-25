@@ -75,7 +75,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument(
         "--list-models",
         action="store_true",
-        help="List models in the weights dir with 4-phase status and sizes.",
+        help="List models with 4-phase status and sizes; optionally filter by --model-name.",
     )
     parser.add_argument("--plan", action="store_true", help="Preview phase execution without writing data.")
     parser.add_argument(
@@ -97,14 +97,14 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         dest="huggingface_links",
         action="append",
         default=None,
-        help="Hugging Face model URL. Repeat the flag or comma-separate for parallel pull.",
+        help="Hugging Face model URL. Repeat the flag or comma-separate to select multiple models.",
     )
     parser.add_argument(
         "--model-name",
         dest="model_names",
         action="append",
         default=None,
-        help="Model name alias. Repeat the flag or comma-separate for parallel restore.",
+        help="Model name or alias. Repeat the flag or comma-separate to select multiple models.",
     )
     parser.add_argument("--revision")
     parser.add_argument("--docker-namespace", default=DEFAULT_DOCKER_NAMESPACE)
@@ -139,8 +139,16 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--destination-path", help="Absolute destination root; model folders are added beneath it.")
     parser.add_argument("--existing-destination", choices=("ask", "merge"),
                         help="Non-empty model folders: ask (default) or explicitly allow merge.")
-    parser.add_argument("--cleanup", action="store_true", help="Remove selected local model data, independently of phases.")
-    parser.add_argument("--delete", action="append", help=f"Cleanup categories (repeatable or comma-separated): {','.join(CATEGORIES)}.")
+    parser.add_argument(
+        "--cleanup",
+        action="store_true",
+        help="Remove selected local data for one or more models in input order, independently of phases.",
+    )
+    parser.add_argument(
+        "--delete",
+        action="append",
+        help=f"Cleanup categories for all selected models (repeatable or comma-separated): {','.join(CATEGORIES)}.",
+    )
     parser.add_argument("--yes", action="store_true", help="Explicitly authorize the selected cleanup.")
     parser.add_argument("--dry-run", action="store_true", help="Preview cleanup or transfer without changing data.")
     args = parser.parse_args(argv)
@@ -192,14 +200,17 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     from src.state import get_huggingface_links, get_model_names, split_multi_values
 
     args.huggingface_links = get_huggingface_links(args)
-    args.model_names = get_model_names(args)
+    model_names = get_model_names(args)
+    if args.list_models and args.model_names is not None and not model_names:
+        parser.error("--model-name requires at least one model alias")
+    args.model_names = model_names
     args.huggingface_link = (
         args.huggingface_links[0] if args.huggingface_links else None
     )
     args.model_name = args.model_names[0] if args.model_names else None
     if args.cleanup:
-        if len(args.model_names) != 1:
-            parser.error("--cleanup requires exactly one --model-name")
+        if not args.model_names:
+            parser.error("--cleanup requires at least one --model-name")
         args.delete = split_multi_values(args.delete)
         if set(args.delete) - set(CATEGORIES):
             parser.error(f"Invalid cleanup category; choose from {','.join(CATEGORIES)}")

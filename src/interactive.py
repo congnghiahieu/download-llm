@@ -27,6 +27,7 @@ from src.interactive_prompts import (
     prompt_keep_flags,
     prompt_links,
     prompt_model_names,
+    prompt_model_selection,
     prompt_output_format,
     prompt_phases,
     prompt_sizes,
@@ -149,7 +150,7 @@ def build_args(
 
 def run_interactive() -> int:
     from src.cli import execute
-    from src.listing import run_list_models
+    from src.listing import resolve_listing_model, run_list_models
 
     console = Console()
     console.print(
@@ -168,12 +169,20 @@ def run_interactive() -> int:
         if phases == ["transfer"]:
             return prompt_transfer(console, weights_dir)
         if phases is None:
+            selection = prompt_model_selection(
+                console,
+                False,
+                base_dir,
+                empty_action="list all",
+                resolve_alias=resolve_listing_model,
+            )
             output = prompt_output_format(console)
             return run_list_models(
                 argparse.Namespace(
                     list_models=True,
                     output=output,
                     model_weights_dir=weights_dir,
+                    model_names=list(selection.values()),
                 )
             )
         hf_token: str | None = None
@@ -280,41 +289,68 @@ def preview_plan(plan: PhasePlan) -> bool:
 
 
 def prompt_cleanup(console: Console, weights_dir: str) -> int:
-    from src.cleanup import CATEGORIES, apply_cleanup, make_cleanup_plan, render_cleanup
-    from src.interactive_prompts import show_available_models
+    from src.cleanup import (
+        CATEGORIES,
+        apply_cleanup_batch,
+        make_cleanup_plans,
+        render_cleanup,
+        resolve_cleanup_model,
+    )
 
-    show_available_models(console, Path(weights_dir))
-    name = Prompt.ask("Model name or alias (empty to cancel)", default="").strip()
-    if not name:
-        return 0
     try:
-        plan = make_cleanup_plan(argparse.Namespace(
-            model_name=name, model_weights_dir=weights_dir,
-            docker_pull_prefix=os.environ.get(DOCKER_PULL_PREFIX_ENV),
-        ))
-        render_cleanup(plan)
-        choices = {str(i): key for i, key in enumerate(CATEGORIES, 1) if plan.items[key].targets}
-        if not choices:
+        models = prompt_model_selection(
+            console,
+            False,
+            Path(weights_dir),
+            empty_action="cancel",
+            resolve_alias=resolve_cleanup_model,
+        )
+        if not models:
             return 0
-        selected: set[str] = set()
-        while True:
-            for index, key in choices.items():
-                print(f"  {index}. [{'x' if key in selected else ' '}] {key}")
-            choice = Prompt.ask("Toggle number(s), or Enter to finish", default="").strip()
-            if not choice:
-                break
-            toggles = dict.fromkeys(choice.replace(",", " ").split())
-            if not toggles or any(number not in choices for number in toggles):
-                print("Choose numbers from the available items.")
-                continue
-            selected.symmetric_difference_update(choices[number] for number in toggles)
-        if not selected:
-            return 0
-        render_cleanup(plan, selected)
-        return apply_cleanup(plan, selected) if Confirm.ask("Remove the selected local data?", default=False) else 0
+        plans = make_cleanup_plans(
+            argparse.Namespace(
+                model_names=list(models.values()),
+                model_weights_dir=weights_dir,
+                docker_pull_prefix=os.environ.get(DOCKER_PULL_PREFIX_ENV),
+            )
+        )
+        batch = []
+        for plan in plans:
+            render_cleanup(plan)
+            choices = {
+                str(i): key for i, key in enumerate(CATEGORIES, 1) if plan.items[key].targets
+            }
+            if choices and (selected := _prompt_cleanup_categories(choices)):
+                batch.append((plan, selected))
+        if batch:
+            console.print("Final cleanup preview (selected categories only):")
+        for plan, selected in batch:
+            render_cleanup(plan, selected)
+        return apply_cleanup_batch(
+            batch,
+            confirm=lambda: Confirm.ask(
+                f"Remove the selected local data for {len(batch)} model(s)?",
+                default=False,
+            ),
+        )
     except (OSError, RuntimeError, ValueError) as exc:
         print(f"Cleanup failed: {exc}")
         return 1
+
+
+def _prompt_cleanup_categories(choices: dict[str, str]) -> set[str]:
+    selected: set[str] = set()
+    while True:
+        for index, key in choices.items():
+            print(f"  {index}. [{'x' if key in selected else ' '}] {key}")
+        choice = Prompt.ask("Toggle number(s), or Enter to finish", default="").strip()
+        if not choice:
+            return selected
+        toggles = dict.fromkeys(choice.replace(",", " ").split())
+        if not toggles or any(number not in choices for number in toggles):
+            print("Choose numbers from the available items.")
+            continue
+        selected.symmetric_difference_update(choices[number] for number in toggles)
 
 
 def prompt_ssh_destination(console: Console) -> tuple[str, str, list[str]]:

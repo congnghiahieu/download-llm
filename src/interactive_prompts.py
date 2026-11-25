@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Callable
 from pathlib import Path
 
 from src.console import Confirm, Console, IntPrompt, Prompt, Table
@@ -39,9 +40,9 @@ def prompt_phases(console: Console) -> list[str] | None:
     table.add_row("1", FLOW_PULL_PUSH, "Download from HF and ship via Docker Hub")
     table.add_row("2", FLOW_RESTORE, "Pull from Docker Hub and restore files")
     table.add_row("3", "custom", "Enter phases manually, single phase allowed")
-    table.add_row("4", "list", "Show models with phase status and sizes")
+    table.add_row("4", "list", "Show all or selected models with phase status and sizes")
     table.add_row("5", "transfer", "Transfer restored models over SSH")
-    table.add_row("6", "cleanup", "Clean up selected local model data")
+    table.add_row("6", "cleanup", "Clean up selected local data for one or more models")
     table.add_row("7", f"{FLOW_RESTORE},{PHASE_DELIVER_LLM}", "Restore and deliver each verified file over SSH")
     table.add_row("8", PHASE_DELIVER_LLM, "Resume verified delivery without Docker")
     console.print(table)
@@ -140,33 +141,52 @@ def show_available_models(console: Console, base_dir: Path | None = None) -> Non
 def prompt_model_names(
     console: Console, require_complete: bool, base_dir: Path | None = None
 ) -> list[str]:
+    return list(prompt_model_selection(console, require_complete, base_dir))
+
+
+def prompt_model_selection(
+    console: Console,
+    require_complete: bool,
+    base_dir: Path | None = None,
+    *,
+    empty_action: str | None = None,
+    resolve_alias: Callable[[str, Path], str] | None = None,
+) -> dict[str, str]:
+    """Keep the first alias for each resolved model, in input order."""
     from src.state import (
         effective_base_dir,
         is_pull_push_complete,
         load_state,
         resolve_model_alias,
+        split_multi_values,
     )
 
     root = base_dir or effective_base_dir()
+    resolve = resolve_alias or resolve_model_alias
     show_available_models(console, root)
     console.print(
         "Enter model names or aliases. Accepts model_name, folder, "
         "docker_repo_name, repo_id, or url. "
         "Comma-separated allowed. Empty to finish."
     )
-    names: list[str] = []
+    names: dict[str, str] = {}
     while True:
         label = f"Model #{len(names) + 1}"
-        suffix = " (required)" if not names else " (empty to finish)"
+        if names:
+            suffix = " (empty to finish)"
+        elif empty_action:
+            suffix = f" (empty to {empty_action})"
+        else:
+            suffix = " (required)"
         raw = Prompt.ask(label + suffix, default="").strip()
         if not raw:
-            if not names:
+            if not names and not empty_action:
                 console.print("[red]At least one model is required.[/red]")
                 continue
             break
-        for part in [item.strip() for item in raw.split(",") if item.strip()]:
+        for part in split_multi_values([raw]):
             try:
-                resolved = resolve_model_alias(part, root)
+                resolved = resolve(part, root)
             except ValueError as exc:
                 console.print(f"[red]{exc}[/red]")
                 continue
@@ -182,8 +202,7 @@ def prompt_model_names(
                         "pull_llm and push_docker complete.[/red]"
                     )
                     continue
-            if resolved not in names:
-                names.append(resolved)
+            names.setdefault(resolved, part)
     return names
 
 

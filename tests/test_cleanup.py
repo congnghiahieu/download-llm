@@ -9,7 +9,7 @@ from contextlib import ExitStack, redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from src.cleanup import apply_cleanup, make_cleanup_plan
+from src.cleanup import apply_cleanup, make_cleanup_plans
 from src.cli import execute, parse_args
 from src.console import Console
 from src.huggingface import _hf_cache_paths, snapshot_cache_lock
@@ -58,8 +58,16 @@ class CleanupTests(unittest.TestCase):
             ]
         )
 
-    def write(self, name: str, data: bytes = b"1234") -> Path:
-        path = self.model / name
+    def add_model(self, name: str) -> Path:
+        model = self.root / name
+        state = make_initial_state(
+            name, f"org/{name}", "main", f"https://huggingface.co/org/{name}", 2, 2
+        )
+        save_state(model, state)
+        return model
+
+    def write(self, name: str, data: bytes = b"1234", *, model: Path | None = None) -> Path:
+        path = (model or self.model) / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
         return path
@@ -71,10 +79,11 @@ class CleanupTests(unittest.TestCase):
             ("--delete", "state", "--yes"),
             ("--delete", "dockerfiles", "--yes"),
             ("--phases", "pull_llm", "--dry-run"),
-            ("--model-name", "other", "--dry-run"),
         ):
             with self.subTest(flags=flags), self.assertRaises(SystemExit):
                 self.args(*flags)
+        with self.assertRaises(SystemExit):
+            parse_args(["--cleanup", "--dry-run"])
 
     def test_dry_run_measures_and_does_not_write(self) -> None:
         raw = self.write("raw/file.bin")
@@ -85,6 +94,52 @@ class CleanupTests(unittest.TestCase):
         self.assertEqual(raw.read_bytes(), b"1234")
         self.assertEqual((self.model / "state.json").read_bytes(), state)
         self.assertFalse((self.model / ".pipeline.lock").exists())
+
+    def test_cli_previews_and_cleans_multiple_models_in_input_order(self) -> None:
+        other = self.add_model("other")
+        raw_a = self.write("raw/file.bin")
+        raw_b = self.write("raw/file.bin", model=other)
+        part_b = self.write("parts/file.bin", model=other)
+        selection = ("--model-name", "org/other,org/model", "--delete", "raw")
+        self.assertEqual(execute(self.args(*selection, "--dry-run")), 0)
+        self.assertEqual(
+            [line for line in self.logs.getvalue().splitlines() if line.startswith("Local cleanup:")],
+            [f"Local cleanup: {self.model}", f"Local cleanup: {other}"],
+        )
+        self.assertTrue(raw_a.is_file() and raw_b.is_file())
+        self.assertFalse(any((model / ".pipeline.lock").exists() for model in (self.model, other)))
+
+        self.assertEqual(execute(self.args(*selection, "--yes")), 0)
+        self.assertFalse(raw_a.exists() or raw_b.exists())
+        self.assertTrue(part_b.is_file())
+        self.assertLess(self.logs.getvalue().index(f"Removed {raw_a.parent}"),
+                        self.logs.getvalue().index(f"Removed {raw_b.parent}"))
+
+    def test_cli_invalid_later_target_prevents_any_deletion(self) -> None:
+        raw = self.write("raw/file.bin")
+        other = self.add_model("other")
+        (other / "raw").symlink_to(raw.parent, target_is_directory=True)
+        for name, error in (("missing", "Invalid --model-name"), ("other", "Refusing symlink")):
+            with self.subTest(name=name):
+                args = self.args("--model-name", name, "--delete", "raw", "--yes")
+                self.assertEqual(execute(args), 1)
+                self.assertIn(error, self.errors.getvalue())
+                self.assertTrue(raw.is_file())
+
+    def test_runtime_failure_stops_later_models_and_reports_results(self) -> None:
+        locked = self.add_model("locked")
+        pending = self.add_model("pending")
+        raw_a = self.write("raw/file.bin")
+        raw_b = self.write("raw/file.bin", model=locked)
+        raw_c = self.write("raw/file.bin", model=pending)
+        args = self.args("--model-name", "locked,pending", "--delete", "raw", "--yes")
+        with model_lock(locked):
+            self.assertEqual(execute(args), 1)
+        self.assertFalse(raw_a.exists())
+        self.assertTrue(raw_b.is_file() and raw_c.is_file())
+        self.assertIn("Cleanup completed: model", self.logs.getvalue())
+        self.assertIn("Cleanup incomplete: locked", self.errors.getvalue())
+        self.assertIn("Cleanup not attempted: pending", self.errors.getvalue())
 
     def test_artifact_selections_keep_state_dockerfiles_and_restore_independent(
         self,
@@ -110,7 +165,7 @@ class CleanupTests(unittest.TestCase):
         with model_lock(self.model):
             self.assertEqual(execute(args), 1)
             self.assertIn("owns this model directory", self.errors.getvalue())
-        preview = make_cleanup_plan(args)
+        (preview,) = make_cleanup_plans(args)
         raw.write_bytes(b"changed")
         with self.assertRaisesRegex(RuntimeError, "changed since preview"):
             apply_cleanup(preview, {"raw"})
@@ -145,6 +200,42 @@ class CleanupTests(unittest.TestCase):
         (self.model / "raw").symlink_to(outside, target_is_directory=True)
         self.assertEqual(execute(self.args("--delete", "raw", "--yes")), 1)
         self.assertTrue(payload.is_file())
+
+    def test_shared_snapshot_cache_blocks_batch_before_deletion(self) -> None:
+        other = self.add_model("other")
+        state = load_state(other)
+        state.update(repo_id=self.repo, snapshot=self.state["snapshot"])
+        save_state(other, state)
+        cache = _hf_cache_paths(self.repo, self.commit, "file.bin")[0]
+        cache.parent.mkdir(parents=True)
+        cache.write_bytes(b"12")
+        raw = self.write("raw/file.bin")
+        selection = ("--model-name", "other", "--delete", "raw,hf-cache")
+        self.assertEqual(execute(self.args(*selection, "--dry-run")), 0)
+        self.assertIn("Cleanup would be blocked:", self.errors.getvalue())
+        self.assertIn("'model' and 'other' share HF cache path", self.errors.getvalue())
+        self.assertTrue(cache.is_file() and raw.is_file())
+        self.errors.truncate(0)
+        self.errors.seek(0)
+        self.assertEqual(execute(self.args(*selection, "--yes")), 1)
+        self.assertIn("'model' and 'other' share HF cache path", self.errors.getvalue())
+        self.assertTrue(cache.is_file() and raw.is_file())
+
+    def test_shared_docker_image_blocks_batch_even_with_distinct_refs(self) -> None:
+        other = self.add_model("other")
+        for model in (self.model, other):
+            state = load_state(model)
+            state["dockerfiles"] = [{"tag": f"org/{model.name}:part0001"}]
+            save_state(model, state)
+
+        def docker(*command: str) -> subprocess.CompletedProcess[str]:
+            self.assertEqual(command[:2], ("image", "inspect"))
+            return subprocess.CompletedProcess(command, 0, "sha256:shared 500", "")
+
+        with patch("src.cleanup._docker_local"), patch("src.cleanup._docker", side_effect=docker):
+            args = self.args("--model-name", "other", "--delete", "images", "--yes")
+            self.assertEqual(execute(args), 1)
+        self.assertIn("'model' and 'other' share Docker image", self.errors.getvalue())
 
     def test_partial_failure_keeps_state_aligned_with_each_path(self) -> None:
         import shutil
@@ -229,16 +320,34 @@ class CleanupTests(unittest.TestCase):
         raw = self.write("raw/file.bin")
         part = self.write("parts/file-part0001.bin")
         with (
-            patch("src.interactive.Prompt.ask", side_effect=["model", ""]),
+            patch("src.interactive.Prompt.ask", side_effect=["model", "", ""]),
             patch("src.interactive.Confirm.ask") as confirm,
         ):
             self.assertEqual(prompt_cleanup(Console(), str(self.root)), 0)
         confirm.assert_not_called()
         self.assertTrue(raw.exists())
         with (
-            patch("src.interactive.Prompt.ask", side_effect=["model", "1", ""]),
+            patch("src.interactive.Prompt.ask", side_effect=["model", "", "1", ""]),
             patch("src.interactive.Confirm.ask", return_value=True),
         ):
             self.assertEqual(prompt_cleanup(Console(), str(self.root)), 0)
         self.assertFalse(raw.exists())
         self.assertTrue(part.exists())
+
+    def test_interactive_selects_categories_per_model_and_confirms_once(self) -> None:
+        other = self.add_model("other")
+        raw_a = self.write("raw/file.bin")
+        part_a = self.write("parts/file.bin")
+        raw_b = self.write("raw/file.bin", model=other)
+        part_b = self.write("parts/file.bin", model=other)
+        for approved in (False, True):
+            with (
+                patch("src.interactive.Prompt.ask", side_effect=["org/model,other", "model", "", "1", "", "2", ""]),
+                patch("src.interactive.Confirm.ask", return_value=approved) as confirm,
+            ):
+                self.assertEqual(prompt_cleanup(Console(), str(self.root)), 0)
+            confirm.assert_called_once()
+            self.assertFalse(confirm.call_args.kwargs["default"])
+            self.assertEqual(raw_a.exists(), not approved)
+            self.assertEqual(part_b.exists(), not approved)
+            self.assertTrue(part_a.is_file() and raw_b.is_file())

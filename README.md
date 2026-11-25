@@ -12,18 +12,26 @@ Download Hugging Face model files, split them into disk-friendly parts, push tho
 
 ### Clean up local model data
 
-Select workflow 6 in interactive mode to inspect each available category, toggle the ones to remove, and confirm the selection. For the CLI, preview first, then explicitly pass `--delete` and `--yes` to delete:
+Select workflow 6 in interactive mode, enter model names or aliases one at a time or comma-separated, and press Enter to finish selecting models.
+Choose categories separately for each model, review the combined preview, then confirm once for the whole batch.
+For the CLI, preview first, then explicitly pass `--delete` and `--yes` to delete:
 
 ```bash
-python3 main.py --cleanup --model-name MyModel --dry-run
-python3 main.py --cleanup --model-name MyModel --delete raw,parts,hf-cache --yes
+python3 main.py --cleanup --model-name ModelA,ModelB --dry-run
+python3 main.py --cleanup --model-name ModelA --model-name ModelB --delete raw,parts --yes
 ```
 
-1. Cleanup targets one model and supports `--model-weights-dir` / `MODEL_WEIGHTS_DIR`. Categories are `raw`, `parts`, `images`, `extracted`, `restored`, and `hf-cache`; `extracted` removes only `extracted/parts`, not `extracted/restored`.
+1. Cleanup supports `--model-weights-dir` / `MODEL_WEIGHTS_DIR` and processes models sequentially in input order, with equivalent aliases counted once.
+   CLI `--delete` applies the same categories to every selected model; omitting it in a dry run previews all categories.
+   Categories are `raw`, `parts`, `images`, `extracted`, `restored`, and `hf-cache`; `extracted` removes only `extracted/parts`, not `extracted/restored`.
 2. Preview inspects actual paths and local Docker references and reports their sizes. Shared Docker layers and hard-linked files mean the reported sizes are not guaranteed disk savings. Image cleanup requires a local Docker socket and never forces deletion, prunes Docker data, or contacts the registry.
 3. `hf-cache` includes the model's `raw/.cache/huggingface` directory and exact files for its pinned snapshot under `DOWNLOAD_LLM_CACHE` (default `~/.cache/download-llm/hf`), including unfinished downloads. Removing `raw` also removes the nested cache. Global Hugging Face Hub and Xet caches are not removed.
 4. Cleanup refuses to delete while the model's pipeline is active, or while another download uses the shared snapshot cache being deleted. It retains `state.json`, Dockerfiles, and publication metadata; statuses such as `push_docker: done` do not imply that local images are still present.
 5. To recover local data, rerun the relevant phase with the original settings. Use `pull_llm --keep-raw` for raw files, `pull_llm,push_docker` if unpublished images need missing parts, or `restore_llm` for restored files. The pipeline reuses valid artifacts, uses the pinned commit or Docker digest when it needs to fetch, and skips images already published. Legacy states without the pins required to reproduce deleted data do not silently fall back to a movable reference.
+6. Before deleting, cleanup checks all selected categories and rejects shared HF cache paths or Docker images selected for more than one model.
+   Passing `--delete` with `--dry-run` also reports blockers for those categories without deleting anything.
+   Select the shared category for only one model; deleting a shared resource can still affect other models that use it.
+   A failure during deletion stops the batch, reports which models completed or were not attempted, and does not undo earlier deletions.
 
 ### Transfer restored models over SSH
 
@@ -123,6 +131,9 @@ DOWNLOAD_LLM_SSH_TEST_IMAGE=download-llm-openssh-test uv run python -m unittest 
 
 ## List models
 
+Select workflow 4 in interactive mode and enter model names or aliases to filter the report, or leave the selection empty to list all models.
+In the CLI, omit `--model-name` to list all models or use comma-separated values or repeated flags to filter either output format.
+
 ```bash
 # Rich table with model name, 4-phase done or pending status, raw file count, raw size est, image count, and image size.
 uv run python main.py --list-models
@@ -131,6 +142,7 @@ uv run python main.py --list-models
 ```bash
 # JSON output for scripts, same fields plus byte counts and unknown image count.
 uv run python main.py --list-models --output json
+uv run python main.py --list-models --model-name ModelA,ModelB --output json
 ```
 
 ```bash

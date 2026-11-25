@@ -133,9 +133,9 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--keep-local", action="store_true", help="Keep restored files after deliver_llm verifies them remotely.")
     parser.add_argument("--transfer-models", action="store_true",
                         help="Transfer restored model payloads over SSH, independently of phases.")
-    parser.add_argument("--ssh-host", help="SSH config alias or username@hostname.")
+    parser.add_argument("--ssh-host", help="SSH config alias or username@hostname. OpenSSH prompts on a terminal if needed.")
     parser.add_argument("--ssh-option", action="append", default=[],
-                        help="Repeatable OpenSSH option, e.g. Port=2222 or ProxyJump=bastion.")
+                        help="Repeatable OpenSSH option, e.g. Port=2222 or ProxyJump=bastion. Use BatchMode=yes for no prompts.")
     parser.add_argument("--destination-path", help="Absolute destination root; model folders are added beneath it.")
     parser.add_argument("--existing-destination", choices=("ask", "merge"),
                         help="Non-empty model folders: ask (default) or explicitly allow merge.")
@@ -275,8 +275,14 @@ def _execute_work(args: argparse.Namespace) -> int:
     if not authorized:
         return 1
     if PHASE_DELIVER_LLM in args.phases:
+        from src.delivery import DeliverySetupError
+
         forecast = DeliveryDiskForecast(plan) if PHASE_RESTORE_LLM in args.phases else None
-        run_models(plan.models, plan.max_workers, plan.scheduler(), forecast)
+        try:
+            run_models(plan.models, plan.max_workers, plan.scheduler(), forecast)
+        except DeliverySetupError as exc:
+            logger.error("%s", exc)
+            return 1
     else:
         run_models(plan.models, plan.max_workers, plan.scheduler())
     return 0

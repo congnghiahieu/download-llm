@@ -8,16 +8,18 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from contextlib import nullcontext
 from pathlib import Path
 from threading import Event
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
-from src.cli import parse_args
-from src.delivery import Receiver, file_stamp, run_with_retry
+from src.cli import execute, parse_args
+from src.delivery import DeliverySetupError, Receiver, file_stamp, run_with_retry
 from src.delivery_remote import META, receive
 from src.pipeline import run_models
 from src.planning import DeliveryDiskForecast, _backlog_peak, make_plan
 from src.scheduling import DISK_HEADROOM
+from src.ssh import SSHConnection, SSHConnectionLost
 from src.state import expected_restored_path, make_initial_state, save_state
 
 
@@ -28,6 +30,11 @@ class DeliveryTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.weights = self.root / "weights"
         self.destination = self.root / "destination's space"
+        self.connection = Mock(spec=SSHConnection, host="local", transport=["ssh"])
+        self.connection.is_open.return_value = True
+        connection = patch("src.pipeline.delivery_connection", return_value=nullcontext(self.connection))
+        self.delivery_connection = connection.start()
+        self.addCleanup(connection.stop)
 
     def manifest(self, model, files, *, staged=()):
         directory = self.weights / model
@@ -222,13 +229,37 @@ class DeliveryTests(unittest.TestCase):
         ):
             parse_args(["--phases", "restore_llm", "--keep-local"])
 
+    def test_delivery_preflight_failure_prevents_model_work(self):
+        self.manifest("m", {"weights.bin": b"weights"})
+        args = self.args("m", "pull_dockerhub,restore_llm,deliver_llm")
+        self.delivery_connection.side_effect = DeliverySetupError("Destination not writable")
+        with (
+            patch("src.planning.docker_storage", return_value=self.root),
+            patch("src.pipeline.ModelPipeline.start") as start,
+            patch("src.pipeline.run_docker") as docker,
+            patch("src.cli.validate_execution_prereqs"),
+            patch("src.planning.PhasePlan.authorize_run", return_value=True),
+            self.assertLogs("download_llm", level="ERROR") as logs,
+        ):
+            self.assertEqual(execute(args), 1)
+        self.assertIn("Destination not writable", "\n".join(logs.output))
+        self.delivery_connection.assert_called_once()
+        start.assert_not_called()
+        docker.assert_not_called()
+
+    def test_delivery_plan_does_not_connect(self):
+        self.manifest("m", {"weights.bin": b"weights"})
+        with patch("sys.stdout", new_callable=io.StringIO):
+            self.assertEqual(execute(self.args("m", "deliver_llm", "--plan")), 0)
+        self.delivery_connection.assert_not_called()
+
     def test_transfer_failure_does_not_stop_restore(self):
         directory = self.manifest("m", {"first": b"a", "second": b"bb"})
         delivery_started = Event()
 
         def failed_copy(*_args):
             delivery_started.set()
-            raise RuntimeError("link down")
+            raise SSHConnectionLost("link down; rerun to resume delivery")
 
         def pull(command):
             if command[1].endswith(":1"):
@@ -247,7 +278,7 @@ class DeliveryTests(unittest.TestCase):
             patch("src.pipeline.extract_image_parts", side_effect=extract),
             patch("src.pipeline.remove_local_image"),
             patch.object(Receiver, "inspect", return_value=(False, set())),
-            patch.object(Receiver, "file", side_effect=failed_copy),
+            patch.object(Receiver, "file", side_effect=failed_copy) as send,
             self.assertLogs("download_llm", level="INFO") as logs,
         ):
             plan = make_plan(self.args("m", "pull_dockerhub,restore_llm,deliver_llm"))
@@ -260,6 +291,7 @@ class DeliveryTests(unittest.TestCase):
                 )
         self.assertIn("Restore [m]: done (2/2 files)", "\n".join(logs.output))
         self.assertIn("Delivery [m]: incomplete", "\n".join(logs.output))
+        send.assert_called_once()
         self.assertEqual(
             (directory / expected_restored_path("first")).read_bytes(), b"a"
         )
@@ -326,11 +358,16 @@ class DeliveryTests(unittest.TestCase):
                 side_effect=[connection, connection, success],
             ) as run,
         ):
-            self.assertEqual(run_with_retry(["ssh"]), "done")
+            self.assertEqual(run_with_retry(["ssh"], connection=self.connection), "done")
             self.assertEqual(run.call_count, 3)
         with patch("src.delivery.subprocess.run", side_effect=auth) as run:
             with self.assertRaisesRegex(RuntimeError, "Permission denied"):
-                run_with_retry(["ssh"])
+                run_with_retry(["ssh"], connection=self.connection)
+            run.assert_called_once()
+        self.connection.is_open.return_value = False
+        with patch("src.delivery.subprocess.run", side_effect=connection) as run:
+            with self.assertRaisesRegex(SSHConnectionLost, "rerun to resume delivery"):
+                run_with_retry(["ssh"], connection=self.connection)
             run.assert_called_once()
 
     def test_forecast_frees_only_a_whole_completed_file(self):

@@ -10,7 +10,7 @@ import time
 from collections import defaultdict
 from collections.abc import Callable, Iterator
 from concurrent.futures import FIRST_COMPLETED, Future, wait
-from contextlib import ExitStack, closing, nullcontext
+from contextlib import ExitStack, closing
 from dataclasses import dataclass, field
 from functools import cached_property, partial
 from pathlib import Path
@@ -27,7 +27,12 @@ from src.constants import (
     RAW_DIRNAME,
     STATE_FILENAME,
 )
-from src.delivery import Delivery, previously_delivered, validate_delivery
+from src.delivery import (
+    Delivery,
+    delivery_connection,
+    previously_delivered,
+    validate_delivery,
+)
 from src.docker import (
     _expected_docker_entries,
     build_isolated_image,
@@ -874,10 +879,12 @@ def run_models(
         )
 
     # A single coordinator commits all state transitions, even for different models.
-    delivery = Delivery(scheduler.mark_change) if any(model.delivering for model in models) else None
-    delivery_context = closing(delivery) if delivery is not None else nullcontext()
     forecast_interval = 30 if forecast is not None else None
-    with ExitStack() as locks, closing(scheduler), delivery_context:
+    with ExitStack() as locks, closing(scheduler), ExitStack() as services:
+        delivery = None
+        if args := next((model.args for model in models if model.delivering), None):
+            connection = services.enter_context(delivery_connection(args))
+            delivery = services.enter_context(closing(Delivery(scheduler.mark_change, connection)))
         while True:
             generation = scheduler.generation
             if delivery is not None:

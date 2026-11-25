@@ -320,6 +320,7 @@ def prompt_cleanup(console: Console, weights_dir: str) -> int:
 def prompt_ssh_destination(console: Console) -> tuple[str, str, list[str]]:
     host = Prompt.ask("SSH host (username@hostname or config alias)").strip()
     destination = Prompt.ask("Absolute destination path on server").strip()
+    console.print("No key file required if the server accepts passwords: OpenSSH will prompt after you start, if needed. Use BatchMode=yes to disable prompts.")
     options = []
     while True:
         option = Prompt.ask("SSH option (Key=Value, empty to finish)", default="").strip()

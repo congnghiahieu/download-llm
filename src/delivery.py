@@ -10,8 +10,9 @@ import shutil
 import stat
 import subprocess
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from concurrent.futures import Future, ThreadPoolExecutor
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -19,13 +20,18 @@ from typing import TYPE_CHECKING, Any
 from src.delivery_remote import META, SUFFIX
 from src.files import path_matches
 from src.run_logging import logger
+from src.ssh import SSHConnection, SSHConnectionLost, ssh_connection, ssh_options
 from src.state import expected_restored_path
-from src.transfer import normalize_destination, ssh_options
+from src.transfer import normalize_destination
 
 if TYPE_CHECKING:
     from src.pipeline import ModelPipeline, Record
 
 FileStamp = tuple[int, int, int, int, int]
+
+
+class DeliverySetupError(RuntimeError):
+    pass
 
 
 def file_stamp(path: Path) -> FileStamp:
@@ -102,7 +108,17 @@ def _transient(exc: subprocess.CalledProcessError) -> bool:
     )
 
 
-def run_with_retry(command: list[str], data: bytes | None = None) -> str:
+def _check_delivery_connection(connection: SSHConnection, cause: Exception) -> None:
+    if not connection.is_open():
+        raise SSHConnectionLost(
+            f"SSH connection to {connection.host} was lost; rerun to resume delivery"
+        ) from cause
+
+
+def run_with_retry(
+    command: list[str], data: bytes | None = None, *,
+    connection: SSHConnection, timeout: int = 6 * 3600,
+) -> str:
     for attempt in range(3):
         try:
             result = subprocess.run(
@@ -110,10 +126,16 @@ def run_with_retry(command: list[str], data: bytes | None = None) -> str:
                 input=data or b"",
                 capture_output=True,
                 check=True,
-                timeout=6 * 3600,
+                timeout=timeout,
             )
             return result.stdout.decode()
+        except subprocess.TimeoutExpired as exc:
+            _check_delivery_connection(connection, exc)
+            raise RuntimeError(
+                f"{command[0]} exceeded the delivery command timeout"
+            ) from None
         except subprocess.CalledProcessError as exc:
+            _check_delivery_connection(connection, exc)
             stderr = (exc.stderr or b"").decode(errors="replace").strip()
             failure = subprocess.CalledProcessError(
                 exc.returncode, command[0], stderr=stderr
@@ -128,41 +150,47 @@ def run_with_retry(command: list[str], data: bytes | None = None) -> str:
                 attempt + 1,
                 stderr,
             )
-        except subprocess.TimeoutExpired:
-            raise RuntimeError(
-                f"{command[0]} exceeded the delivery command timeout"
-            ) from None
         time.sleep(2**attempt)
     raise AssertionError("Unreachable retry state")
 
 
+def receiver_source() -> str:
+    return Path(__file__).with_name("delivery_remote.py").read_text(encoding="utf-8")
+
+
+@contextmanager
+def delivery_connection(args: argparse.Namespace) -> Iterator[SSHConnection]:
+    host = args.ssh_host
+    root = normalize_destination(args.destination_path)
+    with ExitStack() as stack:
+        try:
+            if not shutil.which("rsync") or not shutil.which("ssh"):
+                raise RuntimeError("deliver_llm requires local rsync and the OpenSSH client")
+            options = [
+                *ssh_options(host, args.ssh_option),
+                "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=15",
+                "-o", "ServerAliveCountMax=3",
+            ]
+            logger.info("Checking SSH delivery destination %s:%s", host, root)
+            connection = stack.enter_context(ssh_connection(host, options))
+            command = (
+                "command -v rsync >/dev/null || { echo 'Delivery receiver: remote rsync is required' >&2; exit 1; }; "
+                "command -v python3 >/dev/null || { echo 'Delivery receiver: remote python3 is required' >&2; exit 1; }; "
+                + shlex.join(["python3", "-c", receiver_source(), "preflight", root])
+            )
+            run_with_retry([*connection.transport, host, command], connection=connection, timeout=60)
+        except (OSError, RuntimeError) as exc:
+            raise DeliverySetupError(f"Delivery preflight failed for {host}:{root}: {exc}") from exc
+        yield connection
+
+
 class Receiver:
-    def __init__(self, model: ModelPipeline) -> None:
-        args = model.args
+    def __init__(self, model: ModelPipeline, connection: SSHConnection) -> None:
+        self.connection = connection
         self.name = model.name
-        self.root = normalize_destination(args.destination_path)
-        self.host = args.ssh_host
-        self.transport = [
-            "ssh",
-            "-T",
-            "-o",
-            "BatchMode=yes",
-            "-o",
-            "RequestTTY=no",
-            "-o",
-            "RemoteCommand=none",
-            "-o",
-            "SessionType=default",
-            "-o",
-            "ConnectTimeout=15",
-            "-o",
-            "ServerAliveInterval=15",
-            "-o",
-            "ServerAliveCountMax=3",
-            "-o",
-            "ForkAfterAuthentication=no",
-            *ssh_options(self.host, args.ssh_option),
-        ]
+        self.root = normalize_destination(model.args.destination_path)
+        self.host = connection.host
+        self.transport = connection.transport
         self.manifest = json.dumps(
             {
                 raw["filename"]: [raw["size_bytes"], raw["sha256"]]
@@ -172,9 +200,7 @@ class Receiver:
             separators=(",", ":"),
         ).encode()
         self.identity = hashlib.sha256(self.manifest).hexdigest()
-        self.source = (
-            Path(__file__).with_name("delivery_remote.py").read_text(encoding="utf-8")
-        )
+        self.source = receiver_source()
 
     def command(self, op: str, *args: str) -> str:
         return shlex.join(
@@ -191,18 +217,10 @@ class Receiver:
         )
 
     def inspect(self) -> tuple[bool, set[str]]:
-        if not shutil.which("rsync") or not shutil.which("ssh"):
-            raise RuntimeError(
-                "deliver_llm requires local rsync and the OpenSSH client"
-            )
         stdout = run_with_retry(
-            [
-                *self.transport,
-                self.host,
-                "command -v rsync >/dev/null || { echo 'deliver_llm requires remote rsync' >&2; exit 1; }; "
-                + self.command("inspect"),
-            ],
+            [*self.transport, self.host, self.command("inspect")],
             self.manifest,
+            connection=self.connection,
         )
         result = json.loads(stdout)
         return result["published"], set(result["verified"])
@@ -239,17 +257,20 @@ class Receiver:
                 "--",
                 str(path.absolute()),
                 f"{self.host}:download-llm-partial",
-            ]
+            ],
+            connection=self.connection,
         )
         run_with_retry(
             [*self.transport, self.host, self.command("verify", raw["filename"])],
             self.manifest,
+            connection=self.connection,
         )
         return stamp
 
     def publish(self) -> None:
         run_with_retry(
-            [*self.transport, self.host, self.command("publish")], self.manifest
+            [*self.transport, self.host, self.command("publish")], self.manifest,
+            connection=self.connection,
         )
 
 
@@ -267,8 +288,10 @@ class Target:
 class Delivery:
     """Dispatch independently of restore limits; commit receipts on the coordinator."""
 
-    def __init__(self, notify: Callable[[], None]) -> None:
+    def __init__(self, notify: Callable[[], None], connection: SSHConnection) -> None:
         self.notify = notify
+        self.connection = connection
+        self.connection_failure: SSHConnectionLost | None = None
         self.worker = ThreadPoolExecutor(max_workers=1)
         self.targets: dict[str, Target] = {}
         self.failures: dict[str, Exception] = {}
@@ -283,7 +306,10 @@ class Delivery:
 
     def add(self, model: ModelPipeline) -> None:
         try:
-            self.targets[model.name] = Target(model, Receiver(model))
+            target = Target(model, Receiver(model, self.connection))
+            self.targets[model.name] = target
+            if self.connection_failure is not None:
+                target.failure = self.failures[model.name] = self.connection_failure
         except (OSError, ValueError) as exc:
             self.failures[model.name] = exc
             logger.error("Delivery setup failed [%s]: %s", model.name, exc)
@@ -339,10 +365,15 @@ class Delivery:
         except Exception as exc:  # noqa: BLE001 - isolate delivery from pull/restore
             target.failure = self.failures[model.name] = exc
             logger.error("Delivery failed [%s] (%s): %s", model.name, op, exc)
+            if isinstance(exc, SSHConnectionLost):
+                self.connection_failure = exc
+                for pending in self.targets.values():
+                    if not pending.published and pending.failure is None:
+                        pending.failure = self.failures[pending.model.name] = exc
         return True
 
     def submit_next(self) -> bool:
-        if self.running is not None:
+        if self.running is not None or self.connection_failure is not None:
             return False
         candidates: list[tuple[int, Target, Record, Path]] = []
         publish: list[Target] = []

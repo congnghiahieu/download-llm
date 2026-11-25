@@ -4,18 +4,15 @@ from __future__ import annotations
 
 import argparse
 import posixpath
-import re
 import shlex
 import shutil
 import subprocess
 import sys
-import tempfile
-from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
 from pathlib import Path
 
 from src.console import Prompt
+from src.ssh import SSHSetupError, ssh_connection, ssh_options
 from src.state import effective_base_dir, load_state, phase_status, resolve_model_names
 
 
@@ -43,39 +40,6 @@ def validate_sources(args: argparse.Namespace) -> list[tuple[str, Path]]:
             raise ValueError(f"Symlinks are not supported in restored payload: {source}")
         sources.append((name, source.resolve()))
     return sources
-
-
-def ssh_options(host: str, options: list[str]) -> list[str]:
-    if not host or host.startswith("-") or any(c.isspace() for c in host):
-        raise ValueError("Invalid SSH host; use username@hostname or an SSH alias")
-    result = []
-    for option in options:
-        key = re.split(r"[=\s]", option.strip(), maxsplit=1)[0].lower()
-        if key in {"controlmaster", "controlpath", "controlpersist", "sessiontype",
-                   "remotecommand", "requesttty", "forkafterauthentication"}:
-            raise ValueError(f"SSH option managed by transfer: {key}")
-        result.extend(["-o", option])
-    return result
-
-
-@contextmanager
-def ssh_connection(host: str, options: list[str]) -> Iterator[list[str]]:
-    with tempfile.TemporaryDirectory(prefix="download-llm-ssh-") as directory:
-        common = ["ssh", "-o", f"ControlPath={directory}/socket",
-                  "-o", "ControlPersist=no", "-o", "RequestTTY=no",
-                  "-o", "RemoteCommand=none"]
-        transport = [*common, "-o", "ControlMaster=no", "-o", "SessionType=default",
-                     "-o", "ForkAfterAuthentication=no", *options]
-        master = [*common, "-o", "SessionType=none", "-M", "-f", *options, host]
-        try:
-            # Foreground authentication inherits the terminal, including MFA and
-            # host-key prompts. Only OpenSSH backgrounds itself after success.
-            subprocess.run(master, check=True)
-            yield transport
-        finally:
-            subprocess.run([*transport, "-O", "exit", host],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                           check=False)
 
 
 def remote(transport: list[str], host: str, command: str) -> subprocess.CompletedProcess[str]:
@@ -175,7 +139,8 @@ def run_transfer(args: argparse.Namespace) -> int:
         normalize_destination(args.destination_path)
         if not shutil.which("ssh"):
             raise ValueError("OpenSSH client 'ssh' is required")
-        with ssh_connection(args.ssh_host, options) as transport:
+        with ssh_connection(args.ssh_host, options) as connection:
+            transport = connection.transport
             available = remote(transport, args.ssh_host,
                                "if command -v rsync >/dev/null 2>&1; then printf rsync; fi").stdout
             backend = "rsync" if shutil.which("rsync") and available == "rsync" else "scp"
@@ -203,7 +168,7 @@ def run_transfer(args: argparse.Namespace) -> int:
             print(f"{'Dry-run' if args.dry_run else 'Transfer'}: "
                   f"{sum(results)} succeeded, {len(results) - sum(results)} failed")
             return 0 if all(results) else 1
-    except (ValueError, OSError, subprocess.CalledProcessError, EOFError) as exc:
+    except (ValueError, OSError, subprocess.CalledProcessError, EOFError, SSHSetupError) as exc:
         print(f"Transfer error: {exc}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:

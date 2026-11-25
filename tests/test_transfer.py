@@ -7,17 +7,16 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from src.cli import parse_args
 from src.console import Console
 from src.interactive import prompt_transfer
+from src.ssh import SSHConnection, ssh_connection, ssh_options
 from src.transfer import (
     choose_destination,
     destination_conflicts,
     run_transfer,
-    ssh_connection,
-    ssh_options,
     transfer_one,
     validate_sources,
 )
@@ -65,33 +64,37 @@ class TransferTests(unittest.TestCase):
         for host, options in [("-bad", []), ("alias", ["ControlPath=/tmp/x"])]:
             with self.assertRaises(ValueError):
                 ssh_options(host, options)
-        with patch("src.transfer.subprocess.run") as run:
+        with (
+            patch("src.ssh._has_terminal", return_value=False),
+            patch("src.ssh.subprocess.run", return_value=subprocess.CompletedProcess([], 0)) as run,
+        ):
             with self.assertRaises(RuntimeError), ssh_connection("alias", []):
                 raise RuntimeError("test")
             self.assertIn("-M", run.call_args_list[0].args[0])
+            self.assertIn("BatchMode=yes", run.call_args_list[0].args[0])
+            self.assertTrue(run.call_args_list[0].kwargs["start_new_session"])
             self.assertIn("exit", run.call_args_list[-1].args[0])
 
     @unittest.skipUnless(shutil.which("ssh"), "OpenSSH client required")
     def test_openssh_parses_master_and_transfer_sessions_with_proxyjump(self):
         with (
-            patch("src.transfer.subprocess.run") as run,
-            ssh_connection("target", ssh_options("target", ["ProxyJump=jump"])) as transport,
+            patch("src.ssh._has_terminal", return_value=False),
+            patch("src.ssh.subprocess.run", return_value=subprocess.CompletedProcess([], 0)) as run,
+            ssh_connection("target", ssh_options("target", ["ProxyJump=jump"])) as connection,
         ):
-            master = run.call_args.args[0]
+            master = run.call_args_list[0].args[0]
 
-        for args, session_type, control_master, fork in (
-            (master, "none", "true", "yes"),
-            ([*transport, "target", "true"], "default", "false", "no"),
+        for args, expected in (
+            (master, {"sessiontype none", "controlmaster true", "forkafterauthentication yes", "proxyjump jump"}),
+            ([*connection.transport, "target", "true"],
+             {"sessiontype default", "controlmaster false", "forkafterauthentication no", "proxycommand false"}),
         ):
-            with self.subTest(session_type=session_type):
+            with self.subTest(expected=expected):
                 config = subprocess.run(
                     [args[0], "-G", "-F", "/dev/null", *args[1:]],
                     check=True, capture_output=True, text=True,
                 ).stdout.splitlines()
-                self.assertIn(f"sessiontype {session_type}", config)
-                self.assertIn(f"controlmaster {control_master}", config)
-                self.assertIn(f"forkafterauthentication {fork}", config)
-                self.assertIn("proxyjump jump", config)
+                self.assertLessEqual(expected, set(config))
 
     @patch("src.transfer.destination_conflicts", return_value=["model"])
     def test_existing_destination_noninteractive(self, conflicts):
@@ -170,7 +173,7 @@ class TransferTests(unittest.TestCase):
                 patch("src.transfer.remote", return_value=subprocess.CompletedProcess([], 0, "rsync")), \
                 patch("src.transfer.choose_destination", return_value="/dst"), \
                 patch("src.transfer.transfer_one", side_effect=transfer):
-            connection.return_value.__enter__.return_value = ["ssh"]
+            connection.return_value.__enter__.return_value = Mock(spec=SSHConnection, transport=["ssh"])
             self.assertEqual(run_transfer(self.args()), 0)
 
     def test_scp_payload_includes_dotfiles_without_extra_layer(self):
@@ -187,7 +190,7 @@ class TransferTests(unittest.TestCase):
                 patch("src.transfer.remote", return_value=subprocess.CompletedProcess([], 0, "rsync")), \
                 patch("src.transfer.choose_destination", return_value="/dst"), \
                 patch("src.transfer.transfer_one", side_effect=[False, True]) as transfer:
-            connection.return_value.__enter__.return_value = ["ssh"]
+            connection.return_value.__enter__.return_value = Mock(spec=SSHConnection, transport=["ssh"])
             self.assertEqual(run_transfer(self.args("--max-workers", "1")), 1)
             self.assertEqual(transfer.call_count, 2)
             self.assertEqual(transfer.call_args.args[-2], "scp")

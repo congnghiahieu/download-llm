@@ -9,6 +9,7 @@ import os
 import stat
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -83,6 +84,14 @@ def expected_tree(root: Path, names: set[str], *, staging: bool) -> None:
             child = path / filename
             if child.relative_to(root).as_posix() not in names:
                 raise ValueError(f"Unexpected destination file: {child}")
+
+
+def preflight(root: Path) -> None:
+    root.mkdir(parents=True, exist_ok=True)
+    # An actual create/remove tests effective permissions on the destination
+    # filesystem, including read-only mounts, without leaving a staged model.
+    with tempfile.TemporaryDirectory(prefix=META + "-probe-", dir=root):
+        pass
 
 
 def receive(op: str, root: Path, name: str, identity: str, args: list[str]) -> None:
@@ -232,8 +241,12 @@ def receive(op: str, root: Path, name: str, identity: str, args: list[str]) -> N
 
 if __name__ == "__main__":
     try:
-        operation, destination, model, manifest_id, *extra = sys.argv[1:]
-        receive(operation, Path(destination), model, manifest_id, extra)
+        operation, destination, *arguments = sys.argv[1:]
+        if operation == "preflight":
+            preflight(Path(destination))
+        else:
+            model, manifest_id, *extra = arguments
+            receive(operation, Path(destination), model, manifest_id, extra)
     except (OSError, ValueError, KeyError) as exc:
         print(f"Delivery receiver: {exc}", file=sys.stderr)
         sys.exit(1)

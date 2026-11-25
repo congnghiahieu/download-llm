@@ -41,8 +41,8 @@ python3 main.py --transfer-models \
 3. Defaults to parallel execution, with one worker per model; use `--max-workers N` to limit concurrency or `--max-workers 1` for sequential execution in input order.
 4. Requires OpenSSH locally and an SSH server remotely; prefers rsync on both ends, falling back to SCP only when rsync is missing on either end.
 5. SCP fallback requires `scp` on both ends, uses the legacy protocol for compatibility with Ubuntu 22.04 and newer clients, and copies files again without rsync-style resume or unchanged-file skipping.
-6. OpenSSH handles config aliases, agent, keys, password, MFA and host-key verification through the terminal; the script reuses a private master connection and closes it on completion.
-7. Repeat `--ssh-option Port=2222`, `--ssh-option IdentityFile=/path/to/key` or `--ssh-option ProxyJump=bastion` for additional SSH settings; connection multiplexing and session-control options are managed by the script.
+6. Use an SSH config alias or `username@hostname`. OpenSSH handles agent, keys, passwords, MFA and first-time host-key verification through the terminal; the script reuses a private connection and closes it on completion.
+7. Repeat `--ssh-option Port=2222`, `--ssh-option IdentityFile=/path/to/key` or `--ssh-option ProxyJump=bastion` for additional SSH settings. Without a terminal, or with `--ssh-option BatchMode=yes`, SSH does not prompt. Connection multiplexing and session-control options are managed by the script.
 8. Destination paths must be absolute (no `~`); spaces and shell metacharacters are quoted safely, and absent model directories are created during real transfers.
 9. Checks each destination model folder before starting workers; if non-empty, offers a new destination root (recommended), merge, or cancel, and rechecks a new root for the entire batch.
 10. `--existing-destination ask` is the default; without a terminal a conflict fails safely, unless `--existing-destination merge` explicitly permits overwriting matching files while retaining extras.
@@ -95,19 +95,31 @@ Run `docker login` before `push_docker` because Docker is called through the Doc
 
 ```bash
 python3 main.py --phases pull_dockerhub,restore_llm,deliver_llm \
-  --model-name Qwen3.6-35B-A3B --ssh-host model-server --destination-path /srv/models
+  --model-name Qwen3.6-35B-A3B --ssh-host username@hostname --destination-path /srv/models
 
 # Resume delivery from local restored files and the remote staging directory; no Docker calls.
 python3 main.py --phases deliver_llm \
-  --model-name Qwen3.6-35B-A3B --ssh-host model-server --destination-path /srv/models
+  --model-name Qwen3.6-35B-A3B --ssh-host username@hostname --destination-path /srv/models
 ```
 
-1. Delivery requires OpenSSH and `rsync` on the intermediate host, and `rsync` and `python3` on the Linux destination; no application install is needed there. Configure non-interactive SSH authentication and host verification up front (for example, via `ssh-agent` and `known_hosts`).
-2. One independent worker sends the largest ready file across all selected models. Restore always stages complete verified files locally and does not slow down to match SSH. Temporary network failures get up to two retries per command; authentication and destination conflicts are not retried.
-3. Files go into `/srv/models/<model>.transferring`. The receiver retains partial files for `rsync` to reuse, checks SHA-256, and publishes the verified directory with a same-filesystem rename, without copying weights or creating a symlink. A matching final directory is accepted; an existing conflict is rejected under the delivery lock. An external process that does not use the lock can still race the final check if it creates an empty destination directory.
-4. Each file is removed from the intermediate host only after its remote copy is verified, unless `--keep-local` is set. If transfer fails, unverified files stay local, and restore continues as disk allows. If a previously verified remote file is later lost after local cleanup, run `restore_llm` separately to recreate it before resuming delivery.
-5. The plan shows the disk estimate without transfer cleanup. During the run, the planner reports staged backlog and estimates additional peak per filesystem both with continued transfer and with no further cleanup. The rolling estimate becomes available after throughput samples and includes the planner's conservative Docker/extraction working-space allowance. Neither backlog nor forecast throttles restore; actual lack of space stops new restore work and reports the remaining files and disk shortfall. Delivery can still run for already staged files.
-6. Restore and delivery report separate outcomes, and a combined run exits nonzero if either is incomplete. `--transfer-models` remains the separate workflow for copying an already restored model tree. The no-args menu also offers the combined pipeline and delivery-only resume.
+1. Delivery requires OpenSSH and `rsync` on the intermediate host, and `rsync` and `python3` on the Linux destination; no application install is needed there.
+2. After you confirm the run and before any Docker pull or restore, OpenSSH opens one private connection for the entire run. Use `username@hostname` or a config alias. If needed and allowed, OpenSSH prompts for the password, MFA, or first-time host-key verification directly on the terminal. The script never reads or stores SSH passwords.
+3. Without a terminal or with `--ssh-option BatchMode=yes`, SSH does not prompt. For automation, configure key or agent authentication and verify the server's host key in `known_hosts` beforehand.
+4. Before starting model work, delivery checks the required tools, creates the absolute destination root if needed, and probes it by creating and removing a temporary directory. A failure stops the run before pull or restore. The probe does not estimate remote free space, and `--plan` does not connect to or write on the SSH destination.
+5. One independent worker sends the largest ready file across all selected models. Restore always stages complete verified files locally and does not slow down to match SSH. Transient errors can be retried on the existing SSH connection. If the connection is lost, delivery stops without prompting again; rerun with the same destination and SSH settings to resume.
+6. Files go into `/srv/models/<model>.transferring`. The receiver retains partial files for `rsync` to reuse, checks SHA-256, and publishes the verified directory with a same-filesystem rename, without copying weights or creating a symlink. A matching final directory is accepted; an existing conflict is rejected under the delivery lock. An external process that does not use the lock can still race the final check if it creates an empty destination directory.
+7. Each file is removed from the intermediate host only after its remote copy is verified, unless `--keep-local` is set. If transfer fails after work starts, unverified files stay local, and restore continues as disk allows. If a previously verified remote file is later lost after local cleanup, run `restore_llm` separately to recreate it before resuming delivery.
+8. The plan shows the disk estimate without transfer cleanup. During the run, the planner reports staged backlog and estimates additional peak per filesystem both with continued transfer and with no further cleanup. The rolling estimate becomes available after throughput samples and includes the planner's conservative Docker/extraction working-space allowance. Neither backlog nor forecast throttles restore; actual lack of space stops new restore work and reports the remaining files and disk shortfall. Delivery can still run for already staged files while SSH remains connected.
+9. Restore and delivery report separate outcomes, and a combined run exits nonzero if either is incomplete. `--transfer-models` remains the separate workflow for copying an already restored model tree. The no-args menu also offers the combined pipeline and delivery-only resume.
+
+### Test against a local OpenSSH server
+
+These opt-in integration tests use Docker to start a disposable server bound to loopback and a pseudo-terminal to drive OpenSSH's native prompts.
+
+```bash
+docker build -t download-llm-openssh-test - < tests/fixtures/openssh.Dockerfile
+DOWNLOAD_LLM_SSH_TEST_IMAGE=download-llm-openssh-test uv run python -m unittest tests.test_ssh_integration
+```
 
 ## List models
 

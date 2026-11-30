@@ -1,0 +1,149 @@
+{
+  "model_name": "moirai-2.0-R-small",
+  "docker_repo_name": "moirai-2.0-r-small",
+  "repo_id": "Salesforce/moirai-2.0-R-small",
+  "revision": "main",
+  "url": "https://huggingface.co/Salesforce/moirai-2.0-R-small",
+  "max_part_size_bytes": 5000000000,
+  "max_part_size": "5.00GB",
+  "max_docker_image_size_bytes": 5000000000,
+  "max_docker_image_size": "5.00GB",
+  "raw": [
+    {
+      "filename": ".gitattributes",
+      "path": "raw/.gitattributes",
+      "size_bytes": 1519,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "1.52KB",
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361"
+    },
+    {
+      "filename": "README.md",
+      "path": "raw/README.md",
+      "size_bytes": 3170,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.17KB",
+      "sha256": "f6dbd74f440ef637ba986147717c2ddf38979b3fba3c35ed6768939822aec73a"
+    },
+    {
+      "filename": "config.json",
+      "path": "raw/config.json",
+      "size_bytes": 291,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "291B",
+      "sha256": "6b74b03c8ec199fabc352c0203465958142ca468183da68549652734836f853d"
+    },
+    {
+      "filename": "model.safetensors",
+      "path": "raw/model.safetensors",
+      "size_bytes": 45557824,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "45.56MB",
+      "sha256": "fb5652a3db8ea572606221b7cb1e77bb8962b168e4d4cc752cf31ceb04074669"
+    }
+  ],
+  "parts": [
+    {
+      "raw_filename": "README.md",
+      "index": 1,
+      "part_filename": "README-part0001.md",
+      "path": "parts/README-part0001.md",
+      "size_bytes": 3170,
+      "size": "3.17KB",
+      "sha256": "f6dbd74f440ef637ba986147717c2ddf38979b3fba3c35ed6768939822aec73a",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": ".gitattributes",
+      "index": 1,
+      "part_filename": ".gitattributes-part0001",
+      "path": "parts/.gitattributes-part0001",
+      "size_bytes": 1519,
+      "size": "1.52KB",
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "config.json",
+      "index": 1,
+      "part_filename": "config-part0001.json",
+      "path": "parts/config-part0001.json",
+      "size_bytes": 291,
+      "size": "291B",
+      "sha256": "6b74b03c8ec199fabc352c0203465958142ca468183da68549652734836f853d",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model.safetensors",
+      "index": 1,
+      "part_filename": "model-part0001.safetensors",
+      "path": "parts/model-part0001.safetensors",
+      "size_bytes": 45557824,
+      "size": "45.56MB",
+      "sha256": "fb5652a3db8ea572606221b7cb1e77bb8962b168e4d4cc752cf31ceb04074669",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    }
+  ],
+  "dockerfiles": [
+    {
+      "index": 1,
+      "label": "part0001",
+      "dockerfile": "dockerfiles/Dockerfile.part0001",
+      "tag": "hieucien/moirai-2.0-r-small:part0001-ddce2dacf2b22f78e692bb99689f29320b23d8229b54d3e50e382b691c567448",
+      "included_parts": [
+        ".gitattributes-part0001",
+        "README-part0001.md",
+        "config-part0001.json",
+        "model-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "removed": true,
+      "size_bytes": 100669676,
+      "size": "100.67MB",
+      "digest": "sha256:960b8f3f8b12f81388f9b509bf639d70d9e3e42e9bed9b1ec061bbadff85f39e"
+    }
+  ],
+  "restore": [],
+  "snapshot": {
+    "commit": "30f43ff08c8494f4943ae1521e9d4e94a0fbb389",
+    "files": [
+      [
+        ".gitattributes",
+        1519
+      ],
+      [
+        "README.md",
+        3170
+      ],
+      [
+        "config.json",
+        291
+      ],
+      [
+        "model.safetensors",
+        45557824
+      ]
+    ]
+  },
+  "publication": {
+    "complete": true,
+    "commit": "30f43ff08c8494f4943ae1521e9d4e94a0fbb389"
+  }
+}

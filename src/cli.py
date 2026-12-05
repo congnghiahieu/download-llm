@@ -15,6 +15,7 @@ from src.constants import (
     MODEL_WEIGHTS_DIR_ENV,
     PHASE_DELIVER_LLM,
     PHASE_PULL_DOCKERHUB,
+    PHASE_PULL_LLM,
     PHASE_PUSH_DOCKER,
     PHASE_RESTORE_LLM,
     VALID_PHASES,
@@ -270,7 +271,8 @@ def _execute_work(args: argparse.Namespace) -> int:
 
     validate_execution_prereqs(args)
     plan = make_plan(args, allow_sudo=True)
-    if getattr(args, "interactive_plan", False):
+    interactive = getattr(args, "interactive_plan", False)
+    if interactive:
         from src.interactive import preview_plan
 
         if not preview_plan(plan):
@@ -285,6 +287,11 @@ def _execute_work(args: argparse.Namespace) -> int:
     log_file(logging.INFO, "Execution authorized: %s", authorized)
     if not authorized:
         return 1
+    if PHASE_PULL_LLM in args.phases and not interactive:
+        from src.console import Console
+        from src.interactive_prompts import prompt_hf_token
+
+        prompt_hf_token(Console(stderr=True))
     if PHASE_DELIVER_LLM in args.phases:
         from src.delivery import DeliverySetupError
 

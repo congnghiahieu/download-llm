@@ -7,12 +7,62 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import main
+from src.huggingface import _hf_auth_headers
+from src.interactive_prompts import prompt_hf_token
 
 
 class MultiExecutionTests(unittest.TestCase):
+    def test_hf_token_from_environment_skips_prompt(self) -> None:
+        for value, expected in ((" primary-token ", "primary-token"), (" ", "legacy-token")):
+            with (
+                self.subTest(value=value),
+                patch.dict(os.environ, {"HF_TOKEN": value, "HUGGING_FACE_HUB_TOKEN": "legacy-token"}),
+                patch("src.interactive_prompts.Prompt.ask") as ask,
+            ):
+                console = Mock()
+                self.assertEqual(prompt_hf_token(console), expected)
+                self.assertEqual(_hf_auth_headers(), {"Authorization": f"Bearer {expected}"})
+                ask.assert_not_called()
+                console.print.assert_not_called()
+
+    def test_cli_prompts_for_missing_hf_token_only_with_terminal(self) -> None:
+        for terminal, answer, expected in (
+            (True, " test-token ", "test-token"),
+            (True, "", None),
+            (False, "unused", None),
+        ):
+            with (
+                self.subTest(terminal=terminal, expected=expected),
+                tempfile.TemporaryDirectory() as tmp,
+                patch.dict(os.environ, {}, clear=True),
+                patch("sys.stdin.isatty", return_value=terminal),
+                patch("src.run_logging.LOG_PATH", Path(tmp) / "download-llm.log"),
+                patch("src.planning.make_plan") as make_plan,
+                patch("src.planning.render_plan"),
+                patch("src.pipeline.run_models") as run_models,
+                patch("src.interactive_prompts.Prompt.ask", return_value=answer) as ask,
+            ):
+                make_plan.return_value.output.return_value = {}
+                make_plan.return_value.storage = {}
+
+                def check_token(*_args: object, expected_token: str | None = expected) -> None:
+                    self.assertEqual(os.environ.get("HF_TOKEN"), expected_token)
+
+                run_models.side_effect = check_token
+                args = main.parse_args([
+                    "--phases", "pull_llm", "--huggingface-link", "https://huggingface.co/Org/A",
+                ])
+                self.assertEqual(main.execute(args), 0)
+                run_models.assert_called_once()
+                if terminal:
+                    ask.assert_called_once()
+                    self.assertTrue(ask.call_args.kwargs["password"])
+                else:
+                    ask.assert_not_called()
+
     def _make_pull_item(self, name: str, link: str) -> argparse.Namespace:
         return argparse.Namespace(
             phases=["pull_llm"],

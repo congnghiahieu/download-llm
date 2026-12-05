@@ -153,10 +153,18 @@ def _hf_endpoint() -> str:
     return os.environ.get("HF_ENDPOINT", HF_DEFAULT_ENDPOINT).rstrip("/") or HF_DEFAULT_ENDPOINT
 
 
+def get_hf_token_from_env() -> str | None:
+    return (
+        os.environ.get("HF_TOKEN", "").strip()
+        or os.environ.get("HUGGING_FACE_HUB_TOKEN", "").strip()
+        or None
+    )
+
+
 def _hf_auth_headers() -> dict[str, str]:
-    token = os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
+    token = get_hf_token_from_env()
     if token:
-        return {"Authorization": f"Bearer {token.strip()}"}
+        return {"Authorization": f"Bearer {token}"}
     return {}
 
 

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import sys
 from collections.abc import Callable
 from pathlib import Path
 
@@ -77,11 +78,16 @@ def prompt_phases(console: Console) -> list[str] | None:
 
 
 def prompt_hf_token(console: Console) -> str | None:
+    from src.huggingface import get_hf_token_from_env
+
+    token = get_hf_token_from_env()
+    if token or not sys.stdin.isatty():
+        return token
     console.print(
-        "Optional: enter HF_TOKEN for faster pull_llm, "
-        "especially for gated models. Empty to skip."
+        "Enter HF_TOKEN to authenticate with Hugging Face. "
+        "Press Enter to skip for public models."
     )
-    token = Prompt.ask("HF_TOKEN", password=True, default="").strip()
+    token = Prompt.ask("HF_TOKEN", password=True, default="", console=console).strip()
     if token:
         os.environ["HF_TOKEN"] = token
         console.print("[green]HF_TOKEN set for this session.[/green]")

@@ -68,10 +68,12 @@ Run interactive mode with no arguments and follow the prompts.
 uv run python main.py
 ```
 
-Export `HF_TOKEN` before flow 1 for faster `pull_llm`, especially for gated models.
+For `pull_llm`, both interactive mode and the CLI use `HF_TOKEN` from the environment when set, with `HUGGING_FACE_HUB_TOKEN` as a fallback.
+If neither is set, the app prompts for a token with hidden input when running in a terminal; press Enter to continue without a token for public models.
+The entered token stays in the current process, and runs without a terminal never prompt for it.
 
 ```bash
-# Single model download and ship, with token for speed.
+# Single model download and ship with authentication.
 export HF_TOKEN=hf_xxx
 uv run python main.py --phases pull_llm,push_docker --huggingface-link https://huggingface.co/Qwen/Qwen3.6-27B
 ```

@@ -1,0 +1,2040 @@
+{
+  "model_name": "Qwen4-35B-A3B",
+  "docker_repo_name": "qwen4-35b-a3b",
+  "repo_id": "Qwen/Qwen4-35B-A3B",
+  "revision": "main",
+  "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+  "max_part_size_bytes": 5000000000,
+  "max_part_size": "5.00GB",
+  "max_docker_image_size_bytes": 5000000000,
+  "max_docker_image_size": "5.00GB",
+  "raw": [
+    {
+      "filename": ".gitattributes",
+      "path": "raw/.gitattributes",
+      "size_bytes": 2348,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "2.35KB",
+      "sha256": "5d76896964ae0c772979e2b81e46f0b3721c7a1c34339b0d96f2a933bac2279c"
+    },
+    {
+      "filename": "LICENSE",
+      "path": "raw/LICENSE",
+      "size_bytes": 11544,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "11.54KB",
+      "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a"
+    },
+    {
+      "filename": "README-tokenizer.md",
+      "path": "raw/README-tokenizer.md",
+      "size_bytes": 7431,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.43KB",
+      "sha256": "2470b1f6cfb53ba6315270c97cf290e8cd5458a491cc5cd5a47c64709428df75"
+    },
+    {
+      "filename": "README.md",
+      "path": "raw/README.md",
+      "size_bytes": 16298,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "16.30KB",
+      "sha256": "7703ae6c7d083ae929fdc70e014905f8b97b6417ca750bbeed2a71eca670a47e"
+    },
+    {
+      "filename": "config.json",
+      "path": "raw/config.json",
+      "size_bytes": 3831,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.83KB",
+      "sha256": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba"
+    },
+    {
+      "filename": "configuration.json",
+      "path": "raw/configuration.json",
+      "size_bytes": 29,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "29B",
+      "sha256": "8fa209ef18ac53dea0c47cf8d6f4e92c907565a4971bee413c1772e314a251fa"
+    },
+    {
+      "filename": "encoding_qwen4.py",
+      "path": "raw/encoding_qwen4.py",
+      "size_bytes": 32745,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "32.74KB",
+      "sha256": "65b904c1196040fce39387469b9c94a80d005a031eef441fdcdc282f2ee50ad7"
+    },
+    {
+      "filename": "generation_config.json",
+      "path": "raw/generation_config.json",
+      "size_bytes": 201,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "201B",
+      "sha256": "fd7aeda4b1c5c23c80381ab32a06bde66a1da9a0266a3ae75eff7395c83a09fc"
+    },
+    {
+      "filename": "model-00001-of-00033.safetensors",
+      "path": "raw/model-00001-of-00033.safetensors",
+      "size_bytes": 3840087952,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.84GB",
+      "sha256": "8c92922add67a7155277f19a690a2c55714d8076cacfee9d773be4a81c1d8980"
+    },
+    {
+      "filename": "model-00002-of-00033.safetensors",
+      "path": "raw/model-00002-of-00033.safetensors",
+      "size_bytes": 3840087968,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.84GB",
+      "sha256": "d2a8ff40a2b7c3b35748dea244a2ccd6e39a8cb7a9fffa27d5bf7e1afd40fefb"
+    },
+    {
+      "filename": "model-00003-of-00033.safetensors",
+      "path": "raw/model-00003-of-00033.safetensors",
+      "size_bytes": 3840087968,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.84GB",
+      "sha256": "cfd22a6460b68b546f030d45ec2b3aadb8533ec7bf892ec7465f5fb17eaebe71"
+    },
+    {
+      "filename": "model-00004-of-00033.safetensors",
+      "path": "raw/model-00004-of-00033.safetensors",
+      "size_bytes": 3840087968,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.84GB",
+      "sha256": "04315039a4bf4e8db8015ea58252997982064e70ff1c05de0f8b012d99e3b1be"
+    },
+    {
+      "filename": "model-00005-of-00033.safetensors",
+      "path": "raw/model-00005-of-00033.safetensors",
+      "size_bytes": 3840087968,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.84GB",
+      "sha256": "41d12065433d708ff932f6afab0023fdf7a11cb739ed48cafd683614f583a044"
+    },
+    {
+      "filename": "model-00006-of-00033.safetensors",
+      "path": "raw/model-00006-of-00033.safetensors",
+      "size_bytes": 3840087968,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.84GB",
+      "sha256": "d1ed925b6c04a25805199b398ddc6b36c13a65fe533a1d5760b98c3e6918fdce"
+    },
+    {
+      "filename": "model-00007-of-00033.safetensors",
+      "path": "raw/model-00007-of-00033.safetensors",
+      "size_bytes": 3840087968,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.84GB",
+      "sha256": "0bd48269eebf069e28e7ae44f1b63313e10a69c2bcfa1319d2240d3a2d892751"
+    },
+    {
+      "filename": "model-00008-of-00033.safetensors",
+      "path": "raw/model-00008-of-00033.safetensors",
+      "size_bytes": 3840087968,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.84GB",
+      "sha256": "c1db7c60efe11de5d13915f2fb76cbaff5377fc10ec1888aaf800c36cb893779"
+    },
+    {
+      "filename": "model-00009-of-00033.safetensors",
+      "path": "raw/model-00009-of-00033.safetensors",
+      "size_bytes": 3840087976,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.84GB",
+      "sha256": "e46d2f21ee3bacce976e531a09bc08b37609e9ed4c4929cf9b973592b9efe640"
+    },
+    {
+      "filename": "model-00010-of-00033.safetensors",
+      "path": "raw/model-00010-of-00033.safetensors",
+      "size_bytes": 3840087976,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.84GB",
+      "sha256": "5351b09ce9de1f430a3c50b90a1b6b6c17eef3b3299d8468ffc378b0908a5017"
+    },
+    {
+      "filename": "model-00011-of-00033.safetensors",
+      "path": "raw/model-00011-of-00033.safetensors",
+      "size_bytes": 3657863056,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.66GB",
+      "sha256": "fffcdb3f48d07ba205a2c268e33de09fdbe8e6f84134a84f61c2f24bba984e81"
+    },
+    {
+      "filename": "model-00012-of-00033.safetensors",
+      "path": "raw/model-00012-of-00033.safetensors",
+      "size_bytes": 3758097088,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.76GB",
+      "sha256": "40d540e2978e05d088f83514012da5d0af293fc93bfb6805922915eddc41bbfd"
+    },
+    {
+      "filename": "model-00013-of-00033.safetensors",
+      "path": "raw/model-00013-of-00033.safetensors",
+      "size_bytes": 3221226048,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.22GB",
+      "sha256": "9f0e53b093e383e5094d78776288912ddd6f22cb455ae11911167e207d6f6561"
+    },
+    {
+      "filename": "model-00014-of-00033.safetensors",
+      "path": "raw/model-00014-of-00033.safetensors",
+      "size_bytes": 3221226048,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.22GB",
+      "sha256": "b90ae5dfa42b65d406537bf7325bf66e2458e535271c8988b259ee7705d56cb0"
+    },
+    {
+      "filename": "model-00015-of-00033.safetensors",
+      "path": "raw/model-00015-of-00033.safetensors",
+      "size_bytes": 3221226048,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.22GB",
+      "sha256": "c7981bd332476b6f129b9b06a082b5200792eaa23c78a8f66c45c78b601c93e0"
+    },
+    {
+      "filename": "model-00016-of-00033.safetensors",
+      "path": "raw/model-00016-of-00033.safetensors",
+      "size_bytes": 3221226048,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.22GB",
+      "sha256": "d16bc0f0645b20b3e69b62c9b0ad70464cf4507158da52af3d4a41dbcea16eb6"
+    },
+    {
+      "filename": "model-00017-of-00033.safetensors",
+      "path": "raw/model-00017-of-00033.safetensors",
+      "size_bytes": 3221291720,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.22GB",
+      "sha256": "29ff0d4b9865f8f3eb8f9b880838d694784f2d30e073ce9778db59d221be74bb"
+    },
+    {
+      "filename": "model-00018-of-00033.safetensors",
+      "path": "raw/model-00018-of-00033.safetensors",
+      "size_bytes": 3221226048,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.22GB",
+      "sha256": "a09b09057cdb1621da2715158b94b9f90ba69aec5ca7e2e854fdd0ef7e3bab2a"
+    },
+    {
+      "filename": "model-00019-of-00033.safetensors",
+      "path": "raw/model-00019-of-00033.safetensors",
+      "size_bytes": 3238003400,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.24GB",
+      "sha256": "3aef173e0c7d7d9d57cad34ca7fd8ddf25cd388d954b66584351a1cbe1477ee8"
+    },
+    {
+      "filename": "model-00020-of-00033.safetensors",
+      "path": "raw/model-00020-of-00033.safetensors",
+      "size_bytes": 3223389032,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.22GB",
+      "sha256": "5fe2bf09c2b79565ba1e7ca0b9073696b2c7f640c4fbae14ea764b7e1cfaee29"
+    },
+    {
+      "filename": "model-00021-of-00033.safetensors",
+      "path": "raw/model-00021-of-00033.safetensors",
+      "size_bytes": 3225420512,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.23GB",
+      "sha256": "3ce355340220964cec43e80402abdead97509ced363795275813aa17111f0607"
+    },
+    {
+      "filename": "model-00022-of-00033.safetensors",
+      "path": "raw/model-00022-of-00033.safetensors",
+      "size_bytes": 3221226048,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.22GB",
+      "sha256": "f3c4b078e4cbe7922797294fbabe4a2c9d53c86dce2f1248a7efbbe6e1120e84"
+    },
+    {
+      "filename": "model-00023-of-00033.safetensors",
+      "path": "raw/model-00023-of-00033.safetensors",
+      "size_bytes": 3221242576,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.22GB",
+      "sha256": "87a0ffac7540780cd412f98ffffd4036b1f944699bd59c8fea445e3f24eac4a4"
+    },
+    {
+      "filename": "model-00024-of-00033.safetensors",
+      "path": "raw/model-00024-of-00033.safetensors",
+      "size_bytes": 3221226048,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.22GB",
+      "sha256": "47f2123ba0debbacf836e9eba9c14b41455f1ffb9a290e55938900f8436a4285"
+    },
+    {
+      "filename": "model-00025-of-00033.safetensors",
+      "path": "raw/model-00025-of-00033.safetensors",
+      "size_bytes": 3222274752,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.22GB",
+      "sha256": "6431fbd1cc52602fb46e742c2a216522212ed3ba4cebc157a107b0251bcb86be"
+    },
+    {
+      "filename": "model-00026-of-00033.safetensors",
+      "path": "raw/model-00026-of-00033.safetensors",
+      "size_bytes": 3221226048,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.22GB",
+      "sha256": "8c23f517390f25e7c0055f106d3e62617f36a8e8155c4b11564d1ff1713baba8"
+    },
+    {
+      "filename": "model-00027-of-00033.safetensors",
+      "path": "raw/model-00027-of-00033.safetensors",
+      "size_bytes": 3292529656,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.29GB",
+      "sha256": "eaa49b3fea36f5f95493041e681e93bb87b593a5e96d64a852cc7200bb0c2f3a"
+    },
+    {
+      "filename": "model-00028-of-00033.safetensors",
+      "path": "raw/model-00028-of-00033.safetensors",
+      "size_bytes": 3223323344,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.22GB",
+      "sha256": "bc0b4441e9367b0bac72c40d5dc34ae289237c9bb9890f1c7d5e74f87f655990"
+    },
+    {
+      "filename": "model-00029-of-00033.safetensors",
+      "path": "raw/model-00029-of-00033.safetensors",
+      "size_bytes": 3221291736,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.22GB",
+      "sha256": "52b574aedde474bc0628d10f5ba200cc7940ae6827ca9925ec438ef0fc058e4c"
+    },
+    {
+      "filename": "model-00030-of-00033.safetensors",
+      "path": "raw/model-00030-of-00033.safetensors",
+      "size_bytes": 3221242576,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.22GB",
+      "sha256": "e740b7b0c20952d7b1469da82fe041473f8e5527b93f71781b4c894050ffc865"
+    },
+    {
+      "filename": "model-00031-of-00033.safetensors",
+      "path": "raw/model-00031-of-00033.safetensors",
+      "size_bytes": 3990681344,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.99GB",
+      "sha256": "9e8e75e76c5ab79ead919ca3cf76d81490caa8f1efef5fe6e6ecf4f0794b5b2c"
+    },
+    {
+      "filename": "model-00032-of-00033.safetensors",
+      "path": "raw/model-00032-of-00033.safetensors",
+      "size_bytes": 3983571640,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.98GB",
+      "sha256": "8b1e94aea5e9092801b0fa849c2d49bf81392c9afc783a76ba04667f459cd2ca"
+    },
+    {
+      "filename": "model-00033-of-00033.safetensors",
+      "path": "raw/model-00033-of-00033.safetensors",
+      "size_bytes": 1775812056,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "1.78GB",
+      "sha256": "f0a4425c3f49eeae2ef8c75f4f9b9be314281f179d9f09af378951cb9c7f8089"
+    },
+    {
+      "filename": "model.safetensors.index.json",
+      "path": "raw/model.safetensors.index.json",
+      "size_bytes": 150088,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "150.09KB",
+      "sha256": "0e83dee470bca51ebfd44394ac57cd7136e3ce497660af7c47c171348242e947"
+    },
+    {
+      "filename": "preprocessor_config.json",
+      "path": "raw/preprocessor_config.json",
+      "size_bytes": 476,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "476B",
+      "sha256": "87f21cf5bc2c54d3932ae6f9c1a7a7bae4fa08f622a78b92242ff291f1aaad3b"
+    },
+    {
+      "filename": "processing_qwen4.py",
+      "path": "raw/processing_qwen4.py",
+      "size_bytes": 31336,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "31.34KB",
+      "sha256": "8dc71255f89c3011b1b5ff58fc273b924c758a7cc08b80655a319d41b582bef8"
+    },
+    {
+      "filename": "processor_config.json",
+      "path": "raw/processor_config.json",
+      "size_bytes": 132,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "132B",
+      "sha256": "7d9a7834fe6f1b1510142f99002d51cef1654761976925642f08997b4dc276af"
+    },
+    {
+      "filename": "qwen4_detector.py",
+      "path": "raw/qwen4_detector.py",
+      "size_bytes": 7781,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.78KB",
+      "sha256": "c2d6667ed07497bda43030ad7e5b971d5248dd36a1e95f85fa2d80c8f42c3e05"
+    },
+    {
+      "filename": "tiktoken.model",
+      "path": "raw/tiktoken.model",
+      "size_bytes": 4827458,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "4.83MB",
+      "sha256": "0962a705e31bbe4a227efd28017240ad97378a5aeb16ea0fa0b818048dda7315"
+    },
+    {
+      "filename": "tokenization_qwen4.py",
+      "path": "raw/tokenization_qwen4.py",
+      "size_bytes": 14766,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "14.77KB",
+      "sha256": "ce4252e2cbc736892abbb28b20270c3aa72246c42699367d926de1128e6eaa18"
+    },
+    {
+      "filename": "tokenizer-compat/chat_template.jinja",
+      "path": "raw/tokenizer-compat/chat_template.jinja",
+      "size_bytes": 11897,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "11.90KB",
+      "sha256": "33d8fe1cbc49b3320af4afe54b00b9cb14dbf26745e2284fa601bbf46eb958e0"
+    },
+    {
+      "filename": "tokenizer-compat/merges.txt",
+      "path": "raw/tokenizer-compat/merges.txt",
+      "size_bytes": 3600846,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.60MB",
+      "sha256": "c816d8f77053cf52c4e3f7eca130460b3f6cc72c1eac31bb0251db38a86a75dd"
+    },
+    {
+      "filename": "tokenizer-compat/tokenizer.json",
+      "path": "raw/tokenizer-compat/tokenizer.json",
+      "size_bytes": 13305274,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "13.31MB",
+      "sha256": "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e"
+    },
+    {
+      "filename": "tokenizer-compat/tokenizer_config.json",
+      "path": "raw/tokenizer-compat/tokenizer_config.json",
+      "size_bytes": 8645,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "8.64KB",
+      "sha256": "316eca8075beddb07a7b31357de252d0a208b9e550d44ec723459e46c8dafda9"
+    },
+    {
+      "filename": "tokenizer-compat/vocab.json",
+      "path": "raw/tokenizer-compat/vocab.json",
+      "size_bytes": 6970804,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "6.97MB",
+      "sha256": "af00aa80af1c7596b813f6f4123ffc70791aeafcf903f66dc5506cf8d93b7b42"
+    },
+    {
+      "filename": "tokenizer_config.json",
+      "path": "raw/tokenizer_config.json",
+      "size_bytes": 7334,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.33KB",
+      "sha256": "905ca410d792e6ac350c8b3047f49ea51ab5e9a2e83f054226a68cf458112d15"
+    },
+    {
+      "filename": "video_preprocessor_config.json",
+      "path": "raw/video_preprocessor_config.json",
+      "size_bytes": 471,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "471B",
+      "sha256": "c84e9c5e79d3d05b7cdd19362a03d9b41cc1cc1af4c41b7ddabe399c1628a85a"
+    }
+  ],
+  "parts": [
+    {
+      "raw_filename": ".gitattributes",
+      "index": 1,
+      "part_filename": ".gitattributes-part0001",
+      "path": "parts/.gitattributes-part0001",
+      "size_bytes": 2348,
+      "size": "2.35KB",
+      "sha256": "5d76896964ae0c772979e2b81e46f0b3721c7a1c34339b0d96f2a933bac2279c",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "LICENSE",
+      "index": 1,
+      "part_filename": "LICENSE-part0001",
+      "path": "parts/LICENSE-part0001",
+      "size_bytes": 11544,
+      "size": "11.54KB",
+      "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "README-tokenizer.md",
+      "index": 1,
+      "part_filename": "README-tokenizer-part0001.md",
+      "path": "parts/README-tokenizer-part0001.md",
+      "size_bytes": 7431,
+      "size": "7.43KB",
+      "sha256": "2470b1f6cfb53ba6315270c97cf290e8cd5458a491cc5cd5a47c64709428df75",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "README.md",
+      "index": 1,
+      "part_filename": "README-part0001.md",
+      "path": "parts/README-part0001.md",
+      "size_bytes": 16298,
+      "size": "16.30KB",
+      "sha256": "7703ae6c7d083ae929fdc70e014905f8b97b6417ca750bbeed2a71eca670a47e",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "config.json",
+      "index": 1,
+      "part_filename": "config-part0001.json",
+      "path": "parts/config-part0001.json",
+      "size_bytes": 3831,
+      "size": "3.83KB",
+      "sha256": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "configuration.json",
+      "index": 1,
+      "part_filename": "configuration-part0001.json",
+      "path": "parts/configuration-part0001.json",
+      "size_bytes": 29,
+      "size": "29B",
+      "sha256": "8fa209ef18ac53dea0c47cf8d6f4e92c907565a4971bee413c1772e314a251fa",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "generation_config.json",
+      "index": 1,
+      "part_filename": "generation_config-part0001.json",
+      "path": "parts/generation_config-part0001.json",
+      "size_bytes": 201,
+      "size": "201B",
+      "sha256": "fd7aeda4b1c5c23c80381ab32a06bde66a1da9a0266a3ae75eff7395c83a09fc",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "encoding_qwen4.py",
+      "index": 1,
+      "part_filename": "encoding_qwen4-part0001.py",
+      "path": "parts/encoding_qwen4-part0001.py",
+      "size_bytes": 32745,
+      "size": "32.74KB",
+      "sha256": "65b904c1196040fce39387469b9c94a80d005a031eef441fdcdc282f2ee50ad7",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00001-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00001-of-00033-part0001.safetensors",
+      "path": "parts/model-00001-of-00033-part0001.safetensors",
+      "size_bytes": 3840087952,
+      "size": "3.84GB",
+      "sha256": "8c92922add67a7155277f19a690a2c55714d8076cacfee9d773be4a81c1d8980",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00002-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00002-of-00033-part0001.safetensors",
+      "path": "parts/model-00002-of-00033-part0001.safetensors",
+      "size_bytes": 3840087968,
+      "size": "3.84GB",
+      "sha256": "d2a8ff40a2b7c3b35748dea244a2ccd6e39a8cb7a9fffa27d5bf7e1afd40fefb",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00003-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00003-of-00033-part0001.safetensors",
+      "path": "parts/model-00003-of-00033-part0001.safetensors",
+      "size_bytes": 3840087968,
+      "size": "3.84GB",
+      "sha256": "cfd22a6460b68b546f030d45ec2b3aadb8533ec7bf892ec7465f5fb17eaebe71",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00004-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00004-of-00033-part0001.safetensors",
+      "path": "parts/model-00004-of-00033-part0001.safetensors",
+      "size_bytes": 3840087968,
+      "size": "3.84GB",
+      "sha256": "04315039a4bf4e8db8015ea58252997982064e70ff1c05de0f8b012d99e3b1be",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00006-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00006-of-00033-part0001.safetensors",
+      "path": "parts/model-00006-of-00033-part0001.safetensors",
+      "size_bytes": 3840087968,
+      "size": "3.84GB",
+      "sha256": "d1ed925b6c04a25805199b398ddc6b36c13a65fe533a1d5760b98c3e6918fdce",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00005-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00005-of-00033-part0001.safetensors",
+      "path": "parts/model-00005-of-00033-part0001.safetensors",
+      "size_bytes": 3840087968,
+      "size": "3.84GB",
+      "sha256": "41d12065433d708ff932f6afab0023fdf7a11cb739ed48cafd683614f583a044",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00007-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00007-of-00033-part0001.safetensors",
+      "path": "parts/model-00007-of-00033-part0001.safetensors",
+      "size_bytes": 3840087968,
+      "size": "3.84GB",
+      "sha256": "0bd48269eebf069e28e7ae44f1b63313e10a69c2bcfa1319d2240d3a2d892751",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00008-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00008-of-00033-part0001.safetensors",
+      "path": "parts/model-00008-of-00033-part0001.safetensors",
+      "size_bytes": 3840087968,
+      "size": "3.84GB",
+      "sha256": "c1db7c60efe11de5d13915f2fb76cbaff5377fc10ec1888aaf800c36cb893779",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00011-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00011-of-00033-part0001.safetensors",
+      "path": "parts/model-00011-of-00033-part0001.safetensors",
+      "size_bytes": 3657863056,
+      "size": "3.66GB",
+      "sha256": "fffcdb3f48d07ba205a2c268e33de09fdbe8e6f84134a84f61c2f24bba984e81",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00009-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00009-of-00033-part0001.safetensors",
+      "path": "parts/model-00009-of-00033-part0001.safetensors",
+      "size_bytes": 3840087976,
+      "size": "3.84GB",
+      "sha256": "e46d2f21ee3bacce976e531a09bc08b37609e9ed4c4929cf9b973592b9efe640",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00010-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00010-of-00033-part0001.safetensors",
+      "path": "parts/model-00010-of-00033-part0001.safetensors",
+      "size_bytes": 3840087976,
+      "size": "3.84GB",
+      "sha256": "5351b09ce9de1f430a3c50b90a1b6b6c17eef3b3299d8468ffc378b0908a5017",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00013-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00013-of-00033-part0001.safetensors",
+      "path": "parts/model-00013-of-00033-part0001.safetensors",
+      "size_bytes": 3221226048,
+      "size": "3.22GB",
+      "sha256": "9f0e53b093e383e5094d78776288912ddd6f22cb455ae11911167e207d6f6561",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00012-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00012-of-00033-part0001.safetensors",
+      "path": "parts/model-00012-of-00033-part0001.safetensors",
+      "size_bytes": 3758097088,
+      "size": "3.76GB",
+      "sha256": "40d540e2978e05d088f83514012da5d0af293fc93bfb6805922915eddc41bbfd",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00014-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00014-of-00033-part0001.safetensors",
+      "path": "parts/model-00014-of-00033-part0001.safetensors",
+      "size_bytes": 3221226048,
+      "size": "3.22GB",
+      "sha256": "b90ae5dfa42b65d406537bf7325bf66e2458e535271c8988b259ee7705d56cb0",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00015-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00015-of-00033-part0001.safetensors",
+      "path": "parts/model-00015-of-00033-part0001.safetensors",
+      "size_bytes": 3221226048,
+      "size": "3.22GB",
+      "sha256": "c7981bd332476b6f129b9b06a082b5200792eaa23c78a8f66c45c78b601c93e0",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00016-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00016-of-00033-part0001.safetensors",
+      "path": "parts/model-00016-of-00033-part0001.safetensors",
+      "size_bytes": 3221226048,
+      "size": "3.22GB",
+      "sha256": "d16bc0f0645b20b3e69b62c9b0ad70464cf4507158da52af3d4a41dbcea16eb6",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00017-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00017-of-00033-part0001.safetensors",
+      "path": "parts/model-00017-of-00033-part0001.safetensors",
+      "size_bytes": 3221291720,
+      "size": "3.22GB",
+      "sha256": "29ff0d4b9865f8f3eb8f9b880838d694784f2d30e073ce9778db59d221be74bb",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00018-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00018-of-00033-part0001.safetensors",
+      "path": "parts/model-00018-of-00033-part0001.safetensors",
+      "size_bytes": 3221226048,
+      "size": "3.22GB",
+      "sha256": "a09b09057cdb1621da2715158b94b9f90ba69aec5ca7e2e854fdd0ef7e3bab2a",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00019-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00019-of-00033-part0001.safetensors",
+      "path": "parts/model-00019-of-00033-part0001.safetensors",
+      "size_bytes": 3238003400,
+      "size": "3.24GB",
+      "sha256": "3aef173e0c7d7d9d57cad34ca7fd8ddf25cd388d954b66584351a1cbe1477ee8",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00021-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00021-of-00033-part0001.safetensors",
+      "path": "parts/model-00021-of-00033-part0001.safetensors",
+      "size_bytes": 3225420512,
+      "size": "3.23GB",
+      "sha256": "3ce355340220964cec43e80402abdead97509ced363795275813aa17111f0607",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00020-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00020-of-00033-part0001.safetensors",
+      "path": "parts/model-00020-of-00033-part0001.safetensors",
+      "size_bytes": 3223389032,
+      "size": "3.22GB",
+      "sha256": "5fe2bf09c2b79565ba1e7ca0b9073696b2c7f640c4fbae14ea764b7e1cfaee29",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00022-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00022-of-00033-part0001.safetensors",
+      "path": "parts/model-00022-of-00033-part0001.safetensors",
+      "size_bytes": 3221226048,
+      "size": "3.22GB",
+      "sha256": "f3c4b078e4cbe7922797294fbabe4a2c9d53c86dce2f1248a7efbbe6e1120e84",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00024-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00024-of-00033-part0001.safetensors",
+      "path": "parts/model-00024-of-00033-part0001.safetensors",
+      "size_bytes": 3221226048,
+      "size": "3.22GB",
+      "sha256": "47f2123ba0debbacf836e9eba9c14b41455f1ffb9a290e55938900f8436a4285",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00025-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00025-of-00033-part0001.safetensors",
+      "path": "parts/model-00025-of-00033-part0001.safetensors",
+      "size_bytes": 3222274752,
+      "size": "3.22GB",
+      "sha256": "6431fbd1cc52602fb46e742c2a216522212ed3ba4cebc157a107b0251bcb86be",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00023-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00023-of-00033-part0001.safetensors",
+      "path": "parts/model-00023-of-00033-part0001.safetensors",
+      "size_bytes": 3221242576,
+      "size": "3.22GB",
+      "sha256": "87a0ffac7540780cd412f98ffffd4036b1f944699bd59c8fea445e3f24eac4a4",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00026-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00026-of-00033-part0001.safetensors",
+      "path": "parts/model-00026-of-00033-part0001.safetensors",
+      "size_bytes": 3221226048,
+      "size": "3.22GB",
+      "sha256": "8c23f517390f25e7c0055f106d3e62617f36a8e8155c4b11564d1ff1713baba8",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00027-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00027-of-00033-part0001.safetensors",
+      "path": "parts/model-00027-of-00033-part0001.safetensors",
+      "size_bytes": 3292529656,
+      "size": "3.29GB",
+      "sha256": "eaa49b3fea36f5f95493041e681e93bb87b593a5e96d64a852cc7200bb0c2f3a",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00029-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00029-of-00033-part0001.safetensors",
+      "path": "parts/model-00029-of-00033-part0001.safetensors",
+      "size_bytes": 3221291736,
+      "size": "3.22GB",
+      "sha256": "52b574aedde474bc0628d10f5ba200cc7940ae6827ca9925ec438ef0fc058e4c",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00028-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00028-of-00033-part0001.safetensors",
+      "path": "parts/model-00028-of-00033-part0001.safetensors",
+      "size_bytes": 3223323344,
+      "size": "3.22GB",
+      "sha256": "bc0b4441e9367b0bac72c40d5dc34ae289237c9bb9890f1c7d5e74f87f655990",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00030-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00030-of-00033-part0001.safetensors",
+      "path": "parts/model-00030-of-00033-part0001.safetensors",
+      "size_bytes": 3221242576,
+      "size": "3.22GB",
+      "sha256": "e740b7b0c20952d7b1469da82fe041473f8e5527b93f71781b4c894050ffc865",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00031-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00031-of-00033-part0001.safetensors",
+      "path": "parts/model-00031-of-00033-part0001.safetensors",
+      "size_bytes": 3990681344,
+      "size": "3.99GB",
+      "sha256": "9e8e75e76c5ab79ead919ca3cf76d81490caa8f1efef5fe6e6ecf4f0794b5b2c",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00032-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00032-of-00033-part0001.safetensors",
+      "path": "parts/model-00032-of-00033-part0001.safetensors",
+      "size_bytes": 3983571640,
+      "size": "3.98GB",
+      "sha256": "8b1e94aea5e9092801b0fa849c2d49bf81392c9afc783a76ba04667f459cd2ca",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model.safetensors.index.json",
+      "index": 1,
+      "part_filename": "model.safetensors.index-part0001.json",
+      "path": "parts/model.safetensors.index-part0001.json",
+      "size_bytes": 150088,
+      "size": "150.09KB",
+      "sha256": "0e83dee470bca51ebfd44394ac57cd7136e3ce497660af7c47c171348242e947",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "preprocessor_config.json",
+      "index": 1,
+      "part_filename": "preprocessor_config-part0001.json",
+      "path": "parts/preprocessor_config-part0001.json",
+      "size_bytes": 476,
+      "size": "476B",
+      "sha256": "87f21cf5bc2c54d3932ae6f9c1a7a7bae4fa08f622a78b92242ff291f1aaad3b",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "processing_qwen4.py",
+      "index": 1,
+      "part_filename": "processing_qwen4-part0001.py",
+      "path": "parts/processing_qwen4-part0001.py",
+      "size_bytes": 31336,
+      "size": "31.34KB",
+      "sha256": "8dc71255f89c3011b1b5ff58fc273b924c758a7cc08b80655a319d41b582bef8",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "processor_config.json",
+      "index": 1,
+      "part_filename": "processor_config-part0001.json",
+      "path": "parts/processor_config-part0001.json",
+      "size_bytes": 132,
+      "size": "132B",
+      "sha256": "7d9a7834fe6f1b1510142f99002d51cef1654761976925642f08997b4dc276af",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "qwen4_detector.py",
+      "index": 1,
+      "part_filename": "qwen4_detector-part0001.py",
+      "path": "parts/qwen4_detector-part0001.py",
+      "size_bytes": 7781,
+      "size": "7.78KB",
+      "sha256": "c2d6667ed07497bda43030ad7e5b971d5248dd36a1e95f85fa2d80c8f42c3e05",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "tokenization_qwen4.py",
+      "index": 1,
+      "part_filename": "tokenization_qwen4-part0001.py",
+      "path": "parts/tokenization_qwen4-part0001.py",
+      "size_bytes": 14766,
+      "size": "14.77KB",
+      "sha256": "ce4252e2cbc736892abbb28b20270c3aa72246c42699367d926de1128e6eaa18",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "tokenizer-compat/chat_template.jinja",
+      "index": 1,
+      "part_filename": "tokenizer-compat/chat_template-part0001.jinja",
+      "path": "parts/tokenizer-compat/chat_template-part0001.jinja",
+      "size_bytes": 11897,
+      "size": "11.90KB",
+      "sha256": "33d8fe1cbc49b3320af4afe54b00b9cb14dbf26745e2284fa601bbf46eb958e0",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "tokenizer-compat/merges.txt",
+      "index": 1,
+      "part_filename": "tokenizer-compat/merges-part0001.txt",
+      "path": "parts/tokenizer-compat/merges-part0001.txt",
+      "size_bytes": 3600846,
+      "size": "3.60MB",
+      "sha256": "c816d8f77053cf52c4e3f7eca130460b3f6cc72c1eac31bb0251db38a86a75dd",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "tiktoken.model",
+      "index": 1,
+      "part_filename": "tiktoken-part0001.model",
+      "path": "parts/tiktoken-part0001.model",
+      "size_bytes": 4827458,
+      "size": "4.83MB",
+      "sha256": "0962a705e31bbe4a227efd28017240ad97378a5aeb16ea0fa0b818048dda7315",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "tokenizer-compat/tokenizer.json",
+      "index": 1,
+      "part_filename": "tokenizer-compat/tokenizer-part0001.json",
+      "path": "parts/tokenizer-compat/tokenizer-part0001.json",
+      "size_bytes": 13305274,
+      "size": "13.31MB",
+      "sha256": "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "tokenizer-compat/tokenizer_config.json",
+      "index": 1,
+      "part_filename": "tokenizer-compat/tokenizer_config-part0001.json",
+      "path": "parts/tokenizer-compat/tokenizer_config-part0001.json",
+      "size_bytes": 8645,
+      "size": "8.64KB",
+      "sha256": "316eca8075beddb07a7b31357de252d0a208b9e550d44ec723459e46c8dafda9",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "tokenizer-compat/vocab.json",
+      "index": 1,
+      "part_filename": "tokenizer-compat/vocab-part0001.json",
+      "path": "parts/tokenizer-compat/vocab-part0001.json",
+      "size_bytes": 6970804,
+      "size": "6.97MB",
+      "sha256": "af00aa80af1c7596b813f6f4123ffc70791aeafcf903f66dc5506cf8d93b7b42",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "tokenizer_config.json",
+      "index": 1,
+      "part_filename": "tokenizer_config-part0001.json",
+      "path": "parts/tokenizer_config-part0001.json",
+      "size_bytes": 7334,
+      "size": "7.33KB",
+      "sha256": "905ca410d792e6ac350c8b3047f49ea51ab5e9a2e83f054226a68cf458112d15",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "video_preprocessor_config.json",
+      "index": 1,
+      "part_filename": "video_preprocessor_config-part0001.json",
+      "path": "parts/video_preprocessor_config-part0001.json",
+      "size_bytes": 471,
+      "size": "471B",
+      "sha256": "c84e9c5e79d3d05b7cdd19362a03d9b41cc1cc1af4c41b7ddabe399c1628a85a",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00033-of-00033.safetensors",
+      "index": 1,
+      "part_filename": "model-00033-of-00033-part0001.safetensors",
+      "path": "parts/model-00033-of-00033-part0001.safetensors",
+      "size_bytes": 1775812056,
+      "size": "1.78GB",
+      "sha256": "f0a4425c3f49eeae2ef8c75f4f9b9be314281f179d9f09af378951cb9c7f8089",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    }
+  ],
+  "dockerfiles": [
+    {
+      "index": 1,
+      "label": "part0001",
+      "dockerfile": "dockerfiles/Dockerfile.part0001",
+      "tag": "hieucien/qwen4-35b-a3b:part0001-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        ".gitattributes-part0001",
+        "LICENSE-part0001",
+        "README-tokenizer-part0001.md",
+        "README-part0001.md",
+        "config-part0001.json",
+        "configuration-part0001.json",
+        "encoding_qwen4-part0001.py",
+        "generation_config-part0001.json",
+        "model-00001-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "removed": true,
+      "size_bytes": 6847647924,
+      "size": "6.85GB",
+      "digest": "sha256:fe12e1df068e5eb18d00634d54f32cf6c5df513aed5ef2337a899e74bcf2990a",
+      "pulled": false,
+      "extracted": false
+    },
+    {
+      "index": 2,
+      "label": "part0002",
+      "dockerfile": "dockerfiles/Dockerfile.part0002",
+      "tag": "hieucien/qwen4-35b-a3b:part0002-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00002-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "removed": true,
+      "size_bytes": 6847457842,
+      "size": "6.85GB",
+      "digest": "sha256:af0a693889456f5705a55783eabca7fbe2d7c57b6ce981ee64d43c4d004b1e54",
+      "pulled": false,
+      "extracted": false
+    },
+    {
+      "index": 3,
+      "label": "part0003",
+      "dockerfile": "dockerfiles/Dockerfile.part0003",
+      "tag": "hieucien/qwen4-35b-a3b:part0003-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00003-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "removed": true,
+      "size_bytes": 6847471768,
+      "size": "6.85GB",
+      "pulled": false,
+      "extracted": false,
+      "digest": "sha256:0727bc415d3d3f0875c575f7bcd3dc4ec779f5239caa66d101b1e0bd4c21e037"
+    },
+    {
+      "index": 4,
+      "label": "part0004",
+      "dockerfile": "dockerfiles/Dockerfile.part0004",
+      "tag": "hieucien/qwen4-35b-a3b:part0004-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00004-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "removed": true,
+      "size_bytes": 6847468545,
+      "size": "6.85GB",
+      "pulled": false,
+      "extracted": false,
+      "digest": "sha256:11d1d285f4a830848cff040d1700e289abee068d80b91ec664ce5d16c69a119e"
+    },
+    {
+      "index": 5,
+      "label": "part0005",
+      "dockerfile": "dockerfiles/Dockerfile.part0005",
+      "tag": "hieucien/qwen4-35b-a3b:part0005-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00005-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "removed": true,
+      "size_bytes": 6847457376,
+      "size": "6.85GB",
+      "pulled": false,
+      "extracted": false,
+      "digest": "sha256:adfbb43cd986dfdaa956f16b4c6c4a67824ac1d71ab1476d82aee0724279eed0"
+    },
+    {
+      "index": 6,
+      "label": "part0006",
+      "dockerfile": "dockerfiles/Dockerfile.part0006",
+      "tag": "hieucien/qwen4-35b-a3b:part0006-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00006-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "removed": true,
+      "size_bytes": 6847107937,
+      "size": "6.85GB",
+      "pulled": false,
+      "extracted": false,
+      "digest": "sha256:4ea429fb2f003d8ed085742f6ae683d852b119a64067e159f53f705e4848a5b3"
+    },
+    {
+      "index": 7,
+      "label": "part0007",
+      "dockerfile": "dockerfiles/Dockerfile.part0007",
+      "tag": "hieucien/qwen4-35b-a3b:part0007-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00007-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "removed": true,
+      "size_bytes": 6846922999,
+      "size": "6.85GB",
+      "pulled": false,
+      "extracted": false,
+      "digest": "sha256:2392144c449ed7a02651ddf11d0ca859e5a4cdbc2f29d3a39cbafdc274da5434"
+    },
+    {
+      "index": 8,
+      "label": "part0008",
+      "dockerfile": "dockerfiles/Dockerfile.part0008",
+      "tag": "hieucien/qwen4-35b-a3b:part0008-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00008-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "removed": true,
+      "size_bytes": 6846926536,
+      "size": "6.85GB",
+      "pulled": false,
+      "extracted": false,
+      "digest": "sha256:659a1e5782620fd5ea9a444595cf4d400924fee98b1b39aefab0240daf31c91e"
+    },
+    {
+      "index": 9,
+      "label": "part0009",
+      "dockerfile": "dockerfiles/Dockerfile.part0009",
+      "tag": "hieucien/qwen4-35b-a3b:part0009-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00009-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 6846942411,
+      "size": "6.85GB",
+      "digest": "sha256:091b9af8a241359666287cc15e34c4c2fb97319353620fb21a6e141d6d517f8e"
+    },
+    {
+      "index": 10,
+      "label": "part0010",
+      "dockerfile": "dockerfiles/Dockerfile.part0010",
+      "tag": "hieucien/qwen4-35b-a3b:part0010-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00010-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 6846958190,
+      "size": "6.85GB",
+      "digest": "sha256:62ad09c3a3432a4af6bf6f4c466210cdb5185452ddd59a8c46555aee43c0def6"
+    },
+    {
+      "index": 11,
+      "label": "part0011",
+      "dockerfile": "dockerfiles/Dockerfile.part0011",
+      "tag": "hieucien/qwen4-35b-a3b:part0011-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00011-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 6530076346,
+      "size": "6.53GB",
+      "digest": "sha256:3f21e66cb564298f519e3e27649959473424405f9d6ff8e1afc52a92fa4ed7a3"
+    },
+    {
+      "index": 12,
+      "label": "part0012",
+      "dockerfile": "dockerfiles/Dockerfile.part0012",
+      "tag": "hieucien/qwen4-35b-a3b:part0012-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00012-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 6725130458,
+      "size": "6.73GB",
+      "digest": "sha256:a17b33d7fe1d10db28622d0664b5be1b7a6123567df50a6d09d32c4bd8894245"
+    },
+    {
+      "index": 13,
+      "label": "part0013",
+      "dockerfile": "dockerfiles/Dockerfile.part0013",
+      "tag": "hieucien/qwen4-35b-a3b:part0013-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00013-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 5765502429,
+      "size": "5.77GB",
+      "digest": "sha256:c078edc7b500d6c3e2aad60198e33b4f4ab654aa47fae499b9ffc0f5f2699239"
+    },
+    {
+      "index": 14,
+      "label": "part0014",
+      "dockerfile": "dockerfiles/Dockerfile.part0014",
+      "tag": "hieucien/qwen4-35b-a3b:part0014-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00014-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 5765382928,
+      "size": "5.77GB",
+      "digest": "sha256:7639e8253b6e4124097d14bd5af3a5c9d9f9bdbd3dae7dc4da1e85f878226719"
+    },
+    {
+      "index": 15,
+      "label": "part0015",
+      "dockerfile": "dockerfiles/Dockerfile.part0015",
+      "tag": "hieucien/qwen4-35b-a3b:part0015-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00015-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 5765015837,
+      "size": "5.77GB",
+      "digest": "sha256:9cf1c3cb8e4ae6fb57cf6982abfdde0fcbdd26a8fd6c35ae4b877f2933dd5aca"
+    },
+    {
+      "index": 16,
+      "label": "part0016",
+      "dockerfile": "dockerfiles/Dockerfile.part0016",
+      "tag": "hieucien/qwen4-35b-a3b:part0016-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00016-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 5765053599,
+      "size": "5.77GB",
+      "digest": "sha256:27aa7134047a56c4c55b635f7941939c17b79fc78d9b799bdd774d764a3d6281"
+    },
+    {
+      "index": 17,
+      "label": "part0017",
+      "dockerfile": "dockerfiles/Dockerfile.part0017",
+      "tag": "hieucien/qwen4-35b-a3b:part0017-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00017-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 5765274367,
+      "size": "5.77GB",
+      "digest": "sha256:5f24b833ba67d8262f39e815683a2d1d5329c593ba29f65bbbe1a236e2b2aed9"
+    },
+    {
+      "index": 18,
+      "label": "part0018",
+      "dockerfile": "dockerfiles/Dockerfile.part0018",
+      "tag": "hieucien/qwen4-35b-a3b:part0018-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00018-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 5766124398,
+      "size": "5.77GB",
+      "digest": "sha256:75e57f409cd58ddc84bb1c3ffa1028040a46aadf1295baec9f46eaaffe42f14e"
+    },
+    {
+      "index": 19,
+      "label": "part0019",
+      "dockerfile": "dockerfiles/Dockerfile.part0019",
+      "tag": "hieucien/qwen4-35b-a3b:part0019-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00019-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 5795180097,
+      "size": "5.80GB",
+      "digest": "sha256:4d57a74cfe1a95c19dbd1102bf83796e4932ee004bfcfbad8ce0c7726d39e03f"
+    },
+    {
+      "index": 20,
+      "label": "part0020",
+      "dockerfile": "dockerfiles/Dockerfile.part0020",
+      "tag": "hieucien/qwen4-35b-a3b:part0020-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00020-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 5769749376,
+      "size": "5.77GB",
+      "digest": "sha256:ea45a252220c49d4ac2d741b80fb81bcf1f80e20ec82923a1efec3b97be9b508"
+    },
+    {
+      "index": 21,
+      "label": "part0021",
+      "dockerfile": "dockerfiles/Dockerfile.part0021",
+      "tag": "hieucien/qwen4-35b-a3b:part0021-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00021-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 5772225755,
+      "size": "5.77GB",
+      "digest": "sha256:cd1fe117a0983c6069e554fbaaaeb58e5278423ad3da9ebf75ce954bbd48daae"
+    },
+    {
+      "index": 22,
+      "label": "part0022",
+      "dockerfile": "dockerfiles/Dockerfile.part0022",
+      "tag": "hieucien/qwen4-35b-a3b:part0022-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00022-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 5765770074,
+      "size": "5.77GB",
+      "digest": "sha256:e3e58a4502ba07774e5e4851b5f13005d0f76dc145bd4ba6001fa4406fb5f80c"
+    },
+    {
+      "index": 23,
+      "label": "part0023",
+      "dockerfile": "dockerfiles/Dockerfile.part0023",
+      "tag": "hieucien/qwen4-35b-a3b:part0023-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00023-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 5765520467,
+      "size": "5.77GB",
+      "digest": "sha256:369bf76faf47274b692d308a9d95110dca96772209506dcf8051e45aa3dfa927"
+    },
+    {
+      "index": 24,
+      "label": "part0024",
+      "dockerfile": "dockerfiles/Dockerfile.part0024",
+      "tag": "hieucien/qwen4-35b-a3b:part0024-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00024-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 5765710143,
+      "size": "5.77GB",
+      "digest": "sha256:0e6b50d8a84248dbc1be34afd7d26a58823fafbc98a89b1089aabffa676c5dd0"
+    },
+    {
+      "index": 25,
+      "label": "part0025",
+      "dockerfile": "dockerfiles/Dockerfile.part0025",
+      "tag": "hieucien/qwen4-35b-a3b:part0025-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00025-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 5766914540,
+      "size": "5.77GB",
+      "digest": "sha256:cc54b8bcf5a810eda03feedad94dd7944f2a3f645506a7f366bbec610c0ab982"
+    },
+    {
+      "index": 26,
+      "label": "part0026",
+      "dockerfile": "dockerfiles/Dockerfile.part0026",
+      "tag": "hieucien/qwen4-35b-a3b:part0026-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00026-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 5765284176,
+      "size": "5.77GB",
+      "digest": "sha256:a2abb40bd12fc580639c42d0aaa569acbd5c4e937123d5ad819fc2e7046c4fd7"
+    },
+    {
+      "index": 27,
+      "label": "part0027",
+      "dockerfile": "dockerfiles/Dockerfile.part0027",
+      "tag": "hieucien/qwen4-35b-a3b:part0027-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00027-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 5892624739,
+      "size": "5.89GB",
+      "digest": "sha256:c7729963bb16671a77c28700d7e91198d1af42977570d5c33e7bf0cb13e9b136"
+    },
+    {
+      "index": 28,
+      "label": "part0028",
+      "dockerfile": "dockerfiles/Dockerfile.part0028",
+      "tag": "hieucien/qwen4-35b-a3b:part0028-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00028-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 5769064797,
+      "size": "5.77GB",
+      "digest": "sha256:4a29ca364764c89d2c9d01afb60ccf4a8235ed393669c4932936c2fb4d5c1884"
+    },
+    {
+      "index": 29,
+      "label": "part0029",
+      "dockerfile": "dockerfiles/Dockerfile.part0029",
+      "tag": "hieucien/qwen4-35b-a3b:part0029-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00029-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 5766104842,
+      "size": "5.77GB",
+      "digest": "sha256:c0433c93b8bdbbc0bf75527967e6f34b3c39cae3aa6bd35ace2f29c299bd78d6"
+    },
+    {
+      "index": 30,
+      "label": "part0030",
+      "dockerfile": "dockerfiles/Dockerfile.part0030",
+      "tag": "hieucien/qwen4-35b-a3b:part0030-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00030-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 5766390020,
+      "size": "5.77GB",
+      "digest": "sha256:8c3256c453cf4329433a04d4b40c54b36d3bb4e8da890879487de128112fc9db"
+    },
+    {
+      "index": 31,
+      "label": "part0031",
+      "dockerfile": "dockerfiles/Dockerfile.part0031",
+      "tag": "hieucien/qwen4-35b-a3b:part0031-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00031-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 7144448309,
+      "size": "7.14GB",
+      "digest": "sha256:cd31e67f5254538996d8aec74f4aa695e8e3bcb7c3c96947794017f8ec0a14d4"
+    },
+    {
+      "index": 32,
+      "label": "part0032",
+      "dockerfile": "dockerfiles/Dockerfile.part0032",
+      "tag": "hieucien/qwen4-35b-a3b:part0032-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00032-of-00033-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 7125113403,
+      "size": "7.13GB",
+      "digest": "sha256:145f2e94aba19c5a900a763d7f6c429f94092e9059c86d4aff7eed5834200e99"
+    },
+    {
+      "index": 33,
+      "label": "part0033",
+      "dockerfile": "dockerfiles/Dockerfile.part0033",
+      "tag": "hieucien/qwen4-35b-a3b:part0033-4b803c4c476826ab59e3a971b1da0fc4c582554e58dfbf6298b6f283afddda7d",
+      "included_parts": [
+        "model-00033-of-00033-part0001.safetensors",
+        "model.safetensors.index-part0001.json",
+        "preprocessor_config-part0001.json",
+        "processing_qwen4-part0001.py",
+        "processor_config-part0001.json",
+        "qwen4_detector-part0001.py",
+        "tiktoken-part0001.model",
+        "tokenization_qwen4-part0001.py",
+        "tokenizer-compat/chat_template-part0001.jinja",
+        "tokenizer-compat/merges-part0001.txt",
+        "tokenizer-compat/tokenizer-part0001.json",
+        "tokenizer-compat/tokenizer_config-part0001.json",
+        "tokenizer-compat/vocab-part0001.json",
+        "tokenizer_config-part0001.json",
+        "video_preprocessor_config-part0001.json"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 3226973434,
+      "size": "3.23GB",
+      "digest": "sha256:b1db6bf2b3548e357484c389676459dfe7f0064c43b8ad5552e525bcb9866974"
+    }
+  ],
+  "restore": [],
+  "snapshot": {
+    "commit": "849378c8db0d4537b7c6731738147378729d8920",
+    "files": [
+      [
+        ".gitattributes",
+        2348
+      ],
+      [
+        "LICENSE",
+        11544
+      ],
+      [
+        "README-tokenizer.md",
+        7431
+      ],
+      [
+        "README.md",
+        16298
+      ],
+      [
+        "config.json",
+        3831
+      ],
+      [
+        "configuration.json",
+        29
+      ],
+      [
+        "encoding_qwen4.py",
+        32745
+      ],
+      [
+        "generation_config.json",
+        201
+      ],
+      [
+        "model-00001-of-00033.safetensors",
+        3840087952
+      ],
+      [
+        "model-00002-of-00033.safetensors",
+        3840087968
+      ],
+      [
+        "model-00003-of-00033.safetensors",
+        3840087968
+      ],
+      [
+        "model-00004-of-00033.safetensors",
+        3840087968
+      ],
+      [
+        "model-00005-of-00033.safetensors",
+        3840087968
+      ],
+      [
+        "model-00006-of-00033.safetensors",
+        3840087968
+      ],
+      [
+        "model-00007-of-00033.safetensors",
+        3840087968
+      ],
+      [
+        "model-00008-of-00033.safetensors",
+        3840087968
+      ],
+      [
+        "model-00009-of-00033.safetensors",
+        3840087976
+      ],
+      [
+        "model-00010-of-00033.safetensors",
+        3840087976
+      ],
+      [
+        "model-00011-of-00033.safetensors",
+        3657863056
+      ],
+      [
+        "model-00012-of-00033.safetensors",
+        3758097088
+      ],
+      [
+        "model-00013-of-00033.safetensors",
+        3221226048
+      ],
+      [
+        "model-00014-of-00033.safetensors",
+        3221226048
+      ],
+      [
+        "model-00015-of-00033.safetensors",
+        3221226048
+      ],
+      [
+        "model-00016-of-00033.safetensors",
+        3221226048
+      ],
+      [
+        "model-00017-of-00033.safetensors",
+        3221291720
+      ],
+      [
+        "model-00018-of-00033.safetensors",
+        3221226048
+      ],
+      [
+        "model-00019-of-00033.safetensors",
+        3238003400
+      ],
+      [
+        "model-00020-of-00033.safetensors",
+        3223389032
+      ],
+      [
+        "model-00021-of-00033.safetensors",
+        3225420512
+      ],
+      [
+        "model-00022-of-00033.safetensors",
+        3221226048
+      ],
+      [
+        "model-00023-of-00033.safetensors",
+        3221242576
+      ],
+      [
+        "model-00024-of-00033.safetensors",
+        3221226048
+      ],
+      [
+        "model-00025-of-00033.safetensors",
+        3222274752
+      ],
+      [
+        "model-00026-of-00033.safetensors",
+        3221226048
+      ],
+      [
+        "model-00027-of-00033.safetensors",
+        3292529656
+      ],
+      [
+        "model-00028-of-00033.safetensors",
+        3223323344
+      ],
+      [
+        "model-00029-of-00033.safetensors",
+        3221291736
+      ],
+      [
+        "model-00030-of-00033.safetensors",
+        3221242576
+      ],
+      [
+        "model-00031-of-00033.safetensors",
+        3990681344
+      ],
+      [
+        "model-00032-of-00033.safetensors",
+        3983571640
+      ],
+      [
+        "model-00033-of-00033.safetensors",
+        1775812056
+      ],
+      [
+        "model.safetensors.index.json",
+        150088
+      ],
+      [
+        "preprocessor_config.json",
+        476
+      ],
+      [
+        "processing_qwen4.py",
+        31336
+      ],
+      [
+        "processor_config.json",
+        132
+      ],
+      [
+        "qwen4_detector.py",
+        7781
+      ],
+      [
+        "tiktoken.model",
+        4827458
+      ],
+      [
+        "tokenization_qwen4.py",
+        14766
+      ],
+      [
+        "tokenizer-compat/chat_template.jinja",
+        11897
+      ],
+      [
+        "tokenizer-compat/merges.txt",
+        3600846
+      ],
+      [
+        "tokenizer-compat/tokenizer.json",
+        13305274
+      ],
+      [
+        "tokenizer-compat/tokenizer_config.json",
+        8645
+      ],
+      [
+        "tokenizer-compat/vocab.json",
+        6970804
+      ],
+      [
+        "tokenizer_config.json",
+        7334
+      ],
+      [
+        "video_preprocessor_config.json",
+        471
+      ]
+    ]
+  },
+  "publication": {
+    "complete": true,
+    "commit": "849378c8db0d4537b7c6731738147378729d8920"
+  }
+}

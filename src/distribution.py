@@ -13,7 +13,8 @@ from pathlib import Path
 
 from src.delivery import Receiver, encode_manifest, receiver_source
 from src.delivery_remote import META, SUFFIX
-from src.run_logging import logger
+from src.run_logging import activity, logger
+from src.sizes import human_size
 from src.ssh import SSHConnection, ssh_connection, ssh_options
 from src.state import effective_base_dir, load_state, resolve_model_names
 from src.transfer import normalize_destination
@@ -61,15 +62,23 @@ def source_command(
 def distribute_to(
     receiver: Receiver, source: SSHConnection | None, folder: Path, files: list[dict]
 ) -> None:
-    published, verified = receiver.inspect()
+    label = f"{receiver.host}:{receiver.root}/{receiver.name}"
+    with activity(f"Inspecting destination {label}"):
+        published, verified = receiver.inspect()
     if published:
+        logger.info("Already published and verified: %s", label)
         return
-    for item in files:
+    logger.info("%s: %d/%d files already verified", label, len(verified), len(files))
+    for index, item in enumerate(files, 1):
         key = item["filename"]
         if key in verified:
             continue
         command = source_command(source, "source-read", folder, key)
-        with subprocess.Popen(command, stdout=subprocess.PIPE) as reader:
+        message = (
+            f"Streaming and verifying {label}: file {index}/{len(files)} "
+            f"{key!r} ({human_size(item['size_bytes'])})"
+        )
+        with activity(message), subprocess.Popen(command, stdout=subprocess.PIPE) as reader:
             assert reader.stdout is not None
             try:
                 subprocess.run(
@@ -88,7 +97,10 @@ def distribute_to(
                 reader.stdout.close()
             if reader.wait():
                 raise RuntimeError(f"Source read failed for {folder / key}")
-    receiver.publish()
+        verified.add(key)
+        logger.info("Verified %d/%d files at %s: %r", len(verified), len(files), label, key)
+    with activity(f"Verifying and publishing {label}"):
+        receiver.publish()
 
 
 @contextmanager
@@ -119,16 +131,15 @@ def distribute_model(
     delete_source: bool,
 ) -> bool:
     manifest = encode_manifest(files)
-    stamp = (
-        subprocess.check_output(
+    with activity(f"Checking source SHA-256: {source.host if source else 'local'}:{folder}"):
+        output = subprocess.check_output(
             source_command(source, "source-check", folder), input=manifest
         )
-        .decode()
-        .strip()
-    )
+    stamp = output.decode().strip()
     complete = True
     with source_guard(source, folder) if delete_source else nullcontext():
-        for host, path in targets:
+        for index, (host, path) in enumerate(targets, 1):
+            logger.info("[%s] Destination %d/%d: %s:%s", name, index, len(targets), host, path)
             try:
                 with ssh_connection(host, ssh_options(host, options)) as connection:
                     distribute_to(
@@ -153,11 +164,12 @@ def distribute_model(
                     diagnostic(exc),
                 )
     if complete and delete_source:
-        subprocess.run(
-            source_command(source, "source-delete", folder, stamp),
-            input=manifest,
-            check=True,
-        )
+        with activity(f"Rechecking and deleting verified source {folder}"):
+            subprocess.run(
+                source_command(source, "source-delete", folder, stamp),
+                input=manifest,
+                check=True,
+            )
         logger.info("Removed verified source payload %s", folder)
     return complete
 
@@ -188,8 +200,17 @@ def run_distribution(args: argparse.Namespace) -> int:
         if args.source_host
         else nullcontext(None)
     )
+    logger.info(
+        "Distributing %d model(s) from %s:%s to %d destination(s)",
+        len(models), args.source_host or "local", source_root, len(targets),
+    )
     with session as source:
-        for name, files in models.items():
+        for index, (name, files) in enumerate(models.items(), 1):
+            total = sum(item["size_bytes"] for item in files)
+            logger.info(
+                "Model %d/%d: %s (%d files, %s)",
+                index, len(models), name, len(files), human_size(total),
+            )
             folder = source_root / name
             if args.source_layout == "weights":
                 folder = folder / "extracted" / "restored"

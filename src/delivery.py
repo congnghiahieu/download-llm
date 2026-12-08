@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING, Any
 
 from src.delivery_remote import META, SUFFIX
 from src.files import path_matches
-from src.run_logging import logger
+from src.run_logging import activity, logger
 from src.ssh import SSHConnection, SSHConnectionLost, ssh_connection, ssh_options
 from src.state import expected_restored_path
 from src.transfer import normalize_destination
@@ -316,7 +316,14 @@ class Delivery:
         self, target: Target, op: str, raw: Record | None, work: Callable[[], Any]
     ) -> None:
         started = time.monotonic()
-        future = self.worker.submit(work)
+        def run() -> Any:
+            label = f"Delivery {op} [{target.model.name} -> {target.receiver.host}:{target.receiver.root}]"
+            if raw is not None:
+                label += f" {raw['filename']!r} ({len(target.verified)}/{len(target.model.state['raw'])} files verified)"
+            with activity(label):
+                return work()
+
+        future = self.worker.submit(run)
         self.running = target, op, raw, future, started
         future.add_done_callback(lambda _: self.notify())
 

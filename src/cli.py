@@ -325,6 +325,7 @@ def _execute_pipeline(args: argparse.Namespace) -> int:
     from src.pipeline import run_models
     from src.planning import DeliveryDiskForecast, make_plan, render_plan
 
+    logger.info("Preparing execution plan and checking storage")
     plan = make_plan(args, allow_sudo=True)
     interactive = getattr(args, "interactive_plan", False)
     if interactive:

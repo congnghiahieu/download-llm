@@ -329,7 +329,11 @@ def make_cleanup_plans(
     if not names:
         raise ValueError("Cleanup requires at least one model")
     prefix = getattr(args, "docker_pull_prefix", None)
-    return [_inventory(root / name, prefix, selected) for name in names]
+    plans = []
+    for index, name in enumerate(names, 1):
+        print(f"Inspecting local cleanup targets {index}/{len(names)}: {name}", file=sys.stderr, flush=True)
+        plans.append(_inventory(root / name, prefix, selected))
+    return plans
 
 
 def render_cleanup(plan: CleanupPlan, selected: set[str] | None = None) -> None:
@@ -519,6 +523,7 @@ def apply_cleanup(preview: CleanupPlan, selected: set[str]) -> int:
                     ):
                         continue
                     try:
+                        print(f"Removing {category}: {target.location}", file=sys.stderr, flush=True)
                         if _remove_target(plan, category, target):
                             removed.add(category)
                             print(f"Removed {target.location}")
@@ -580,6 +585,7 @@ def apply_cleanup_batch(
     if not batch or (confirm is not None and not confirm()):
         return 0
     for index, (plan, selected) in enumerate(batch):
+        print(f"Cleaning model {index + 1}/{len(batch)}: {plan.directory.name}", file=sys.stderr, flush=True)
         try:
             status = apply_cleanup(plan, selected)
         except (OSError, RuntimeError, ValueError) as exc:

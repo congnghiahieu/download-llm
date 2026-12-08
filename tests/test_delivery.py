@@ -113,7 +113,12 @@ class DeliveryTests(unittest.TestCase):
         files = {"nested/weights": bytes(range(256)) * 5000, "empty": b""}
         directory = self.manifest("m", files, staged=files)
         published = self.root / "published models"
-        self.assertEqual(self.distribute([published, self.destination]), 0)
+        with self.assertLogs("download_llm", level="INFO") as logs:
+            self.assertEqual(self.distribute([published, self.destination]), 0)
+        output = "\n".join(logs.output)
+        for milestone in ("Model 1/1: m", "Checking source SHA-256", "Destination 2/2",
+                          "file 1/2 'nested/weights'", "Verified 2/2 files", "Verifying and publishing"):
+            self.assertIn(milestone, output)
         for key, data in files.items():
             self.assertEqual((self.destination / "m" / key).read_bytes(), data)
             self.assertEqual((directory / expected_restored_path(key)).read_bytes(), data)
@@ -153,6 +158,23 @@ class DeliveryTests(unittest.TestCase):
             plan = make_plan(args)
             self.assertTrue(plan.authorize_run())
             run_models(plan.models, plan.max_workers, plan.scheduler())
+
+    def test_slow_stream_reports_received_bytes_only_on_stderr(self):
+        data = bytes(range(256)) * 8192
+        manifest = json.dumps({"weights": [len(data), hashlib.sha256(data).hexdigest()]}).encode()
+        stage = self.destination / "m.transferring"
+        (stage / META).mkdir(parents=True)
+        (stage / META / "manifest.json").write_bytes(manifest)
+        with (
+            patch("sys.stdin", io.TextIOWrapper(io.BytesIO(data))),
+            patch("sys.stderr", new_callable=io.StringIO) as stderr,
+            patch("sys.stdout", new_callable=io.StringIO) as stdout,
+            patch("src.delivery_remote.time.monotonic", side_effect=iter(range(0, 150, 16))),
+        ):
+            receive("stream", self.destination, "m", hashlib.sha256(manifest).hexdigest(), ["weights"])
+        self.assertIn("1048576/2097152 bytes (50.0%)", stderr.getvalue())
+        self.assertEqual(stdout.getvalue(), "")
+        self.assertEqual((stage / "weights").read_bytes(), data)
 
     def test_plain_rename_resumes_publish_after_failure(self):
         payload = b"weights already verified on the receiver"

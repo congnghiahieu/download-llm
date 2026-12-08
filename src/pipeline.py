@@ -61,7 +61,7 @@ from src.huggingface import (
     parse_huggingface_url,
 )
 from src.naming import docker_pull_tag
-from src.run_logging import log_file, logger
+from src.run_logging import activity, log_file, logger
 from src.runtime import current
 from src.scheduling import Scheduler
 from src.shutdown import shutdown
@@ -96,10 +96,11 @@ class Task:
     commit: Callable[[Any], None]
     started: float = 0.0
 
-    def begin(self) -> Any:
+    def begin(self, model_name: str) -> Any:
         if shutdown.signum:
             raise CancelledError
-        return self.work()
+        with activity(f"Task {self.kind} running [model={model_name!r}, item={self.key[1]!r}]"):
+            return self.work()
 
 
 def _validate_path(filename: str) -> Path:
@@ -1070,7 +1071,7 @@ def _run_models(models: list[ModelPipeline], max_workers: int, scheduler: Schedu
                     continue
                 task.started = time.monotonic()
                 try:
-                    future = scheduler.submit(task.kind, task.disk, task.begin)
+                    future = scheduler.submit(task.kind, task.disk, partial(task.begin, model.name))
                 except Exception as exc:  # noqa: BLE001 - drain before surfacing admission failure
                     stop_admission(exc)
                     progressed = True

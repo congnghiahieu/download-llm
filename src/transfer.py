@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from src.console import Prompt
+from src.run_logging import logger
 from src.ssh import SSHSetupError, ssh_connection, ssh_options
 from src.state import effective_base_dir, load_state, phase_status, resolve_model_names
 
@@ -20,7 +21,8 @@ def validate_sources(args: argparse.Namespace) -> list[tuple[str, Path]]:
     root = effective_base_dir(args)
     names = dict.fromkeys(resolve_model_names(args, "transfer", base_dir=root))
     sources = []
-    for name in names:
+    for index, name in enumerate(names, 1):
+        logger.info("Validating transfer source %d/%d: %s", index, len(names), name)
         model = root / name
         state = load_state(model)
         if not phase_status(state)["restore_llm"]:
@@ -139,6 +141,7 @@ def run_transfer(args: argparse.Namespace) -> int:
         normalize_destination(args.destination_path)
         if not shutil.which("ssh"):
             raise ValueError("OpenSSH client 'ssh' is required")
+        logger.info("Checking transfer destination %s:%s", args.ssh_host, args.destination_path)
         with ssh_connection(args.ssh_host, options) as connection:
             transport = connection.transport
             available = remote(transport, args.ssh_host,

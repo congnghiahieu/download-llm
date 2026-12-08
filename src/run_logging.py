@@ -6,6 +6,8 @@ import re
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from threading import Event, Thread
+from time import monotonic
 from uuid import uuid4
 
 logger = logging.getLogger("download_llm")
@@ -34,6 +36,26 @@ class LogFormatter(logging.Formatter):
 def log_file(level: int, message: str, *args: object, exc_info: bool = False) -> None:
     """Record debugging details already displayed by the terminal or subprocess."""
     logger.log(level, message, *args, exc_info=exc_info, extra={"file_only": True})
+
+
+@contextmanager
+def activity(message: str) -> Iterator[None]:
+    """Keep opaque subprocess or filesystem work visible without polling it."""
+    logger.info("%s", message)
+    done = Event()
+    started = monotonic()
+
+    def report() -> None:
+        while not done.wait(30):
+            logger.info("%s (still running, %.0fs elapsed)", message, monotonic() - started)
+
+    reporter = Thread(target=report, daemon=True)
+    reporter.start()
+    try:
+        yield
+    finally:
+        done.set()
+        reporter.join()
 
 
 @contextmanager

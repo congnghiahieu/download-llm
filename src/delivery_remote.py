@@ -203,6 +203,7 @@ def receive(op: str, root: Path, name: str, identity: str, args: list[str]) -> N
                 )
             if op == "stream":
                 remaining = size
+                next_report = time.monotonic() + 15
                 with partial.open("wb") as output:
                     while remaining:
                         chunk = sys.stdin.buffer.read(min(1024 * 1024, remaining))
@@ -210,6 +211,13 @@ def receive(op: str, root: Path, name: str, identity: str, args: list[str]) -> N
                             raise ValueError(f"Incomplete stream: {key}")
                         output.write(chunk)
                         remaining -= len(chunk)
+                        if time.monotonic() >= next_report:
+                            received = size - remaining
+                            print(
+                                f"Receiving {name}/{key}: {received}/{size} bytes ({received / size:.1%})",
+                                file=sys.stderr, flush=True,
+                            )
+                            next_report = time.monotonic() + 15
                     if sys.stdin.buffer.read(1):
                         raise ValueError(f"Oversized stream: {key}")
             target = payload(stage, key, create=True)

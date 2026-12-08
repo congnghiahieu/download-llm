@@ -15,6 +15,7 @@ This file guides coding agents working in this repository.
 4. `src/state.py` owns `state.json` load and save, multi-value parsing, model alias resolution, pull plus push completeness checks, and strict 4-phase status via `phase_status`.
 5. `src/phases.py` owns the four phase handlers `pull_llm`, `push_docker`, `pull_dockerhub`, and `restore_llm`.
 6. `src/listing.py` owns `--list-models` summaries, rich table output, and JSON output.
+7. `src/distribution.py` owns `--distribute` for completed model folders from local weights or an SSH source, using the manifest on the coordinator and the verified receiver from `src/delivery_remote.py`. Keep the source by default; `--delete-source` applies only after every requested destination for that model succeeds.
 
 ## Environments
 

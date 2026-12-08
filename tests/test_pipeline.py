@@ -410,6 +410,9 @@ class PipelineTests(unittest.TestCase):
                 docker.assert_not_called()
                 self.assertEqual(restored.read_bytes(), payload)
                 clean("restored,extracted")
+                # Reinstall the old manifest, including stale local completion flags.
+                main.save_state(model, state)
+                args = self._args(root, "pull_dockerhub,restore_llm", "--model-name", "model")
                 plan = make_plan(args)
                 run_models(plan.models, plan.max_workers, plan.scheduler())
                 docker.assert_called_once_with(["pull", f"o/m@{digest}"])

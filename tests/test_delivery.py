@@ -95,6 +95,56 @@ class DeliveryTests(unittest.TestCase):
             ]
         )
 
+    def distribute(self, roots, *options):
+        from src.distribution import run_distribution
+
+        argv = ["--distribute", "--model-name", "m", "--model-weights-dir", str(self.weights), *options]
+        for index, root in enumerate(roots):
+            argv.extend(["--to", f"dest{index}", str(root)])
+        # Run both ends' actual Python programs and pipe their binary streams;
+        # replace only the SSH transport, mapping all hosts to temporary folders.
+        def session(host, _options):
+            return nullcontext(Mock(host=host, transport=["sh", "-c", 'exec sh -c "$1"']))
+
+        with patch("src.distribution.ssh_connection", side_effect=session):
+            return run_distribution(parse_args(argv))
+
+    def test_distribution_local_and_remote_many_destinations(self):
+        files = {"nested/weights": bytes(range(256)) * 5000, "empty": b""}
+        directory = self.manifest("m", files, staged=files)
+        published = self.root / "published models"
+        self.assertEqual(self.distribute([published, self.destination]), 0)
+        for key, data in files.items():
+            self.assertEqual((self.destination / "m" / key).read_bytes(), data)
+            self.assertEqual((directory / expected_restored_path(key)).read_bytes(), data)
+        options = ["--source-host", "A", "--source-layout", "published", "--source-root", str(published), "--delete-source"]
+        # A destination aliasing the source must never authorize deletion.
+        self.assertEqual(self.distribute([published], *options), 1)
+        self.assertTrue((published / "m").is_dir())
+        final = self.root / "final"
+        self.assertEqual(self.distribute([self.destination, final], *options), 0)
+        self.assertFalse((published / "m").exists())
+        self.assertEqual((final / "m/nested/weights").read_bytes(), files["nested/weights"])
+
+    def test_distribution_retains_source_on_failure_then_deletes_after_retry(self):
+        directory = self.manifest("m", {"weights": b"abcd"}, staged=["weights"])
+        conflict = self.root / "conflict"
+        (conflict / "m").mkdir(parents=True)
+        roots = [conflict, self.destination]
+        options = ["--source-host", "A", "--source-root", str(self.weights), "--delete-source"]
+        self.assertEqual(self.distribute(roots, *options), 1)
+        source = directory / expected_restored_path("weights")
+        self.assertTrue(source.is_file())
+        self.assertEqual((self.destination / "m/weights").read_bytes(), b"abcd")
+        (conflict / "m").rmdir()
+        source.write_bytes(b"bad!")
+        self.assertEqual(self.distribute(roots, *options), 1)
+        self.assertFalse((conflict / "m").exists())
+        source.write_bytes(b"abcd")
+        self.assertEqual(self.distribute(roots, "--delete-source"), 0)
+        self.assertFalse(source.parent.exists())
+        self.assertTrue((directory / "state.json").exists())
+
     def run_delivery(self, args):
         with patch(
             "src.planning.docker_storage",

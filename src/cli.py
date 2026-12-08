@@ -134,6 +134,12 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--keep-local", action="store_true", help="Keep restored files after deliver_llm verifies them remotely.")
     parser.add_argument("--transfer-models", action="store_true",
                         help="Transfer restored model payloads over SSH, independently of phases.")
+    parser.add_argument("--distribute", action="store_true", help="Distribute completed model folders to one or more SSH destinations.")
+    parser.add_argument("--to", action="append", nargs=2, metavar=("HOST", "ROOT"), help="Repeat for each distribution destination.")
+    parser.add_argument("--source-host", help="SSH source host for distribution (default: local weights).")
+    parser.add_argument("--source-root", help="Absolute source root on --source-host, containing model folders.")
+    parser.add_argument("--source-layout", choices=("weights", "published"), help="Source layout under --source-root (default: weights).")
+    parser.add_argument("--delete-source", action="store_true", help="Remove the source payload only after every destination is verified.")
     parser.add_argument("--ssh-host", help="SSH config alias or username@hostname. OpenSSH prompts on a terminal if needed.")
     parser.add_argument("--ssh-option", action="append", default=[],
                         help="Repeatable OpenSSH option, e.g. Port=2222 or ProxyJump=bastion. Use BatchMode=yes for no prompts.")
@@ -155,6 +161,17 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     args = parser.parse_args(argv)
     phases = [phase.strip() for phase in (args.phases or "").split(",") if phase.strip()]
     delivering = PHASE_DELIVER_LLM in phases
+
+    if args.distribute:
+        if args.phases is not None or args.transfer_models or args.list_models or args.plan or args.cleanup or args.huggingface_links:
+            parser.error("--distribute is a standalone workflow for restored models")
+        if not args.to:
+            parser.error("--distribute requires at least one --to HOST ROOT")
+        if bool(args.source_host) != bool(args.source_root) or (args.source_layout and not args.source_host):
+            parser.error("specify --source-host and --source-root together for a remote source layout")
+        args.source_layout = args.source_layout or "weights"
+    elif args.to or args.source_host or args.source_root or args.source_layout or args.delete_source:
+        parser.error("--to and source options require --distribute")
 
     if args.transfer_models:
         if args.phases or args.list_models or args.plan or args.cleanup:
@@ -183,7 +200,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         parser.error("--list-models cannot be combined with --phases")
     if args.plan and (not args.phases or args.list_models):
         parser.error("--plan requires --phases and cannot be combined with --list-models")
-    if not args.list_models and not args.phases and not args.transfer_models and not args.cleanup:
+    if not args.list_models and not args.phases and not args.transfer_models and not args.cleanup and not args.distribute:
         parser.error("--phases is required unless --list-models, --transfer-models or --cleanup is set")
     if args.output is not None and not (args.list_models or args.plan):
         parser.error("--output requires --list-models or --plan")
@@ -262,6 +279,10 @@ def execute(args: argparse.Namespace) -> int:
 
 
 def _execute_work(args: argparse.Namespace) -> int:
+    if getattr(args, "distribute", False):
+        from src.distribution import run_distribution
+
+        return run_distribution(args)
     if getattr(args, "transfer_models", False):
         from src.transfer import run_transfer
 

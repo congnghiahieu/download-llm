@@ -184,21 +184,19 @@ def delivery_connection(args: argparse.Namespace) -> Iterator[SSHConnection]:
         yield connection
 
 
+def encode_manifest(files: list[Record]) -> bytes:
+    return json.dumps({raw["filename"]: [raw["size_bytes"], raw["sha256"]] for raw in files},
+                      sort_keys=True, separators=(",", ":")).encode()
+
+
 class Receiver:
-    def __init__(self, model: ModelPipeline, connection: SSHConnection) -> None:
+    def __init__(self, name: str, manifest: bytes, root: str, connection: SSHConnection) -> None:
         self.connection = connection
-        self.name = model.name
-        self.root = normalize_destination(model.args.destination_path)
+        self.name = name
+        self.root = normalize_destination(root)
         self.host = connection.host
         self.transport = connection.transport
-        self.manifest = json.dumps(
-            {
-                raw["filename"]: [raw["size_bytes"], raw["sha256"]]
-                for raw in model.state["raw"]
-            },
-            sort_keys=True,
-            separators=(",", ":"),
-        ).encode()
+        self.manifest = manifest
         self.identity = hashlib.sha256(self.manifest).hexdigest()
         self.source = receiver_source()
 
@@ -306,7 +304,7 @@ class Delivery:
 
     def add(self, model: ModelPipeline) -> None:
         try:
-            target = Target(model, Receiver(model, self.connection))
+            target = Target(model, Receiver(model.name, encode_manifest(model.state["raw"]), model.args.destination_path, self.connection))
             self.targets[model.name] = target
             if self.connection_failure is not None:
                 target.failure = self.failures[model.name] = self.connection_failure

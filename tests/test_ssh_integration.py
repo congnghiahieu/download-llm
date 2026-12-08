@@ -246,6 +246,27 @@ class OpenSSHIntegrationTests(unittest.TestCase):
         self.assertTrue(self.known_hosts.read_text())
         self.assert_delivered()
 
+    def test_distribute_then_relay_to_two_destinations(self):
+        self.trust_host_key()
+        config = self.case / "ssh_config"
+        config.write_text(f"Host A C D\n HostName {HOST}\n Port {self.port}\n User {LOGIN}\n"
+                          f" IdentityFile {self.key}\n UserKnownHostsFile {self.known_hosts}\n"
+                          " StrictHostKeyChecking yes\n BatchMode yes\n")
+        # Use an isolated SSH config for master connections only.
+        wrapper = self.case / "ssh"
+        wrapper.write_text('#!/bin/sh\nif [ "$1" != -F ]; then set -- -F "$TEST_SSH_CONFIG" "$@"; fi\nexec /usr/bin/ssh "$@"\n')
+        wrapper.chmod(0o700)
+        env = self.env | {"PATH": f"{self.case}:{os.environ['PATH']}", "TEST_SSH_CONFIG": str(config)}
+        command = [sys.executable, "main.py", "--distribute", "--model-weights-dir", str(self.weights), "--model-name", "m"]
+        run(*command, "--to", "A", self.destination, env=env)
+        self.assert_delivered()
+        run(*command, "--source-host", "A", "--source-root", self.destination, "--source-layout", "published",
+            "--to", "C", self.destination + " C", "--to", "D", self.destination + " D", "--delete-source", env=env)
+        run("docker", "exec", self.container, "test", "!", "-e", self.destination + "/m")
+        for suffix in (" C", " D"):
+            for filename in ("first.bin", "second.bin"):
+                self.assertEqual(run("docker", "exec", self.container, "cat", self.destination + suffix + "/m/" + filename), PAYLOAD.decode())
+
     def test_explicit_batch_and_no_terminal_do_not_prompt(self):
         self.trust_host_key()
         command = self.command("PreferredAuthentications=password", "BatchMode=yes")

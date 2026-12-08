@@ -6,6 +6,7 @@ import fcntl
 import hashlib
 import json
 import os
+import shutil
 import stat
 import subprocess
 import sys
@@ -95,8 +96,9 @@ def preflight(root: Path) -> None:
 
 
 def receive(op: str, root: Path, name: str, identity: str, args: list[str]) -> None:
-    incoming = sys.stdin.buffer.read() if op != "rsync" else b""
-    if op != "rsync" and fingerprint(incoming) != identity:
+    streaming = op in {"stream", "rsync"}
+    incoming = b"" if streaming else sys.stdin.buffer.read()
+    if not streaming and fingerprint(incoming) != identity:
         raise ValueError("Manifest identity mismatch")
     root.mkdir(parents=True, exist_ok=True)
     locks = root / (META + "-locks")
@@ -118,7 +120,7 @@ def receive(op: str, root: Path, name: str, identity: str, args: list[str]) -> N
         if finished:
             if final.is_symlink() or not final.is_dir():
                 raise ValueError(f"Conflicting destination: {final}")
-            if op == "rsync":
+            if streaming:
                 raise ValueError(f"Destination published during transfer: {final}")
             manifest = json.loads(incoming)
             if op == "verify":
@@ -179,7 +181,7 @@ def receive(op: str, root: Path, name: str, identity: str, args: list[str]) -> N
                     sync_staged_file(path, stage)
                     ready.append(key)
             print(json.dumps({"published": False, "verified": ready}))
-        elif op in {"rsync", "verify"}:
+        elif op in {"rsync", "verify", "stream"}:
             key, *command = args
             size, digest = manifest[key]
             partial = meta / (fingerprint(key.encode()) + ".partial")
@@ -199,6 +201,17 @@ def receive(op: str, root: Path, name: str, identity: str, args: list[str]) -> N
                         ["rsync", *command[:-1], str(partial)], check=False
                     ).returncode
                 )
+            if op == "stream":
+                remaining = size
+                with partial.open("wb") as output:
+                    while remaining:
+                        chunk = sys.stdin.buffer.read(min(1024 * 1024, remaining))
+                        if not chunk:
+                            raise ValueError(f"Incomplete stream: {key}")
+                        output.write(chunk)
+                        remaining -= len(chunk)
+                    if sys.stdin.buffer.read(1):
+                        raise ValueError(f"Oversized stream: {key}")
             target = payload(stage, key, create=True)
             if not partial.exists() and matches(target, size, digest):
                 sync_staged_file(target, stage)
@@ -239,11 +252,67 @@ def receive(op: str, root: Path, name: str, identity: str, args: list[str]) -> N
             sync(locks)
 
 
+def serve_source(op: str, root: Path, args: list[str]) -> None:
+    if not root.is_dir() or any(p.is_symlink() for p in (root, *root.parents)):
+        raise ValueError(f"Invalid restored source directory: {root}")
+    if op == "source-read":
+        path = payload(root, args[0])
+        if not stat.S_ISREG(path.lstat().st_mode):
+            raise ValueError(f"Invalid source file: {path}")
+        with path.open("rb") as source:
+            shutil.copyfileobj(source, sys.stdout.buffer, 1024 * 1024)
+        return
+    if op == "source-guard":
+        # An alias or shared mount of this source cannot pass destination inspect
+        # while the unlisted marker exists. Closing the SSH pipe releases it.
+        with tempfile.NamedTemporaryFile(prefix=META, dir=root):
+            print("ready", flush=True)
+            sys.stdin.buffer.read(1)
+        return
+    manifest = json.load(sys.stdin.buffer)
+    expected_tree(root, set(manifest), staging=False)
+    stamp = f"{root.stat().st_dev}:{root.stat().st_ino}"
+    if op == "source-check":
+        for key, values in manifest.items():
+            if not matches(payload(root, key), *values):
+                raise ValueError(f"Source file does not match manifest: {key}")
+        print(stamp)
+        return
+    if op != "source-delete" or args != [stamp]:
+        raise ValueError(f"Changed source folder: {root}")
+    # Detach the complete folder on the source filesystem before reclaiming files.
+    cleanup = Path(tempfile.mkdtemp(prefix=META + "-cleanup-", dir=root.parent))
+    detached = cleanup / "payload"
+    try:
+        root.rename(detached)
+        try:
+            info = detached.stat()
+            if f"{info.st_dev}:{info.st_ino}" != stamp:
+                raise ValueError(f"Source folder changed before cleanup: {root}")
+            expected_tree(detached, set(manifest), staging=False)
+            for key, values in manifest.items():
+                if not matches(payload(detached, key), *values):
+                    raise ValueError(f"Source changed before cleanup: {key}")
+        except BaseException:
+            if not os.path.lexists(root):
+                detached.rename(root)
+            raise
+        for key in manifest:
+            payload(detached, key).unlink()
+        for folder, _, _ in os.walk(detached, topdown=False):
+            Path(folder).rmdir()
+    finally:
+        if not detached.exists():
+            cleanup.rmdir()
+
+
 if __name__ == "__main__":
     try:
         operation, destination, *arguments = sys.argv[1:]
         if operation == "preflight":
             preflight(Path(destination))
+        elif operation.startswith("source-"):
+            serve_source(operation, Path(destination), arguments)
         else:
             model, manifest_id, *extra = arguments
             receive(operation, Path(destination), model, manifest_id, extra)

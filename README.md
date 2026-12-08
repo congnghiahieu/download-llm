@@ -59,6 +59,28 @@ python3 main.py --transfer-models \
 13. Reports per-model results and returns nonzero if any model fails, while continuing other models; transfer does not modify `state.json` or add a fifth phase.
 14. Do not modify source or destination folders concurrently with a transfer; preflight checks do not lock remote directories, and interrupted/failed transfers may leave partial data.
 
+### Distribute a completed model from this host or relay it through this host
+
+Run the command on B, which holds `<weights-dir>/<model>/state.json`, or choose interactive workflow 9.
+
+```bash
+# Local restored source on B, two independent destinations. Keep source by default.
+python3 main.py --distribute --model-name my-model \
+  --to C /srv/models --to D /data/models
+
+# Relay A -> B -> C, D, E. Only B needs SSH connectivity to A and the destinations.
+python3 main.py --distribute --model-name my-model \
+  --source-host A --source-root /srv/models --source-layout published \
+  --to C /srv/models --to D /data/models --to E /srv/models
+```
+
+1. Local source: `<weights-dir>/<model>/extracted/restored/`. On A, `--source-layout weights` (default) reads `<source-root>/<model>/extracted/restored/`; `published` reads `<source-root>/<model>/`.
+2. B needs an OpenSSH client, and SSH endpoints need Python 3.10 or later. Use SSH config aliases for per-host ports, identities or jump hosts. Distribution requires neither Docker nor rsync.
+3. The source checks its files against the manifest on B (exact tree, sizes and SHA-256) before transfer. Destinations are processed in order; each missing file streams separately from the source through a bounded pipe on B, with no payload written to B's disk. Sending to three empty destinations transmits the model three times from A to B.
+4. Each receiver verifies and atomically publishes `<destination-root>/<model>/`. Reruns skip verified files; an interrupted file restarts from its beginning. An unreachable or conflicting destination does not prevent attempts at the remaining destinations, and any failure makes the command exit nonzero.
+5. Add `--delete-source` only to remove the model's **payload folder** after every requested destination for that model succeeds. The script rechecks the source content before removal and keeps `state.json` and sibling folders. Use distinct source and destination folders and do not change them during distribution. An interruption during final disk reclamation can leave a `.download-llm-delivery-cleanup-*` folder beside the source.
+6. For another Docker restore after local cleanup, reinstall the completed publication `state.json` under the same model directory and run `--phases pull_dockerhub,restore_llm`. Missing images and files are checked locally even if the restored manifest records an earlier successful run; the published images must still be accessible.
+
 ### Download and restore
 
 Run interactive mode with no arguments and follow the prompts.

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import shlex
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -168,6 +169,8 @@ def run_interactive() -> int:
             return prompt_cleanup(console, weights_dir)
         if phases == ["transfer"]:
             return prompt_transfer(console, weights_dir)
+        if phases == ["distribute"]:
+            return prompt_distribution(console, weights_dir)
         if phases is None:
             selection = prompt_model_selection(
                 console,
@@ -364,6 +367,30 @@ def prompt_ssh_destination(console: Console) -> tuple[str, str, list[str]]:
             break
         options.append(option)
     return host, destination, options
+
+
+def prompt_distribution(console: Console, weights_dir: str) -> int:
+    from src.cli import execute, parse_args
+
+    models = prompt_model_names(console, False, Path(weights_dir))
+    argv = ["--distribute", "--model-weights-dir", weights_dir]
+    for name in models:
+        argv.extend(["--model-name", name])
+    source = Prompt.ask("Source SSH host (empty for local weights)", default="").strip()
+    if source:
+        root = Prompt.ask("Absolute source root containing model folders").strip()
+        layout = Prompt.ask("Source layout", choices=["weights", "published"], default="weights")
+        argv.extend(["--source-host", source, "--source-root", root, "--source-layout", layout])
+    while True:
+        host = Prompt.ask("Destination SSH host").strip()
+        path = Prompt.ask("Absolute destination root").strip()
+        argv.extend(["--to", host, path])
+        if not Confirm.ask("Add another destination?", default=False):
+            break
+    if Confirm.ask("Delete the source payload after all destinations are verified?", default=False):
+        argv.append("--delete-source")
+    console.print(shlex.join(["python3", "main.py", *argv]))
+    return execute(parse_args(argv)) if Confirm.ask("Start distribution?", default=True) else 0
 
 
 def prompt_transfer(console: Console, weights_dir: str) -> int:

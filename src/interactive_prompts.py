@@ -46,8 +46,11 @@ def prompt_phases(console: Console) -> list[str] | None:
     table.add_row("6", "cleanup", "Clean up selected local data for one or more models")
     table.add_row("7", f"{FLOW_RESTORE},{PHASE_DELIVER_LLM}", "Restore and deliver each verified file over SSH")
     table.add_row("8", PHASE_DELIVER_LLM, "Resume verified delivery without Docker")
+    table.add_row("9", "distribute", "Distribute restored models from local storage or an SSH source to multiple hosts")
     console.print(table)
-    choice = Prompt.ask("Choose workflow", choices=["1", "2", "3", "4", "5", "6", "7", "8"], default="1")
+    choice = Prompt.ask("Choose workflow", choices=list("123456789"), default="1")
+    if choice == "9":
+        return ["distribute"]
     if choice == "7":
         return [PHASE_PULL_DOCKERHUB, PHASE_RESTORE_LLM, PHASE_DELIVER_LLM]
     if choice == "8":

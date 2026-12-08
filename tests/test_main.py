@@ -13,6 +13,7 @@ from tests.test_huggingface_parse import HuggingfaceParseTests
 from tests.test_phases_pull_push import PhasesPullPushTests
 from tests.test_phases_pullhub_restore import PhasesPullhubRestoreTests
 from tests.test_pipeline import PipelineTests
+from tests.test_runtime import RuntimeTests
 from tests.test_state_listing import StateListingTests
 from tests.test_transfer import TransferTests
 from tests.test_wsl_storage import WslStorageTests
@@ -29,6 +30,7 @@ __all__ = [
     "PhasesPullPushTests",
     "PhasesPullhubRestoreTests",
     "PipelineTests",
+    "RuntimeTests",
     "StateListingTests",
     "TransferTests",
     "WslStorageTests",

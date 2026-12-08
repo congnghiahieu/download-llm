@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, TextIO
 
+from src import cri
 from src.constants import (
     PHASE_DELIVER_LLM,
     PHASE_PULL_DOCKERHUB,
@@ -26,6 +27,7 @@ from src.naming import docker_pull_tag
 from src.pipeline import ModelPipeline, _pushed, prepare_model
 from src.planner_capacity import ResourceCapacity, measure_resources
 from src.run_logging import logger
+from src.runtime import current
 from src.scheduling import (
     DISK_HEADROOM,
     DockerDesktopRoot,
@@ -47,7 +49,7 @@ TASK_LABELS = {
     "split": "Split files into parts",
     "docker_build": "Build Docker images",
     "docker_push": "Push Docker images",
-    "docker_pull": "Pull Docker images",
+    "docker_pull": "Pull container images",
     "extract_restore": "Extract images / restore files (shared)",
 }
 # Estimates per admitted task; Docker may use more internally (e.g. parallel layers).
@@ -77,10 +79,10 @@ _DISK_STATUS = {
 _STORAGE_LABELS = {
     "weights": "Model files",
     "hf_cache": "Hugging Face cache",
-    "docker": "Docker storage",
+    "docker": "Container image storage",
     "weights_host": "Model files",
     "hf_cache_host": "Hugging Face cache",
-    "docker_host": "Docker",
+    "docker_host": "Container image storage",
 }
 
 
@@ -724,7 +726,7 @@ def make_plan(args: argparse.Namespace, *, allow_sudo: bool = False) -> PhasePla
     if cache is not None:
         storage["hf_cache"] = Storage(cache.absolute())
     if set(phases) - {PHASE_PULL_LLM, PHASE_DELIVER_LLM}:
-        location = docker_storage(include_desktop=wsl is not None)
+        location = cri.storage_path() if current.get().name == "crictl" else docker_storage(include_desktop=wsl is not None)
         if isinstance(location, DockerDesktopRoot):
             assert wsl is not None
             storage["docker"] = DockerWslStorage(location.path)
@@ -735,6 +737,8 @@ def make_plan(args: argparse.Namespace, *, allow_sudo: bool = False) -> PhasePla
                 host.guest_usage = lambda: desktop.usage
         else:
             storage["docker"] = Storage(location, docker=True)
+            if allow_sudo and current.get().elevated:
+                storage["docker"].sudo = True
     if wsl is not None:
         for role, store in list(storage.items()):
             if role not in {"weights", "hf_cache", "docker"} or isinstance(
@@ -809,7 +813,7 @@ def make_plan(args: argparse.Namespace, *, allow_sudo: bool = False) -> PhasePla
         models, storage, estimates, volumes, workers, backing=backing,
         delivering=PHASE_DELIVER_LLM in phases, keep_local=getattr(args, "keep_local", False),
     )
-    plan.configure_auto(workers, measure_resources(docker="docker" in storage))
+    plan.configure_auto(workers, measure_resources(docker="docker" in storage and current.get().name == "docker"))
     return plan
 
 

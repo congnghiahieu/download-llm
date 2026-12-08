@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 from collections import deque
 from collections.abc import Callable
@@ -32,13 +33,16 @@ from src.constants import (
 from src.files import part_files_exist
 from src.naming import docker_pull_tag, docker_repo_name, part_label
 from src.run_logging import log_file
+from src.runtime import current as selected_runtime
+from src.runtime import select_runtime
+from src.shutdown import runtime_process
 
 
 def docker_uses_containerd_store() -> bool:
     try:
         status = json.loads(
             subprocess.check_output(
-                ["docker", "info", "--format", "{{json .DriverStatus}}"],
+                selected_runtime.get().command("info", "--format", "{{json .DriverStatus}}"),
                 text=True,
                 stderr=subprocess.PIPE,
                 timeout=5,
@@ -60,13 +64,13 @@ def run_docker(args: list[str]) -> subprocess.CompletedProcess[str]:
 def _run_docker_logged(
     args: list[str], *, on_stdout: Callable[[str], None] | None = None
 ) -> subprocess.CompletedProcess[str]:
-    command = ["docker", *args]
+    command = selected_runtime.get().command(*args)
     command_id = uuid4().hex[:10]
     print("$", " ".join(command), flush=True)
     log_file(logging.INFO, "Docker command started [command=%s] %r", command_id, command)
     # Capture only a bounded stderr tail for the exception; the file gets the full output.
     error_tail: deque[str] = deque(maxlen=12)
-    with subprocess.Popen(
+    with runtime_process(
         command, text=True, errors="replace", stdout=subprocess.PIPE, stderr=subprocess.PIPE
     ) as process:
         stdout, stderr = process.stdout, process.stderr
@@ -107,35 +111,40 @@ def _run_docker_logged(
 
 
 def docker_image_exists(tag: str) -> bool:
+    if selected_runtime.get().name == "crictl":
+        from src.cri import image_for, images
+
+        return image_for(tag, images()) is not None
     try:
-        result = subprocess.run(
-            ["docker", "image", "inspect", tag],
+        with runtime_process(
+            selected_runtime.get().command("image", "inspect", tag),
             stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
             text=True,
-            check=False,
-        )
+        ) as process:
+            _, stderr = process.communicate()
+            if process.returncode and selected_runtime.get().elevated and "no such" not in stderr.lower():
+                raise RuntimeError(f"Cannot inspect {tag}: {stderr.strip()}")
+            return process.returncode == 0
     except FileNotFoundError:
         return False
-    else:
-        return result.returncode == 0
 
 
 def docker_image_size(tag: str) -> int | None:
     try:
-        result = subprocess.run(
-            ["docker", "image", "inspect", "--format", "{{.Size}}", tag],
+        with runtime_process(
+            selected_runtime.get().command("image", "inspect", "--format", "{{.Size}}", tag),
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             text=True,
-            check=False,
-        )
+        ) as process:
+            output, _ = process.communicate()
+            if process.returncode:
+                return None
     except FileNotFoundError:
         return None
-    if result.returncode != 0:
-        return None
     try:
-        return int(result.stdout.strip())
+        return int(output.strip())
     except ValueError:
         return None
 
@@ -158,13 +167,7 @@ def docker_daemon_available() -> bool:
 
 
 def ensure_docker_available() -> None:
-    if docker_daemon_available():
-        return
-    raise RuntimeError(
-        "Docker is not available: `docker info` failed. "
-        "Start the Docker daemon and run `docker login` before phases "
-        "push_docker, pull_dockerhub, or restore_llm."
-    )
+    selected_runtime.set(select_runtime("docker", True, False))
 
 
 def group_parts(
@@ -349,6 +352,32 @@ def extract_image_parts(
         created = True
         target_dir = target_dir or model_dir / EXTRACTED_DIRNAME / PARTS_DIRNAME
         target_dir.mkdir(parents=True, exist_ok=True)
+        if selected_runtime.get().elevated:
+            # sudo docker cp into a host directory would leave root-owned files.
+            source = f"{container_name}:{MODEL_PARTS_CONTAINER_DIR}/."
+            command = selected_runtime.get().command("cp", source, "-")
+            with runtime_process(command, stdout=subprocess.PIPE, text=False) as process:
+                assert process.stdout is not None
+                try:
+                    with tarfile.open(fileobj=process.stdout, mode="r|*") as archive:
+                        for member in archive:
+                            path = Path(member.name)
+                            if path.is_absolute() or ".." in path.parts or not (member.isdir() or member.isfile()):
+                                raise ValueError(f"Invalid image archive entry: {member.name}")
+                            if member.isfile():
+                                target = target_dir / path
+                                target.parent.mkdir(exist_ok=True, parents=True)
+                                data = archive.extractfile(member)
+                                assert data is not None
+                                with data, target.open("xb") as output:
+                                    shutil.copyfileobj(data, output)
+                    while process.stdout.read(65536):
+                        pass  # Consume tar padding before closing the Docker pipe.
+                finally:
+                    process.stdout.close()
+                if process.wait():
+                    raise subprocess.CalledProcessError(process.returncode, command)
+            return
         run_docker(
             [
                 "cp",
@@ -360,8 +389,8 @@ def extract_image_parts(
         if created:
             try:
                 run_docker(["rm", container_name])
-            except subprocess.CalledProcessError:
-                log_file(logging.WARNING, "Cannot remove temporary Docker container %r", container_name)
+            except subprocess.CalledProcessError as exc:
+                raise RuntimeError(f"Cannot remove temporary Docker container {container_name}") from exc
 
 
 def build_isolated_image(

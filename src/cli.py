@@ -33,6 +33,7 @@ from src.execution import (
     run_sequential_models,
 )
 from src.run_logging import log_file, logger, run_logging
+from src.runtime import Runtime, current, maintain_sudo_ticket, select_runtime
 from src.sizes import parse_size
 
 __all__ = [
@@ -67,6 +68,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     from src.cleanup import CATEGORIES
 
     parser = argparse.ArgumentParser(description=DESCRIPTION)
+    parser.add_argument("--runtime", choices=("auto", "docker", "crictl"), default="auto", help="Receive runtime; auto prefers Docker. Publishing requires Docker.")
     parser.add_argument(
         "--phases",
         required=False,
@@ -161,6 +163,10 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--dry-run", action="store_true", help="Preview cleanup or transfer without changing data.")
     args = parser.parse_args(argv)
     phases = [phase.strip() for phase in (args.phases or "").split(",") if phase.strip()]
+    if args.runtime != "auto" and not phases:
+        parser.error("--runtime applies only to phase execution or --plan")
+    if args.runtime == "crictl" and PHASE_PUSH_DOCKER in phases:
+        parser.error("push_docker requires Docker; crictl cannot build or push images")
     delivering = PHASE_DELIVER_LLM in phases
 
     if args.distribute:
@@ -243,11 +249,23 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 
 
 def validate_execution_prereqs(args: argparse.Namespace) -> None:
-    if any(phase in DOCKER_PHASES for phase in args.phases):
+    requested = getattr(args, "runtime", "auto")
+    publishing = PHASE_PUSH_DOCKER in args.phases
+    if publishing and requested != "crictl":
         ensure_docker_available()
+    elif any(phase in DOCKER_PHASES for phase in args.phases):
+        current.set(select_runtime(requested, publishing, getattr(args, "interactive_plan", False)))
 
 
 def execute(args: argparse.Namespace) -> int:
+    token = current.set(Runtime())
+    try:
+        return _execute(args)
+    finally:
+        current.reset(token)
+
+
+def _execute(args: argparse.Namespace) -> int:
     if getattr(args, "cleanup", False):
         from src.cleanup import run_cleanup
 
@@ -259,6 +277,14 @@ def execute(args: argparse.Namespace) -> int:
     if getattr(args, "plan", False):
         from src.planning import make_plan, render_plan
 
+        if any(p in DOCKER_PHASES for p in args.phases):
+            requested = getattr(args, "runtime", "auto")
+            try:
+                current.set(select_runtime(requested, PHASE_PUSH_DOCKER in args.phases, False, prompt_sudo=False))
+            except RuntimeError:
+                if requested != "auto":
+                    raise
+                # Offline previews can still estimate without a local image store.
         render_plan(make_plan(args), args.output)
         return 0
 
@@ -290,10 +316,15 @@ def _execute_work(args: argparse.Namespace) -> int:
         from src.transfer import run_transfer
 
         return run_transfer(args)
+    validate_execution_prereqs(args)
+    with maintain_sudo_ticket():
+        return _execute_pipeline(args)
+
+
+def _execute_pipeline(args: argparse.Namespace) -> int:
     from src.pipeline import run_models
     from src.planning import DeliveryDiskForecast, make_plan, render_plan
 
-    validate_execution_prereqs(args)
     plan = make_plan(args, allow_sudo=True)
     interactive = getattr(args, "interactive_plan", False)
     if interactive:

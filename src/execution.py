@@ -104,6 +104,8 @@ def build_retry_command(item: argparse.Namespace) -> str:
         parts.append(f"--model-name {shlex.quote(item.model_name)}")
     if getattr(item, "revision", None):
         parts.append(f"--revision {shlex.quote(item.revision)}")
+    if getattr(item, "runtime", "auto") != "auto":
+        parts.append(f"--runtime {shlex.quote(item.runtime)}")
     if getattr(item, "docker_namespace", None):
         parts.append(f"--docker-namespace {shlex.quote(item.docker_namespace)}")
     if getattr(item, "docker_pull_prefix", None):

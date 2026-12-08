@@ -5,6 +5,8 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
+from src.runtime import current
+
 _CGROUP_ROOT = Path("/sys/fs/cgroup")
 
 
@@ -62,7 +64,7 @@ def measure_resources(*, docker: bool) -> ResourceCapacity:
     if docker:
         try:
             info = subprocess.check_output(
-                ["docker", "info", "--format", "{{.NCPU}} {{.MemTotal}}"],
+                current.get().command("info", "--format", "{{.NCPU}} {{.MemTotal}}"),
                 stderr=subprocess.DEVNULL,
                 text=True,
                 timeout=5,

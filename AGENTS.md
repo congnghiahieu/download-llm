@@ -48,6 +48,8 @@ This file guides coding agents working in this repository.
 9. Record docker image size into `state.json` at build time and backfill it when the image is still local, while older models without the field report `unknown`.
 10. Serve `--list-models` as a standalone read-only flag with `table` or `json` output, and reject combining it with `--phases`.
 11. Implement every CLI add, edit, or delete in both non-interactive mode (`src/cli.py`) and interactive mode (`src/interactive.py`) by default, and scope to one mode only on explicit instruction.
+12. The scheduled pipeline in `src/pipeline.py` uses Docker to publish; receiving can use Docker or crictl. CRI extraction uses a labeled disposable sandbox/container and bind mount, with job recovery under the model lock. Preserve pre-existing and shared CRI images.
+13. The first SIGINT or SIGTERM stops scheduler admission and drains running tasks through their state and cleanup callbacks; a second interrupt may abandon active work.
 
 ## Verify
 

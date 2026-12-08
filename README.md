@@ -10,6 +10,21 @@ Download Hugging Face model files, split them into disk-friendly parts, push tho
 
 ## Common usage
 
+### Receive Docker-published models with crictl
+
+`pull_llm` needs no container runtime; `push_docker` requires Docker.
+On the receiving host, copy the published `state.json` into `<weights-dir>/<model>/` and run:
+
+```bash
+python3 main.py --phases pull_dockerhub,restore_llm --model-name ModelA --runtime crictl
+```
+
+1. `--runtime auto` (default) prefers an accessible Docker daemon; interactive mode offers a choice when both engines are candidates. An explicit selection never falls back to another image store.
+2. Socket permission failures trigger a non-interactive sudo probe, then native sudo authentication if needed and a terminal is available. The script does not change socket permissions or handle passwords. Elevated Docker commands use sudo's Docker context and registry credentials.
+3. Configure crictl for the receiving node's local runtime and image service. Pull alone does not create containers. Before a restore that needs extraction, the tool tests a disposable Alpine sandbox/container and a writable staging bind mount on the model filesystem. Registry access for the probe image is required if it is not cached.
+4. Restore verifies size and SHA-256 before installing parts. Cleanup removes labeled temporary containers, sandboxes and staging, including when `--keep-images` is set. Rerunning the CRI pipeline for the same model and endpoint recovers interrupted staging jobs. Pre-existing, pinned, shared and in-use images are retained; automatic removal only considers images acquired in the current run. `--keep-images` disables model image removal entirely.
+5. During phase execution, the first `Ctrl+C` or `SIGTERM` stops new work and drains active downloads, splits, builds, pushes, pulls, extracts and restores to their individual checkpoints. A drained interruption exits with 130 or 143 respectively. A second interrupt forces exit; rerun with the same arguments to resume.
+
 ### Clean up local model data
 
 Select workflow 6 in interactive mode, enter model names or aliases one at a time or comma-separated, and press Enter to finish selecting models.

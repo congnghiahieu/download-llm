@@ -126,6 +126,7 @@ def build_args(
     flags = keep_flags or {}
     return argparse.Namespace(
         phases=phases,
+        runtime="auto",
         list_models=False,
         output="table",
         model_weights_dir=weights_dir

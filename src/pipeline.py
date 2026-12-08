@@ -9,13 +9,14 @@ import tempfile
 import time
 from collections import defaultdict
 from collections.abc import Callable, Iterator
-from concurrent.futures import FIRST_COMPLETED, Future, wait
+from concurrent.futures import FIRST_COMPLETED, CancelledError, Future, wait
 from contextlib import ExitStack, closing
 from dataclasses import dataclass, field
 from functools import cached_property, partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from src import cri
 from src.constants import (
     EXTRACTED_DIRNAME,
     PARTS_DIRNAME,
@@ -61,7 +62,9 @@ from src.huggingface import (
 )
 from src.naming import docker_pull_tag
 from src.run_logging import log_file, logger
+from src.runtime import current
 from src.scheduling import Scheduler
+from src.shutdown import shutdown
 from src.sizes import human_size
 from src.state import (
     expected_part_path,
@@ -92,6 +95,11 @@ class Task:
     work: Callable[[], Any]
     commit: Callable[[Any], None]
     started: float = 0.0
+
+    def begin(self) -> Any:
+        if shutdown.signum:
+            raise CancelledError
+        return self.work()
 
 
 def _validate_path(filename: str) -> Path:
@@ -283,6 +291,7 @@ class ModelPipeline:
     restored: set[str] = field(default_factory=set)
     extracted: set[str] = field(default_factory=set)
     pulled: set[str] = field(default_factory=set)
+    cri_owned: dict[str, str] = field(default_factory=dict)
     awaiting_extract: set[str] = field(default_factory=set)
     built: set[str] = field(default_factory=set)
     _verified: dict[Path, tuple[tuple[int, ...], str | None, bool]] = field(default_factory=dict)
@@ -327,6 +336,8 @@ class ModelPipeline:
         self.started = time.monotonic()
         logger.info("Pipeline started [model=%r]", self.name)
         self.directory.mkdir(parents=True, exist_ok=True)
+        if self.receiving and current.get().name == "crictl":
+            cri.recover(self.directory)
         if self.publishing:
             for entry in self.state["dockerfiles"]:
                 path = resolve_state_path(self.directory, entry["dockerfile"])
@@ -626,6 +637,10 @@ class ModelPipeline:
             if changed:
                 self.state["restore"] = list(saved.values())
                 self.save()
+        if not shutdown.signum and self.restoring and current.get().name == "crictl" and any(
+            p["raw_filename"] not in self.restored and p["part_filename"] not in self.extracted for p in parts.values()
+        ):
+            cri.preflight(self.directory)
         for entry in self.state["dockerfiles"]:
             reference = docker_pull_tag(entry, self.args.docker_pull_prefix)
             if (entry.get("pulled") or entry.get("digest")) and docker_image_exists(
@@ -639,7 +654,9 @@ class ModelPipeline:
                         self.awaiting_extract.add(entry["tag"])
         self.receive_ready = True
 
-    def _pulled(self, entry: Record, reference: str, _: Any) -> None:
+    def _pulled(self, entry: Record, reference: str, result: Any) -> None:
+        if current.get().name == "crictl" and isinstance(result, str):
+            self.cri_owned[reference] = result
         entry.update(pulled=True, pull_tag=reference, removed=False)
         self.pulled.add(entry["tag"])
         if self.restoring:
@@ -649,14 +666,20 @@ class ModelPipeline:
     def _extract(self, entry: Record, parts: list[Record]) -> None:
         root = self.directory / EXTRACTED_DIRNAME / PARTS_DIRNAME
         root.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(prefix=".extract-", dir=root) as tmp:
-            staging = Path(tmp)
-            extract_image_parts(
-                self.directory, entry, self.args.docker_pull_prefix, target_dir=staging
-            )
+        with ExitStack() as stack:
+            if current.get().name == "crictl":
+                reference = docker_pull_tag(entry, self.args.docker_pull_prefix)
+                staging = stack.enter_context(cri.extract(self.directory, reference))
+            else:
+                staging = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix=".extract-", dir=root)))
+                extract_image_parts(self.directory, entry, self.args.docker_pull_prefix, target_dir=staging)
             for part in parts:
                 source = staging / part["part_filename"]
-                if not path_matches(source, part["size_bytes"], part["sha256"]):
+                if (
+                    source.resolve() != staging.resolve() / part["part_filename"]
+                    or not source.is_file()
+                    or not path_matches(source, part["size_bytes"], part["sha256"])
+                ):
                     raise RuntimeError(
                         f"Extracted parts do not match the manifest for {entry['tag']}"
                     )
@@ -678,9 +701,13 @@ class ModelPipeline:
     def _cleanup_extracted_image(self, entry: Record, reference: str) -> None:
         self.awaiting_extract.discard(entry["tag"])
         if not self.args.keep_images and entry["tag"] in self.pulled:
-            remove_local_image(reference)
+            if current.get().name == "crictl":
+                removed = cri.remove_owned(reference, self.cri_owned.pop(reference, None))
+            else:
+                remove_local_image(reference)
+                removed = True
             self.pulled.discard(entry["tag"])
-            entry["removed"] = True
+            entry["removed"] = removed
             self.save()
 
     def _restored(self, raw: Record, parts: list[Record], result: Record) -> None:
@@ -754,7 +781,7 @@ class ModelPipeline:
                 ("pull", tag),
                 "docker_pull",
                 {"docker": 2 * self.image_estimate(entry)},
-                partial(run_docker, ["pull", reference]),
+                partial(cri.pull, reference) if current.get().name == "crictl" else partial(run_docker, ["pull", reference]),
                 partial(self._pulled, entry, reference),
             )
 
@@ -863,6 +890,11 @@ def run_models(
     scheduler: Scheduler,
     forecast: DeliveryDiskForecast | None = None,
 ) -> None:
+    with shutdown.listen():
+        _run_models(models, max_workers, scheduler, forecast)
+
+
+def _run_models(models: list[ModelPipeline], max_workers: int, scheduler: Scheduler, forecast: DeliveryDiskForecast | None) -> None:
     waiting = iter(models)
     active: list[ModelPipeline] = []
     failures: list[tuple[str, Exception]] = []
@@ -882,15 +914,22 @@ def run_models(
     forecast_interval = 30 if forecast is not None else None
     with ExitStack() as locks, closing(scheduler), ExitStack() as services:
         delivery = None
+        reported_stop = False
         if args := next((model.args for model in models if model.delivering), None):
             connection = services.enter_context(delivery_connection(args))
             delivery = services.enter_context(closing(Delivery(scheduler.mark_change, connection)))
         while True:
             generation = scheduler.generation
+            if shutdown.signum and not reported_stop:
+                for model in active:
+                    for key, (_, future) in model.running.items():
+                        if not future.cancel():
+                            logger.warning("Draining %s: %s %s", model.name, *key)
+                reported_stop = True
             if delivery is not None:
                 delivery.collect()
             while (
-                admission_error is None
+                not shutdown.signum and admission_error is None
                 and len(active) < max_workers
                 and (model := next(waiting, None)) is not None
             ):
@@ -913,7 +952,8 @@ def run_models(
                         delivery.add(model)
             if not active:
                 if delivery is not None:
-                    delivery.submit_next()
+                    if not shutdown.signum:
+                        delivery.submit_next()
                     if delivery.running is not None:
                         if forecast is not None:
                             forecast.report(delivery, scheduler)
@@ -937,6 +977,9 @@ def run_models(
                                 key[1],
                                 time.monotonic() - task.started,
                             )
+                        except CancelledError:
+                            if not shutdown.signum:
+                                raise
                         except Exception as exc:  # noqa: BLE001 - preserve failures per model
                             model.failure = model.failure or exc
                             logger.error(
@@ -959,7 +1002,7 @@ def run_models(
                                 exc_info=True,
                             )
                         progressed = True
-                if model.failure is None:
+                if model.failure is None and not shutdown.signum:
                     try:
                         ready = model.tasks()
                     except Exception as exc:  # noqa: BLE001 - preserve failures per model
@@ -998,7 +1041,7 @@ def run_models(
                             model.name,
                             phase_progress(model.state),
                         )
-                    else:
+                    elif not shutdown.signum:
                         logger.info(
                             "Pipeline finished [model=%r] (%.2fs)",
                             model.name,
@@ -1020,12 +1063,14 @@ def run_models(
             if delivery is not None:
                 scheduler.last_disk_block = None
             for _, model, task in sorted(candidates, key=lambda value: value[0]):
+                if shutdown.signum:
+                    break
                 buffered_pull = task.kind == "docker_pull" and model.restoring
                 if buffered_pull and buffered >= window:
                     continue
                 task.started = time.monotonic()
                 try:
-                    future = scheduler.submit(task.kind, task.disk, task.work)
+                    future = scheduler.submit(task.kind, task.disk, task.begin)
                 except Exception as exc:  # noqa: BLE001 - drain before surfacing admission failure
                     stop_admission(exc)
                     progressed = True
@@ -1044,7 +1089,7 @@ def run_models(
                     progressed = True
                     if not scheduler.overlap:
                         break
-            if delivery is not None:
+            if delivery is not None and not shutdown.signum:
                 delivery.submit_next()
                 if forecast is not None:
                     forecast.report(delivery, scheduler)
@@ -1060,7 +1105,7 @@ def run_models(
                     )
                 else:
                     try:
-                        scheduler.wait_for_change(generation, timeout=forecast_interval)
+                        scheduler.wait_for_change(generation, timeout=0.5)
                     except Exception as exc:  # noqa: BLE001 - preserve checkpoints on scheduler failure
                         if delivery is not None and forecast is not None:
                             forecast.report(delivery, scheduler, blocked=True)
@@ -1068,7 +1113,8 @@ def run_models(
         if delivery is not None:
             if forecast is not None:
                 forecast.report(delivery, scheduler, force=True)
-            delivery.finish()
+            if not shutdown.signum:
+                delivery.finish()
             failures.extend(delivery.failures.items())
     if failures:
         from src.execution import build_retry_command

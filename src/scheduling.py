@@ -8,12 +8,14 @@ import sys
 from collections import Counter
 from collections.abc import Callable, Collection
 from concurrent.futures import Future, ThreadPoolExecutor
+from contextvars import copy_context
 from dataclasses import dataclass
 from pathlib import Path
 from threading import Condition
 from typing import TypeVar
 
 from src.run_logging import log_file
+from src.runtime import current
 
 DEFAULT_LIMITS = {
     "hf_download": 2,
@@ -46,7 +48,7 @@ def confirm(message: str) -> bool:
 
 def _docker_output(*args: str) -> str:
     return subprocess.check_output(
-        ["docker", *args], text=True, stderr=subprocess.PIPE
+        current.get().command(*args), text=True, stderr=subprocess.PIPE
     ).strip()
 
 
@@ -166,7 +168,7 @@ class Storage:
     def authorize_probe(self) -> None:
         if (
             self.path
-            and self._local() is None
+            and self.measure() is None
             and shutil.which("sudo")
             and sys.stdin.isatty()
             and confirm(
@@ -284,7 +286,7 @@ class Scheduler:
             demand.update(credits)
             self.reserved.update(demand)
             try:
-                future = self.pool.submit(work)
+                future = self.pool.submit(copy_context().run, work)
             except BaseException:
                 self.active[kind] -= 1
                 self.reserved.subtract(demand)

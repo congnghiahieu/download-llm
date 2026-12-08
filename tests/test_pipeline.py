@@ -3,6 +3,8 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
+import signal
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -301,6 +303,39 @@ class PipelineTests(unittest.TestCase):
                 (model / "extracted" / "restored" / "b").read_bytes(), b"yy"
             )
             self.assertTrue(main.phase_status(load_state(model))["restore_llm"])
+
+    def test_interrupt_during_push_commits_digest_and_cleanup(self) -> None:
+        digest = "sha256:" + "b" * 64
+
+        def download(repo, name, revision, dest):
+            dest.mkdir(parents=True, exist_ok=True)
+            (dest / name).write_bytes(b"ab")
+            return dest / name
+
+        def push(tag):
+            os.kill(os.getpid(), signal.SIGINT)
+            return digest
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            args = self._args(root, "pull_llm,push_docker", "--huggingface-link", "https://huggingface.co/o/m")
+            with (
+                patch("src.pipeline.model_snapshot", return_value=("a" * 40, [("a", 2)])),
+                patch("src.pipeline.download_snapshot_file", side_effect=download),
+                patch("src.pipeline.build_isolated_image", return_value=2),
+                patch("src.pipeline.push_image_digest", side_effect=push),
+                patch("src.pipeline.remove_local_image") as remove,
+                patch("src.planning.planning_cache_dir", return_value=None),
+                patch("src.planning.docker_storage", return_value=root),
+                self.assertRaises(SystemExit) as stop,
+            ):
+                plan = make_plan(args)
+                run_models(plan.models, 1, plan.scheduler())
+            self.assertEqual(stop.exception.code, 130)
+            entry, = load_state(root / "m")["dockerfiles"]
+            self.assertEqual(entry["digest"], digest)
+            self.assertTrue(entry["pushed"] and entry["removed"])
+            remove.assert_called_once_with(entry["tag"])
 
     def test_resume_after_cleanup_regenerates_only_unpublished_parts_from_pinned_commit(self) -> None:
         commit = "a" * 40

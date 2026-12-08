@@ -133,6 +133,7 @@ class PhasesPullPushTests(unittest.TestCase):
             with (
                 patch("src.phases.BASE_DIR", root),
                 patch("src.phases.docker_image_exists", return_value=False),
+                patch("src.phases.build_isolated_image", return_value=None) as build,
                 patch(
                     "src.phases.run_docker",
                     side_effect=lambda args: commands.append(args),
@@ -140,7 +141,7 @@ class PhasesPullPushTests(unittest.TestCase):
             ):
                 main.phase_push_docker(args)
 
-            self.assertEqual(commands[0][0], "build")
+            build.assert_called_once()
             self.assertNotIn(["push", "ns/pushmodel:part0001"], commands)
             saved = main.load_state(model_dir)
             self.assertTrue(saved["parts"][0]["deleted"])
@@ -177,7 +178,7 @@ class PhasesPullPushTests(unittest.TestCase):
                 patch("src.phases.BASE_DIR", root),
                 patch("src.phases.docker_image_exists", return_value=True),
                 patch("src.phases.run_docker", return_value=None),
-                patch("src.phases.docker_image_size", return_value=12345),
+                patch("src.phases.build_isolated_image", return_value=12345),
             ):
                 main.phase_push_docker(args)
             saved = main.load_state(model_dir)

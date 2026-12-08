@@ -372,14 +372,20 @@ def build_isolated_image(
     if not part_files_exist(parts, model_dir):
         raise RuntimeError(f"Parts for {entry['tag']} do not match the manifest")
     with tempfile.TemporaryDirectory(prefix=".build-", dir=model_dir) as tmp:
-        context = Path(tmp)
+        payload = Path(tmp) / MODEL_PARTS_CONTAINER_DIR.lstrip("/")
         for part in parts:
             source = resolve_state_path(model_dir, part["path"])
-            target = context / PARTS_DIRNAME / part["part_filename"]
+            target = payload / part["part_filename"]
             target.parent.mkdir(parents=True, exist_ok=True)
             os.link(source, target)
-        (context / "Dockerfile").write_text(dockerfile_text(parts), encoding="utf-8")
-        run_docker(["build", "-t", entry["tag"], str(context)])
+        # Commit the payload without handing model bytes to a shared builder cache.
+        container = f"download-llm-pack-{uuid4().hex}"
+        run_docker(["create", "--name", container, ALPINE_IMAGE_NAME])
+        try:
+            run_docker(["cp", str(payload), f"{container}:/"])
+            run_docker(["commit", container, entry["tag"]])
+        finally:
+            run_docker(["rm", container])
         return docker_image_size(entry["tag"])
 
 

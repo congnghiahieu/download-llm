@@ -101,6 +101,11 @@ def docker_storage(*, include_desktop: bool = False) -> Path | DockerDesktopRoot
 
 
 class Storage:
+    backing_key: str | None = None
+
+    def reusable_bytes(self) -> int | None:
+        return None
+
     def __init__(
         self,
         path: Path | None,
@@ -229,6 +234,8 @@ class Scheduler:
             ):
                 return None
             demand: Counter[Device] = Counter()
+            credits: Counter[str] = Counter()
+            reusable: dict[str, int] = {}
             free: dict[Device, int] = {}
             for role, size in estimates.items():
                 if not size:
@@ -252,7 +259,14 @@ class Scheduler:
                         )
                     device, remaining = result
                     if device not in charged:
-                        demand[device] += size
+                        reused = 0
+                        if (key := store.backing_key) is not None:
+                            if key not in reusable:
+                                reusable[key] = store.reusable_bytes() or 0
+                            available = reusable[key] - self.reserved[key] - credits[key]
+                            reused = min(size, max(0, available))
+                            credits[key] += reused
+                        demand[device] += size - reused
                         charged.add(device)
                     free[device] = min(remaining, free.get(device, remaining))
             for dev, size in demand.items():
@@ -267,6 +281,7 @@ class Scheduler:
                     }
                     return None
             self.active[kind] += 1
+            demand.update(credits)
             self.reserved.update(demand)
             try:
                 future = self.pool.submit(work)

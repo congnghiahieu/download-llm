@@ -17,6 +17,7 @@ from src.constants import (
     RAW_DIRNAME,
 )
 from src.docker import (
+    build_isolated_image,
     confirm_unpushed,
     docker_image_exists,
     docker_image_size,
@@ -204,22 +205,11 @@ def phase_push_docker(args: argparse.Namespace) -> None:
                 entry["removed"] = True
                 save_state(model_dir, state)
             if not entry.get("built"):
-                dockerfile_path = resolve_state_path(
-                    model_dir, str(entry.get("dockerfile", ""))
-                )
-                run_docker(
-                    [
-                        "build",
-                        "-f",
-                        dockerfile_path.as_posix(),
-                        "-t",
-                        entry["tag"],
-                        model_dir.as_posix(),
-                    ]
+                size_bytes = build_isolated_image(
+                    model_dir, entry, parts_for_entry(part_by_name, entry)
                 )
                 entry["built"] = True
                 entry["removed"] = False
-                size_bytes = docker_image_size(entry["tag"])
                 if size_bytes is not None:
                     entry["size_bytes"] = size_bytes
                     entry["size"] = human_size(size_bytes)

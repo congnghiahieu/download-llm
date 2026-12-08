@@ -12,12 +12,33 @@ from unittest.mock import patch
 
 import main
 from scripts import src_image
-from src.docker import docker_uses_containerd_store, push_image_digest
+from src.docker import (
+    build_isolated_image,
+    docker_uses_containerd_store,
+    push_image_digest,
+)
 from src.run_logging import run_logging
 from src.scheduling import docker_storage
 
 
 class DockerUtilsTests(unittest.TestCase):
+    def test_pack_commit_failure_removes_container_and_preserves_parts(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "part.bin"
+            source.write_bytes(b"data")
+            part = {"path": "part.bin", "part_filename": "part.bin", "size_bytes": 4}
+            failure = subprocess.CalledProcessError(1, "docker commit")
+            with (
+                patch("src.docker.run_docker", side_effect=[None, None, failure, None]) as docker,
+                self.assertRaises(subprocess.CalledProcessError),
+            ):
+                build_isolated_image(root, {"tag": "test/model:part"}, [part])
+            commands = [call.args[0] for call in docker.call_args_list]
+            self.assertEqual([cmd[0] for cmd in commands], ["create", "cp", "commit", "rm"])
+            self.assertEqual(commands[-1][1], commands[0][2])
+            self.assertEqual(list(root.iterdir()), [source])
+
     def test_containerd_store_requires_explicit_daemon_marker(self) -> None:
         with patch("src.docker.subprocess.check_output") as info:
             info.return_value = '[["driver-type", "io.containerd.snapshotter.v1"]]'

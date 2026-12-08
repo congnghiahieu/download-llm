@@ -14,6 +14,7 @@ from src.planning import Estimate, PhasePlan, make_plan
 from src.scheduling import DEFAULT_LIMITS, DISK_HEADROOM, Device, Scheduler, Storage
 from src.wsl_storage import (
     DockerWslStorage,
+    WindowsBackingStorage,
     WslStorageProbe,
     _registry_entries,
     _windows_path,
@@ -31,6 +32,51 @@ class FixedStorage(Storage):
 
 
 class WslStorageTests(unittest.TestCase):
+    def test_reuse_uses_windows_physical_allocation_and_guest_limit(self) -> None:
+        with patch("src.wsl_storage._linux_path", return_value=Path("/mnt/c")):
+            store = WindowsBackingStorage(Path("/mnt/c/test.vhdx"), _windows_path("C:\\test.vhdx"))
+        store.guest_usage = lambda: (100, 800)
+        for allocation, expected in [("700", 600), ("50", 0), ("1000", 800), ("invalid", None)]:
+            with self.subTest(allocation=allocation), patch("src.wsl_storage._output", return_value=allocation):
+                self.assertEqual(store.reusable_bytes(), expected)
+
+    def test_host_growth_shares_each_vhdx_once_and_adds_direct_writes(self) -> None:
+        estimate = Estimate({"weights": "ubuntu", "weights_host": "vhd1", "docker": "desktop",
+                             "docker_host": "vhd2", "hf_cache": "C"})
+        for role, amount in [("weights", 400), ("docker", 80), ("hf_cache", 15)]:
+            estimate.step(role, amount, amount, temporary=False)
+            estimate.keep(role, amount)
+        volumes = {"C": {"roles": ["weights_host", "docker_host", "hf_cache"], "free_bytes": DISK_HEADROOM + 70}}
+        plan = PhasePlan([Mock()], {}, [estimate], volumes, 1, backing={"C": {"vhd1": 600, "vhd2": 20}})
+        plan.configure(1, DEFAULT_LIMITS)
+        self.assertEqual(volumes["C"]["peak_additional_bytes"], 75)
+        self.assertEqual(volumes["C"]["status"], "insufficient_final")
+        self.assertFalse(plan.authorize_run(accept_peak_risk=True))
+
+    def test_temporary_shortfall_requires_consent(self) -> None:
+        plan = PhasePlan([], {}, [], {"guest": {"roles": ["weights"], "status": "insufficient_temporary"}}, 1)
+        with patch("src.planning.confirm", return_value=False) as confirm:
+            self.assertFalse(plan.authorize_run())
+            confirm.assert_called_once()
+        self.assertTrue(plan.authorize_run(accept_peak_risk=True))
+
+    def test_scheduler_reserves_reuse_once_across_roles_and_remeasures(self) -> None:
+        guest = FixedStorage(1, DISK_HEADROOM + 1000)
+        host = FixedStorage(2, DISK_HEADROOM + 10)
+        host.backing_key = "vhd:test"
+        storage: dict[str, Storage] = {"weights": guest, "docker": guest, "weights_host": host, "docker_host": host}
+        finish = Event()
+        with (
+            closing(Scheduler(DEFAULT_LIMITS, storage, overlap=True, unknown=set())) as scheduler,
+            patch.object(host, "reusable_bytes", side_effect=[100, 100, 120]),
+        ):
+            try:
+                self.assertIsNotNone(scheduler.submit("split", {"weights": 80}, finish.wait))
+                self.assertIsNone(scheduler.submit("docker_build", {"docker": 40}, lambda: None))
+                self.assertIsNotNone(scheduler.submit("docker_build", {"docker": 40}, lambda: None))
+            finally:
+                finish.set()
+
     def test_plan_chooses_docker_storage_from_active_daemon(self) -> None:
         cases = (
             ("Linux native", False, "Ubuntu 24.04 LTS", False),
@@ -110,7 +156,7 @@ class WslStorageTests(unittest.TestCase):
     def test_docker_guest_probe_has_distinct_device_and_reports_bytes(self) -> None:
         with patch(
             "src.wsl_storage._output",
-            side_effect=["Ubuntu-24.04\ndocker-desktop", "2080 852714008"],
+            side_effect=["Ubuntu-24.04\ndocker-desktop", "2080 1000 852714008"],
         ) as output:
             storage = DockerWslStorage(Path("/var/lib/docker"))
             self.assertEqual(storage.measure(), ("docker-wsl:2080", 852714008 * 1024))

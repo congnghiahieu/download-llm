@@ -5,6 +5,7 @@ import os
 import re
 import shutil
 import subprocess
+from collections.abc import Callable
 from pathlib import Path, PureWindowsPath
 
 from src.scheduling import Device, Storage
@@ -88,6 +89,35 @@ class WindowsBackingStorage(Storage):
         super().__init__(path, docker=True)
         self.windows_drive = location.drive.upper()
         self.mount = _linux_path(PureWindowsPath(f"{self.windows_drive}\\"))
+        self.backing_key = f"vhdx:{path}"
+        self.windows_path = str(PureWindowsPath(f"{self.windows_drive}\\", *path.relative_to(self.mount).parts))
+        self.guest_usage: Callable[[], tuple[int, int] | None] = self._ubuntu_usage
+
+    @staticmethod
+    def _ubuntu_usage() -> tuple[int, int]:
+        usage = shutil.disk_usage("/")
+        return usage.used, usage.free
+
+    def reusable_bytes(self) -> int | None:
+        # DrvFS st_size can include sparse holes. Ask Windows for physical allocation.
+        path = self.windows_path.replace("'", "''")
+        script = (
+            "$ErrorActionPreference='Stop'; Add-Type -Name Disk -Namespace Probe -MemberDefinition "
+            "'[System.Runtime.InteropServices.DllImport(\"kernel32.dll\", CharSet=System.Runtime.InteropServices.CharSet.Unicode, SetLastError=true)] "
+            "public static extern uint GetCompressedFileSizeW(string path, out uint high);'; "
+            f"[uint32]$hi=0; $lo=[Probe.Disk]::GetCompressedFileSizeW('{path}',[ref]$hi); "
+            "if ($lo -eq [uint32]::MaxValue -and [Runtime.InteropServices.Marshal]::GetLastWin32Error() -ne 0) {exit 1}; "
+            "[uint64]$hi * 4294967296 + $lo"
+        )
+        try:
+            allocated = int(_output(_windows_tool("WindowsPowerShell/v1.0/powershell.exe"), "-NoProfile", "-NonInteractive", "-Command", script))
+            usage = self.guest_usage()
+            if usage is not None and allocated >= 0:
+                used, free = usage
+                return min(free, max(0, allocated - used))
+        except (OSError, ValueError, subprocess.SubprocessError):
+            pass
+        return None
 
     def measure(self) -> tuple[Device, int] | None:
         result = self._local()
@@ -107,6 +137,7 @@ class WindowsBackingStorage(Storage):
 class DockerWslStorage(Storage):
     def __init__(self, root: Path) -> None:
         super().__init__(root, docker=True)
+        self.usage: tuple[int, int] | None = None
 
     def authorize_probe(self) -> None:
         # Linux sudo in the CLI distro cannot elevate a Windows/WSL probe.
@@ -119,8 +150,7 @@ class DockerWslStorage(Storage):
             'set -eu; root=$1; set -- $(pidof dockerd); [ "$#" -eq 1 ]; '
             'path=/proc/$1/root$root; dev=$(stat -c %d "$path"); '
             '[ "$dev" = "$(stat -c %d /mnt/docker-desktop-disk)" ]; '
-            "free=$(df -Pk \"$path\" | awk 'NR == 2 { print $4 }'); "
-            'printf "%s %s\\n" "$dev" "$free"'
+            "df -Pk \"$path\" | awk -v dev=\"$dev\" 'NR == 2 {print dev, $3, $4}'"
         )
         try:
             wsl = _windows_tool("wsl.exe")
@@ -129,7 +159,7 @@ class DockerWslStorage(Storage):
             )
             if _DOCKER_DISTRO not in {name.strip() for name in running}:
                 raise ValueError("Docker Desktop's WSL distribution is not running")
-            device, free = map(
+            device, used, free = map(
                 int,
                 _output(
                     wsl,
@@ -145,14 +175,16 @@ class DockerWslStorage(Storage):
                     str(self.path),
                 ).split(),
             )
-            if device < 0 or free < 0:
+            if min(device, used, free) < 0:
                 raise ValueError("Invalid Docker Desktop filesystem counters")
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            self.usage = None
             self.measurement_error = (
                 f"Docker Desktop WSL data filesystem could not be verified: {exc}"
             )
             return None
         self.measurement_error = None
+        self.usage = used * 1024, free * 1024
         return f"docker-wsl:{device}", free * 1024
 
 

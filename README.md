@@ -196,7 +196,7 @@ python3 main.py --plan --phases pull_dockerhub,restore_llm --model-name my-model
 2. Command-wide task caps are calculated for each run from pending jobs, measured CPU and available RAM, and measured free space. Extract and restore share one operation limit.
 3. No-args interactive mode shows the plan before execution and lets you revise the model and task limits for that run.
 4. The planner distinguishes final storage from temporary peak per filesystem and reserves 1 GiB of headroom per filesystem.
-5. A plan that does not fit at the requested concurrency can reduce model concurrency or serialize tasks; known insufficient storage blocks execution except for delivery pipelines, which check each task at runtime and can reclaim verified local files.
+5. A plan that does not fit at the requested concurrency can reduce concurrency or serialize tasks. If only the estimated temporary peak is too high, confirm the warning or pass `--accept-disk-peak-risk` for unattended execution. This does not bypass runtime checks, unknown capacity confirmation, or insufficient room for retained data. Delivery with rolling cleanup checks tasks at runtime because verified files can be reclaimed.
 6. If local Docker storage needs elevated read access, execution may ask permission to use `sudo stat`; the application does not handle the password.
 7. Unknown storage requires explicit confirmation before execution; without a terminal the command exits nonzero instead.
 8. Docker layer/cache and network estimates are approximate; runtime admission rechecks free space and stops with checkpoints if no task can safely proceed.
@@ -214,7 +214,7 @@ On WSL 2, the planner uses the same filesystem probe for Docker Engine running i
 If the active daemon reports Docker Desktop on WSL 2, the planner instead measures Docker storage inside the `docker-desktop` distribution and checks the Windows drive containing `docker_data.vhdx`.
 The native probe assumes the daemon and CLI see the same filesystem; it does not check a separate containerd filesystem outside `DockerRootDir`.
 Paths already on a Windows-mounted drive are counted only on that drive. If Ubuntu, the Hugging Face cache, and Docker use the same Windows drive, their `*_host` roles share one budget and one headroom.
-Host estimates conservatively reserve space for task writes; deleting guest files does not imply that Windows gets the space back. Free bytes are rechecked before admitting each task.
+Host growth is estimated per VHDX from Windows physical allocation minus guest filesystem usage, capped by guest free space; sparse file holes are excluded and a fully allocated disk can reuse space without growing. Separate VHDX files cannot share reusable space. Metadata and guest block placement make this an estimate. The scheduler rechecks Windows free space and VHDX reuse before admitting writes, reserving capacity across concurrent tasks; guest deletions do not increase the measured Windows free space unless the host actually reclaims blocks.
 WSL backing-drive probes use read-only Windows interop with the WSL registry and, for Docker Desktop only, Docker Desktop settings; unsupported layouts, disabled interop, or unreadable mounts are shown as `unknown` rather than substituted with the Linux root's free space.
 
 In `pull_llm,push_docker`, file downloads and splits can overlap with image builds and pushes as soon as each group has its parts.
@@ -312,6 +312,9 @@ uv run python main.py --phases pull_llm,push_docker --huggingface-link https://h
 ```
 
 Debug keep flags are off by default to save disk.
+`push_docker` copies the selected parts into a temporary Alpine container and commits the image without storing weights in the Docker build cache.
+After a successful push, local parts and the image tag are removed unless the corresponding keep flags are set.
+The shared Alpine base image remains available for subsequent runs; the tool never prunes the daemon's shared build cache.
 
 ```bash
 # Keep flags for debugging, available in both non-interactive and interactive modes.

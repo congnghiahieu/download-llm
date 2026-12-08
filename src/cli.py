@@ -79,6 +79,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         help="List models with 4-phase status and sizes; optionally filter by --model-name.",
     )
     parser.add_argument("--plan", action="store_true", help="Preview phase execution without writing data.")
+    parser.add_argument("--accept-disk-peak-risk", action="store_true", help="Accept estimated temporary disk shortfalls; runtime checks still apply.")
     parser.add_argument(
         "--output",
         choices=("table", "json"),
@@ -190,6 +191,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         parser.error("--keep-local requires deliver_llm")
     if args.dry_run and not (args.transfer_models or args.cleanup):
         parser.error("--dry-run requires --transfer-models or --cleanup")
+    if args.accept_disk_peak_risk and not phases:
+        parser.error("--accept-disk-peak-risk requires --phases")
     if args.cleanup and (args.phases is not None or args.list_models or args.plan or args.huggingface_links):
         parser.error("--cleanup is standalone; specify --model-name, not phases or Hugging Face links")
     if not args.cleanup and (args.delete is not None or args.yes):
@@ -304,7 +307,7 @@ def _execute_work(args: argparse.Namespace) -> int:
     for role, storage in plan.storage.items():
         if storage.measurement_error:
             log_file(logging.INFO, "Storage measurement unavailable [role=%s, path=%s]: %s", role, storage.path, storage.measurement_error)
-    authorized = plan.authorize_run()
+    authorized = plan.authorize_run(accept_peak_risk=getattr(args, "accept_disk_peak_risk", False))
     log_file(logging.INFO, "Execution authorized: %s", authorized)
     if not authorized:
         return 1

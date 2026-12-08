@@ -71,7 +71,7 @@ _DISK_STATUS = {
     "fits": "Fits",
     "fits_reduced_concurrency": "Fits with reduced concurrency",
     "insufficient_final": "Not enough space for retained data",
-    "insufficient_temporary": "Not enough working space, even in serial",
+    "insufficient_temporary": "Estimated serial peak exceeds available space",
     "unknown": "Unknown capacity; confirmation required",
 }
 _STORAGE_LABELS = {
@@ -182,9 +182,11 @@ def _estimate_send(model: ModelPipeline, calc: Estimate) -> set[str]:
             for role, required in demand.items():
                 calc.step(role, required, kind="docker_push")
             calc.transfer["docker_upload_uncompressed_estimate"] += size
-            if args.keep_images and tag in local_builds:
-                calc.keep("docker", size)
-            # Otherwise carry the built size as potential Docker cache, not required output.
+            if tag in local_builds:
+                if args.keep_images:
+                    calc.keep("docker", size)
+                else:
+                    calc.release("docker", size)
             if not args.keep_parts:
                 for name in entry["included_parts"]:
                     if name in added_parts:
@@ -351,6 +353,8 @@ class PhasePlan:
     serial_reason: str | None = None
     delivering: bool = False
     keep_local: bool = False
+    # A host device can contain direct writes and several independent VHDX files.
+    backing: dict[str, dict[str, int | None]] = field(default_factory=dict)
 
     @property
     def rolling_cleanup(self) -> bool:
@@ -409,15 +413,31 @@ class PhasePlan:
     def _batch_peak(
         self, device: str, workers: int, limits: dict[str, int] | None = None
     ) -> int:
-        volume = self.volumes[device]
-        return self._peak(
-            device,
-            self.estimates,
-            workers,
-            volume["serial_peak_additional_bytes"],
-            volume["final_additional_bytes"],
-            limits,
-        )
+        return self._disk_sizes(device, self.estimates, workers, limits)[2]
+
+    def _disk_sizes(
+        self, device: str, estimates: list[Estimate], workers: int,
+        limits: dict[str, int] | None = None,
+    ) -> tuple[int, int, int]:
+        final = serial = peak = 0
+        for key, reusable in {device: 0, **self.backing.get(device, {})}.items():
+            carry, minimum, parallel = self._component_sizes(key, estimates, workers, limits)
+            credit = reusable or 0
+            final += max(0, carry - credit)
+            serial += max(0, minimum - credit)
+            peak += max(0, parallel - credit)
+        return final, serial, peak
+
+    def _component_sizes(
+        self, key: str, estimates: list[Estimate], workers: int,
+        limits: dict[str, int] | None = None,
+    ) -> tuple[int, int, int]:
+        carry = minimum = 0
+        for item in estimates:
+            minimum = max(minimum, carry + item.serial_peak[key])
+            carry += item.retained[key]
+        minimum = max(carry, minimum)
+        return carry, minimum, self._peak(key, estimates, workers, minimum, carry, limits)
 
     def _fits(self, device: str, additional: int) -> bool:
         available = self.volumes[device]["free_bytes"]
@@ -435,11 +455,7 @@ class PhasePlan:
         self.overlap = allow_overlap
         self.serial_reason = None if allow_overlap else "resources"
         for device, volume in self.volumes.items():
-            total = sum(item.retained[device] for item in self.estimates)
-            carry = minimum = 0
-            for item in self.estimates:
-                minimum = max(minimum, carry + item.serial_peak[device])
-                carry += item.retained[device]
+            total, minimum, _ = self._disk_sizes(device, self.estimates, self.max_workers)
             volume["final_additional_bytes"] = total
             volume["serial_peak_additional_bytes"] = max(total, minimum)
 
@@ -461,9 +477,12 @@ class PhasePlan:
             volume["peak_additional_bytes"] = (
                 self._batch_peak(device, self.max_workers) if self.overlap else serial
             )
-            if volume["free_bytes"] is None:
+            direct_kept = sum(item.retained[device] for item in self.estimates)
+            if direct_kept > 0 and not self._fits(device, direct_kept):
+                status = "insufficient_final"
+            elif volume["free_bytes"] is None or None in self.backing.get(device, {}).values():
                 status = "unknown"
-            elif not self._fits(device, final):
+            elif final > 0 and not self._fits(device, final):
                 status = "insufficient_final"
             elif not self._fits(device, serial):
                 status = "insufficient_temporary"
@@ -504,9 +523,7 @@ class PhasePlan:
         self.configure(workers, limits, allow_overlap=allow_overlap)
         # Keep the model count chosen at one slot per operation. Only grow the
         # per-operation caps if the measured budgets still fit that schedule.
-        disk_known = all(
-            volume["free_bytes"] is not None for volume in self.volumes.values()
-        )
+        disk_known = all(volume["status"] != "unknown" for volume in self.volumes.values())
         if self.overlap and disk_known:
             growing = True
             while growing:
@@ -542,16 +559,11 @@ class PhasePlan:
         sizes = [raw.get("size_bytes") for raw in model.state["raw"]]
         disk = []
         for device, volume in self.volumes.items():
-            final = estimate.retained[device]
-            serial_peak = max(final, estimate.serial_peak[device])
+            final, serial_peak, peak = self._disk_sizes(device, [estimate], 1)
             row = {
                 "roles": volume["roles"],
                 "final_additional_bytes": final,
-                "peak_additional_bytes": self._peak(
-                    device, [estimate], 1, serial_peak, final
-                )
-                if self.overlap
-                else serial_peak,
+                "peak_additional_bytes": peak if self.overlap else serial_peak,
             }
             if drive := volume.get("windows_drive"):
                 row["windows_drive"] = drive
@@ -617,7 +629,7 @@ class PhasePlan:
                 if self.delivering else {}
             ),
             "notes": [
-                "Disk peaks including Docker layers/cache are estimates, not guaranteed bounds.",
+                "Disk peaks including temporary Docker layers are estimates, not guaranteed bounds.",
                 "Hugging Face raw files reserve space for a copy even when the stdlib backend may hard-link from cache.",
                 "Docker network estimates are uncompressed sizes; registry layer reuse and wire sizes are not known.",
                 "Calculated limits use pending jobs and measured CPU, RAM, and disk, with estimated resource costs per operation.",
@@ -625,13 +637,13 @@ class PhasePlan:
             ],
         }
 
-    def authorize_run(self) -> bool:
+    def authorize_run(self, *, accept_peak_risk: bool = False) -> bool:
         blocked = [
             f"{', '.join(volume['roles'])}: {volume['status']}"
             for volume in self.volumes.values()
-            if volume["status"].startswith("insufficient_")
+            if volume["status"] == "insufficient_final"
         ]
-        if blocked and not self.delivering:
+        if blocked and not self.rolling_cleanup:
             print(
                 f"Execution blocked by disk preflight: {'; '.join(blocked)}",
                 file=sys.stderr,
@@ -642,6 +654,14 @@ class PhasePlan:
                 f"Without transfer cleanup, estimated space is insufficient: {'; '.join(blocked)}; checking each task at runtime.",
                 file=sys.stderr,
             )
+        temporary = [", ".join(volume["roles"]) for volume in self.volumes.values()
+                     if volume["status"] == "insufficient_temporary"]
+        if temporary and not self.rolling_cleanup:
+            warning = f"Estimated peak exceeds free space for {'; '.join(temporary)}. Runtime disk checks still apply."
+            if accept_peak_risk:
+                print(warning, file=sys.stderr)
+            elif not confirm(warning + " To accept non-interactively use --accept-disk-peak-risk."):
+                return False
         unknown = [
             role
             for volume in self.volumes.values()
@@ -667,7 +687,7 @@ class PhasePlan:
             unknown={
                 role
                 for volume in self.volumes.values()
-                if volume["status"] == "unknown"
+                if volume["status"] == "unknown" and volume.get("free_bytes") is None
                 for role in volume["roles"]
             },
         )
@@ -709,6 +729,10 @@ def make_plan(args: argparse.Namespace, *, allow_sudo: bool = False) -> PhasePla
             assert wsl is not None
             storage["docker"] = DockerWslStorage(location.path)
             storage["docker_host"] = wsl.docker_host()
+            desktop = storage["docker"]
+            host = storage["docker_host"]
+            if isinstance(host, WindowsBackingStorage) and isinstance(desktop, DockerWslStorage):
+                host.guest_usage = lambda: desktop.usage
         else:
             storage["docker"] = Storage(location, docker=True)
     if wsl is not None:
@@ -754,6 +778,7 @@ def make_plan(args: argparse.Namespace, *, allow_sudo: bool = False) -> PhasePla
 
     devices: dict[str, str] = {}
     volumes: dict[str, dict[str, Any]] = {}
+    backing: dict[str, dict[str, int | None]] = {}
     for role, store in storage.items():
         value = store.measure()
         dev, free = (
@@ -767,6 +792,13 @@ def make_plan(args: argparse.Namespace, *, allow_sudo: bool = False) -> PhasePla
         volume["paths"].append(str(store.path) if store.path is not None else None)
         if isinstance(store, WindowsBackingStorage):
             volume["windows_drive"] = store.windows_drive
+            if value is not None and store.backing_key is not None:
+                key = store.backing_key
+                devices[role] = key
+                credits = backing.setdefault(dev, {})
+                if key not in credits:
+                    credits[key] = store.reusable_bytes()
+                    volume.setdefault("vhdx", []).append({"path": str(store.path), "estimated_reusable_bytes": credits[key]})
         if value is None and store.measurement_error:
             volume["measurement_error"] = store.measurement_error
         if free is not None:
@@ -774,7 +806,7 @@ def make_plan(args: argparse.Namespace, *, allow_sudo: bool = False) -> PhasePla
     estimates = [_model_estimate(model, devices) for model in models]
     workers = getattr(args, "max_workers", None) or len(models)
     plan = PhasePlan(
-        models, storage, estimates, volumes, workers,
+        models, storage, estimates, volumes, workers, backing=backing,
         delivering=PHASE_DELIVER_LLM in phases, keep_local=getattr(args, "keep_local", False),
     )
     plan.configure_auto(workers, measure_resources(docker="docker" in storage))
@@ -827,10 +859,13 @@ class DeliveryDiskForecast:
         for estimate in plan.estimates:
             for device in estimate.devices("weights"):
                 initial_raw_bytes[device] += sum(estimate.restores.values())
-        self.overhead = {
-            dev: max(0, volume["peak_additional_bytes"] - initial_raw_bytes[dev])
-            for dev, volume in plan.volumes.items()
-        }
+        self.overhead: dict[str, int] = {}
+        self.weights_devices = set(initial_raw_bytes)
+        for dev in plan.volumes:
+            for key in (dev, *plan.backing.get(dev, {})):
+                _, serial, parallel = plan._component_sizes(key, plan.estimates, plan.max_workers)
+                peak = parallel if plan.overlap else serial
+                self.overhead[key] = max(0, peak - initial_raw_bytes[key])
 
     def restored(self, model: ModelPipeline, name: str) -> None:
         for item, estimate in zip(self.plan.models, self.plan.estimates):
@@ -888,15 +923,22 @@ class DeliveryDiskForecast:
                 f"{human_size(int(send_rate))}/s" if send_rate else "unknown")
         snapshot = scheduler.disk_snapshot()
         for dev, volume in self.plan.volumes.items():
-            is_weights = bool(set(volume["roles"]) & {"weights", "weights_host"})
             overhead = self.overhead[dev] if pending else 0
-            offline = overhead + (remaining if is_weights else 0)
-            if "weights" in volume["roles"]:
+            offline = overhead + (remaining if dev in self.weights_devices else 0)
+            if dev in self.weights_devices and "weights" in volume["roles"]:
                 online = None if forecast is None else overhead + forecast
             else:
                 # No payload is staged here, or this is a WSL backing volume
                 # where deleting guest files may not reclaim Windows free space.
                 online = offline
+            for key in self.plan.backing.get(dev, {}):
+                store = next(self.plan.storage[r] for r in volume["roles"] if self.plan.storage[r].backing_key == key)
+                credit = store.reusable_bytes() or 0
+                extra = self.overhead[key] if pending else 0
+                growth = max(0, extra + (remaining if key in self.weights_devices else 0) - credit)
+                offline += growth
+                if online is not None:
+                    online += growth
             measured = (snapshot[role]["free_bytes"] for role in volume["roles"])
             free = min((value for value in measured if isinstance(value, int)), default=None)
             log("Disk [%s] estimated peak extra from now: transfer continues %s; transfer stops %s; free now %s",
@@ -928,6 +970,8 @@ def render_plan(
     )
     rows = []
     for volume in plan.volumes.values():
+        for disk in volume.get("vhdx", []):
+            print(f"  {disk['path']}: estimated reusable inside VHDX: {_format_bytes(disk['estimated_reusable_bytes'])}", file=stream)
         rows.append(
             (
                 _storage_name(volume),
@@ -971,12 +1015,12 @@ def render_plan(
         file=stream,
     )
     print(
-        "Existing data is already counted in free space. Docker cache and peak figures are estimates.",
+        "Existing data is already counted in free space. Docker layer sizes and peak figures are estimates.",
         file=stream,
     )
     if any(volume.get("windows_drive") for volume in plan.volumes.values()):
         print(
-            "Windows backing space checks the same writes at the host level. Do not add it to guest figures.",
+            "Windows peak estimates additional host growth after reuse within each VHDX. Actual allocation may differ.",
             file=stream,
         )
     if len(plan.models) > 1:

@@ -322,7 +322,8 @@ Progress is tracked per model in `model_weights/<model>/state.json` and saved af
 ## Interactive mode
 
 When history exists, choose `0` for a new configuration or select a previous command and confirm to replay it.
-The last 30 distinct configurations are stored before execution in `.run-history/configurations.sqlite3` under the working directory, including per-model cleanup selections and edited plan limits (`--task-limit TASK COUNT`).
+The last 30 distinct configurations are stored newest first in `.run-history/configurations.json` under the working directory, including per-model cleanup selections and edited plan limits (`--task-limit TASK COUNT`).
+Each configuration is a list of commands, each stored as a list of CLI arguments; exiting before the inputs are complete does not save a draft.
 The history stores CLI arguments, not the process environment or prompted HF token; commands containing recognized credentials are omitted and must be re-entered.
 Use SSH config aliases for options containing credentials.
 

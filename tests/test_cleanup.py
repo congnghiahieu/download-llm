@@ -23,7 +23,7 @@ class CleanupTests(unittest.TestCase):
         self.addCleanup(stack.close)
         root = stack.enter_context(tempfile.TemporaryDirectory())
         self.root = Path(root)
-        stack.enter_context(patch('src.run_history.HISTORY', self.root / 'history.sqlite3'))
+        stack.enter_context(patch('src.run_history.HISTORY', self.root / 'history.json'))
         self.model = self.root / "model"
         self.model.mkdir()
         self.repo = "org/model"

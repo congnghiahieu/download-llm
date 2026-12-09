@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
@@ -19,7 +20,7 @@ class RunHistoryTests(unittest.TestCase):
     def test_failed_configuration_can_be_selected_after_restart(self) -> None:
         with (
             tempfile.TemporaryDirectory() as tmp,
-            patch("src.run_history.HISTORY", Path(tmp) / "runs.db"),
+            patch("src.run_history.HISTORY", Path(tmp) / "runs.json"),
         ):
             argv = [
                 "--list-models",
@@ -48,13 +49,32 @@ class RunHistoryTests(unittest.TestCase):
     def test_credentials_not_printed_or_saved(self) -> None:
         with (
             tempfile.TemporaryDirectory() as tmp,
-            patch("src.run_history.HISTORY", Path(tmp) / "runs.db"),
+            patch("src.run_history.HISTORY", Path(tmp) / "runs.json"),
             patch.dict(os.environ, HF_TOKEN="secret-value"),
             redirect_stderr(io.StringIO()) as errors,
         ):
             recoverable([["--revision", "secret-value"]], lambda: 1, remember=True)
             self.assertNotIn("secret-value", errors.getvalue())
             self.assertEqual(history(), [])
+
+    def test_concurrent_saves_preserve_distinct_configurations(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp, patch("src.run_history.HISTORY", Path(tmp) / "runs.json"):
+            batches = [[["--model-name", str(i)]] for i in range(30)]
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                list(pool.map(history, batches))
+            saved = history()
+            self.assertCountEqual(saved, batches)
+            self.assertEqual(history(saved[-1]), [saved[-1], *saved[:-1]])
+            self.assertEqual(history([["--list-models"]]), [[["--list-models"]], saved[-1], *saved[:-2]])
+
+    def test_invalid_json_is_reported_and_preserved(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "runs.json"
+            path.write_text("{", encoding="utf-8")
+            with patch("src.run_history.HISTORY", path), redirect_stderr(io.StringIO()) as errors:
+                self.assertEqual(history([["--list-models"]]), [])
+            self.assertIn(str(path), errors.getvalue())
+            self.assertEqual(path.read_text(encoding="utf-8"), "{")
 
     def test_first_and_second_interrupt_report_before_exit(self) -> None:
         for count in (1, 2):

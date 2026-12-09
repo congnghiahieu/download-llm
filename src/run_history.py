@@ -1,61 +1,62 @@
 from __future__ import annotations
 
+import fcntl
 import json
 import shlex
-import sqlite3
 import sys
 from collections.abc import Callable
-from contextlib import closing
 from pathlib import Path
 
 from src.execution import detect_command_prefix
 from src.run_logging import redact
 from src.shutdown import retry_hint
+from src.state import atomic_write_json
 
-HISTORY = Path(".run-history/configurations.sqlite3")
+HISTORY = Path(".run-history/configurations.json")
 Batch = list[list[str]]
+
+
+def _read_history() -> list[Batch]:
+    try:
+        data = json.loads(HISTORY.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return []
+    entries = data.get("configurations") if isinstance(data, dict) else None
+    if not isinstance(entries, list):
+        raise TypeError("expected a configurations list")
+    for batch in entries:
+        if not isinstance(batch, list) or not batch or not all(
+            isinstance(argv, list) and argv and all(isinstance(s, str) for s in argv)
+            for argv in batch
+        ):
+            raise ValueError("invalid saved configuration")
+    return entries
 
 
 def history(batch: Batch | None = None) -> list[Batch]:
     """Store distinct interactive configurations in most-recently-used order."""
     try:
-        if batch and contains_credentials(batch):
+        if batch is None:
+            return _read_history()
+        if not batch:
+            return []
+        if contains_credentials(batch):
             print(
                 "Configuration contains sensitive arguments; history skipped.",
                 file=sys.stderr,
             )
             return []
-        if batch is None and not HISTORY.exists():
-            return []
         HISTORY.parent.mkdir(mode=0o700, exist_ok=True)
-        with closing(sqlite3.connect(HISTORY)) as db, db:
-            db.execute("CREATE TABLE IF NOT EXISTS runs (config TEXT UNIQUE NOT NULL)")
-            if batch is not None:
-                db.execute(
-                    "INSERT OR REPLACE INTO runs(config) VALUES (?)",
-                    (json.dumps(batch),),
-                )
-                db.execute(
-                    "DELETE FROM runs WHERE rowid NOT IN (SELECT rowid FROM runs ORDER BY rowid DESC LIMIT 30)"
-                )
-            entries = []
-            for (text,) in db.execute("SELECT config FROM runs ORDER BY rowid DESC"):
-                entry = json.loads(text)
-                if (
-                    not isinstance(entry, list)
-                    or not entry
-                    or not all(
-                        isinstance(argv, list)
-                        and argv
-                        and all(isinstance(s, str) for s in argv)
-                        for argv in entry
-                    )
-                ):
-                    raise ValueError("invalid saved configuration")
-                entries.append(entry)
+        # Lock a stable file: atomic replacement changes the JSON file's inode.
+        with HISTORY.with_suffix(".lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            previous = _read_history()
+            entries = [entry for entry in previous if entry != batch]
+            entries = [batch, *entries[:29]]
+            atomic_write_json(HISTORY, {"configurations": entries})
             return entries
-    except (OSError, ValueError, sqlite3.Error) as exc:
-        print(f"Interactive history unavailable: {exc}", file=sys.stderr)
+    except (OSError, TypeError, ValueError) as exc:
+        print(f"Interactive history unavailable ({HISTORY}): {exc}", file=sys.stderr)
         return []
 
 

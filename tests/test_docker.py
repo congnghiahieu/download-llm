@@ -153,6 +153,16 @@ class DockerUtilsTests(unittest.TestCase):
             "docker.internal/proxy-cache/hieucien/model:part0001",
         )
 
+    def test_docker_pull_tag_overrides_recorded_registry(self) -> None:
+        entry = {
+            "tag": "hieucien/model:part0001",
+            "pull_tag": "172.20.1.22/proxy-cache/hieucien/model:part0001",
+        }
+        self.assertEqual(
+            main.docker_pull_tag(entry, "localhost:443/proxy-cache"),
+            "localhost:443/proxy-cache/hieucien/model:part0001",
+        )
+
     def test_src_image_tag_with_proxy_prefix(self) -> None:
         self.assertEqual(
             src_image.parse_image_tag(

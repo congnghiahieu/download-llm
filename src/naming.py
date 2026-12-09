@@ -21,8 +21,10 @@ def docker_pull_tag(entry: dict[str, Any], prefix: str | None = None) -> str:
     if entry.get("digest"):
         repo = entry["tag"].rsplit(":", 1)[0]
         tag = f"{repo}@{entry['digest']}"
+    elif not prefix and entry.get("pull_tag"):
+        tag = entry["pull_tag"]
     else:
-        tag = entry.get("pull_tag") or entry["tag"]
+        tag = entry["tag"]
     return join_docker_prefix(prefix, tag)
 
 

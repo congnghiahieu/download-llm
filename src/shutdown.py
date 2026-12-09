@@ -6,8 +6,11 @@ import subprocess
 import sys
 from collections.abc import Iterator
 from contextlib import contextmanager, suppress
+from contextvars import ContextVar
 from threading import current_thread, main_thread
 from typing import Any
+
+retry_hint = ContextVar('retry_hint', default=b'')
 
 
 class Shutdown:
@@ -16,6 +19,8 @@ class Shutdown:
         self.children: set[int] = set()
 
     def request(self, signum: int, _frame: Any) -> None:
+        if hint := retry_hint.get():
+            os.write(2, hint)
         if self.signum:
             for pid in self.children.copy():
                 with suppress(ProcessLookupError, PermissionError):

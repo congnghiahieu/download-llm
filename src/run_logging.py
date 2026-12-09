@@ -20,17 +20,20 @@ _AUTHORIZATION = re.compile(r"(\b(?:Bearer|Basic)\s+)\S+", re.IGNORECASE)
 _SERVICE_TOKEN = re.compile(r"\b(?:hf_|dckr_(?:pat|oat)_)[a-zA-Z0-9_-]{12,}\b")
 
 
+def redact(value: str) -> str:
+    for name in ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN"):
+        secret = os.environ.get(name, "").strip()
+        if secret:
+            value = value.replace(secret, "[redacted]")
+    value = _SERVICE_TOKEN.sub("[redacted]", value)
+    value = _AUTHORIZATION.sub(r"\1[redacted]", value)
+    value = _URL_CREDENTIALS.sub(r"\1[redacted]@", value)
+    return _URL_QUERY.sub(r"\1?[redacted]", value)
+
+
 class LogFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
-        value = super().format(record)
-        for name in ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN"):
-            secret = os.environ.get(name, "").strip()
-            if secret:
-                value = value.replace(secret, "[redacted]")
-        value = _SERVICE_TOKEN.sub("[redacted]", value)
-        value = _AUTHORIZATION.sub(r"\1[redacted]", value)
-        value = _URL_CREDENTIALS.sub(r"\1[redacted]@", value)
-        return _URL_QUERY.sub(r"\1?[redacted]", value)
+        return redact(super().format(record))
 
 
 def log_file(level: int, message: str, *args: object, exc_info: bool = False) -> None:

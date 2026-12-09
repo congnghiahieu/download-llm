@@ -268,6 +268,11 @@ uv run python main.py --phases pull_dockerhub,restore_llm --model-name Qwen3.6-2
 
 ## Failures and retry
 
+Before execution the CLI prints a shell-quoted `Rerun:` command to stderr, so it is available even if the process is killed without cleanup.
+Run it from the original working directory to reuse verified checkpoints where the workflow supports resume.
+The phase scheduler also prints the command when interrupted: the first Ctrl+C drains active checkpoints and the second forces exit.
+If setup stops before there is a runnable configuration, reopen interactive mode with `python3 main.py`.
+
 Execution logs record run and per-model task status and timings on stderr and in `logs/download-llm.log` relative to the current directory.
 If the log file cannot be opened, execution continues with console logging only.
 The file also records the approved plan, task admissions, Docker stdout/stderr and exit codes, failure tracebacks, storage measurements at failure, and retry commands.
@@ -315,6 +320,11 @@ Progress is tracked per model in `model_weights/<model>/state.json` and saved af
 `restore_llm` reuses valid extracted parts and restored files, even if writing their checkpoints was interrupted.
 
 ## Interactive mode
+
+When history exists, choose `0` for a new configuration or select a previous command and confirm to replay it.
+The last 30 distinct configurations are stored before execution in `.run-history/configurations.sqlite3` under the working directory, including per-model cleanup selections and edited plan limits (`--task-limit TASK COUNT`).
+The history stores CLI arguments, not the process environment or prompted HF token; commands containing recognized credentials are omitted and must be re-entered.
+Use SSH config aliases for options containing credentials.
 
 Interactive mode asks for weights dir, workflow, token, links or models, sizes, keep flags, prefix, execution mode, then confirmation.
 

@@ -131,6 +131,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         ),
     )
     parser.add_argument("--keep-raw", action="store_true")
+    parser.add_argument('--task-limit', nargs=2, action='append', metavar=('TASK', 'COUNT'), help='Override a phase plan task limit (repeatable).')
     parser.add_argument("--keep-parts", action="store_true")
     parser.add_argument("--keep-images", action="store_true")
     parser.add_argument("--keep-extracted-parts", action="store_true")
@@ -168,6 +169,12 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     if args.runtime == "crictl" and PHASE_PUSH_DOCKER in phases:
         parser.error("push_docker requires Docker; crictl cannot build or push images")
     delivering = PHASE_DELIVER_LLM in phases
+    if args.task_limit:
+        from src.planning import TASK_LABELS
+
+        for task, count in args.task_limit:
+            if not phases or task not in TASK_LABELS or not count.isascii() or not count.isdecimal() or int(count) < 1:
+                parser.error(f'--task-limit requires phases, a task from {",".join(TASK_LABELS)}, and a positive count')
 
     if args.distribute:
         if args.phases is not None or args.transfer_models or args.list_models or args.plan or args.cleanup or args.huggingface_links:
@@ -332,7 +339,7 @@ def _execute_pipeline(args: argparse.Namespace) -> int:
     if interactive:
         from src.interactive import preview_plan
 
-        if not preview_plan(plan):
+        if not preview_plan(plan, args):
             return 0
     else:
         render_plan(plan, to_stderr=True)
@@ -370,5 +377,17 @@ def main(argv: list[str] | None = None) -> int:
         from src.interactive import run_interactive
 
         return run_interactive()
-    args = parse_args(argv)
-    return execute(args)
+    from src.run_history import recoverable
+
+    try:
+        args = parse_args(argv)
+    except (ValueError, SystemExit) as exc:
+        if not isinstance(exc, SystemExit) or exc.code:
+            print(f"Correct the arguments or configure interactively: {detect_command_prefix()}", file=sys.stderr)
+        raise
+    effective = list(argv)
+    if not any(s.split('=', 1)[0] == '--model-weights-dir' for s in argv):
+        effective.extend(['--model-weights-dir', str(args.model_weights_dir)])
+    if args.docker_pull_prefix is not None and not any(s.split('=', 1)[0] == '--docker-pull-prefix' for s in argv):
+        effective.extend(['--docker-pull-prefix', args.docker_pull_prefix])
+    return recoverable([effective], lambda: execute(args))

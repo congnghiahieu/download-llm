@@ -2,14 +2,15 @@ from __future__ import annotations
 
 import argparse
 import os
+import shlex
 import sys
 import time
 
-from src.constants import BASE_DIR, PHASE_PULL_LLM
+from src.constants import PHASE_PULL_LLM
 from src.huggingface import parse_huggingface_url
 from src.naming import safe_path_name
 from src.phases import PHASE_HANDLERS
-from src.run_logging import logger
+from src.run_logging import logger, redact
 
 
 def resolve_pull_targets(
@@ -89,59 +90,33 @@ def detect_command_prefix() -> str:
     return "python3 main.py"
 
 
-def build_retry_command(item: argparse.Namespace) -> str:
-    import shlex
+def phase_argv(item: argparse.Namespace) -> list[str]:
+    from src.state import get_huggingface_links, get_model_names
 
-    from src.state import get_huggingface_links
-
-    parts = [detect_command_prefix()]
-    parts.append(f"--phases {shlex.quote(','.join(item.phases))}")
-    links = get_huggingface_links(item)
-    if links:
-        for link in links:
-            parts.append(f"--huggingface-link {shlex.quote(link)}")
-    if getattr(item, "model_name", None):
-        parts.append(f"--model-name {shlex.quote(item.model_name)}")
-    if getattr(item, "revision", None):
-        parts.append(f"--revision {shlex.quote(item.revision)}")
-    if getattr(item, "runtime", "auto") != "auto":
-        parts.append(f"--runtime {shlex.quote(item.runtime)}")
-    if getattr(item, "docker_namespace", None):
-        parts.append(f"--docker-namespace {shlex.quote(item.docker_namespace)}")
-    if getattr(item, "docker_pull_prefix", None):
-        parts.append(f"--docker-pull-prefix {shlex.quote(item.docker_pull_prefix)}")
-    if getattr(item, "max_part_size", None):
-        parts.append(f"--max-part-size {shlex.quote(item.max_part_size)}")
-    if getattr(item, "max_docker_image_size", None):
-        parts.append(
-            f"--max-docker-image-size {shlex.quote(item.max_docker_image_size)}"
-        )
-    weights_dir = getattr(item, "model_weights_dir", None)
-    if weights_dir and not _is_default_weights_dir(str(weights_dir)):
-        parts.append(f"--model-weights-dir {shlex.quote(str(weights_dir))}")
-    for flag in ("ssh_host", "destination_path"):
-        if value := getattr(item, flag, None):
-            parts.append(f"--{flag.replace('_', '-')} {shlex.quote(value)}")
+    parts = ['--phases', ','.join(item.phases)]
+    for link in get_huggingface_links(item):
+        parts.extend(['--huggingface-link', link])
+    for name in get_model_names(item):
+        parts.extend(['--model-name', name])
+    for flag in ('revision', 'runtime', 'docker_namespace', 'docker_pull_prefix', 'max_part_size',
+                 'max_docker_image_size', 'model_weights_dir', 'ssh_host', 'destination_path', 'max_workers'):
+        if (value := getattr(item, flag, None)) is not None:
+            parts.extend(['--' + flag.replace('_', '-'), str(value)])
     for option in getattr(item, "ssh_option", []):
-        parts.append(f"--ssh-option {shlex.quote(option)}")
-    for flag in ("keep_raw", "keep_parts", "keep_images", "keep_extracted_parts", "keep_local"):
+        parts.extend(['--ssh-option', option])
+    for task, count in getattr(item, 'task_limit', None) or []:
+        parts.extend(['--task-limit', task, str(count)])
+    for flag in ("keep_raw", "keep_parts", "keep_images", "keep_extracted_parts", "keep_local", "accept_disk_peak_risk"):
         if getattr(item, flag, False):
             parts.append(f"--{flag.replace('_', '-')}")
-    return " ".join(parts)
+    return parts
 
 
-def _is_default_weights_dir(weights_dir: str) -> bool:
-    from src.state import normalize_path
-
-    try:
-        current = normalize_path(weights_dir)
-    except OSError:
-        return False
-    try:
-        default = normalize_path(BASE_DIR)
-    except OSError:
-        return False
-    return current == default
+def build_retry_command(item: argparse.Namespace) -> str:
+    argv = phase_argv(item)
+    if any(redact(value) != value for value in argv):
+        return detect_command_prefix()
+    return f'{detect_command_prefix()} {shlex.join(argv)}'
 
 
 def report_multi_failures(

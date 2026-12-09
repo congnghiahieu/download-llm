@@ -17,5 +17,6 @@ model_weights/*/extracted/
 
 # Runtime logs
 /logs/
+/.run-history/
 
 pyrefly-type-check-errors.json

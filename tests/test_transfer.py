@@ -147,7 +147,8 @@ class TransferTests(unittest.TestCase):
                     run.assert_not_called()
 
     def test_interactive_transfer_options(self):
-        with patch("src.interactive.prompt_model_names", return_value=["a", "b"]), \
+        with patch('src.run_history.history'), \
+                patch("src.interactive.prompt_model_names", return_value=["a", "b"]), \
                 patch("src.interactive.Prompt.ask", side_effect=["alias", "/dst", "Port=2222", "", "ask"]), \
                 patch("src.interactive.prompt_execution_mode", return_value=2), \
                 patch("src.interactive.Confirm.ask", side_effect=[True, True]), \

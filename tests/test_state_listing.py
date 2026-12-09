@@ -142,6 +142,7 @@ class StateListingTests(unittest.TestCase):
             ):
                 with (
                     self.subTest(selection=selection),
+                    patch('src.run_history.HISTORY', Path(tmp) / f'history-{len(expected)}.sqlite3'),
                     patch("src.interactive.Console"),
                     patch("src.interactive.Prompt.ask", side_effect=[tmp, "4", *selection, "json"]),
                     patch("sys.stdout", io.StringIO()) as stdout,

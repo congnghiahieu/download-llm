@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import argparse
 import os
-import shlex
+import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -20,6 +20,7 @@ from src.constants import (
     PHASE_PUSH_DOCKER,
     PHASE_RESTORE_LLM,
 )
+from src.execution import detect_command_prefix, phase_argv
 from src.interactive_prompts import (
     FLOW_PULL_PUSH,
     FLOW_RESTORE,
@@ -35,6 +36,15 @@ from src.interactive_prompts import (
     prompt_weights_dir,
     show_available_models,
 )
+from src.run_history import (
+    Batch,
+    announce,
+    command,
+    history,
+    recoverable,
+    retry_message,
+)
+from src.shutdown import retry_hint
 
 if TYPE_CHECKING:
     from src.planning import PhasePlan
@@ -150,9 +160,48 @@ def build_args(
     )
 
 
+def confirm_run(message: str, *, default: bool) -> bool:
+    if Confirm.ask(message, default=default):
+        return True
+    sys.stderr.write(retry_hint.get().decode())
+    return False
+
+
+def replay(console: Console, batch: Batch) -> int:
+    from src.cli import execute, parse_args
+
+    def run() -> int:
+        configs = [parse_args(argv) for argv in batch]
+        if all(args.cleanup for args in configs):
+            from src.cleanup import (
+                apply_cleanup_batch,
+                make_cleanup_plans,
+                render_cleanup,
+            )
+
+            cleanup = []
+            for args in configs:
+                categories = set(args.delete)
+                for plan in make_cleanup_plans(args, categories):
+                    render_cleanup(plan, categories)
+                    cleanup.append((plan, categories))
+            return apply_cleanup_batch(cleanup, confirm=lambda: confirm_run('Remove the selected local data?', default=False))
+        for args in configs:
+            if args.phases:
+                args.interactive_plan = True
+                if PHASE_PULL_LLM in args.phases:
+                    prompt_hf_token(console)
+            status = execute(args)
+            if status:
+                return status
+        return 0
+
+    return recoverable(batch, run, remember=True)
+
+
 def run_interactive() -> int:
     from src.cli import execute
-    from src.listing import resolve_listing_model, run_list_models
+    from src.listing import resolve_listing_model
 
     console = Console()
     console.print(
@@ -163,6 +212,18 @@ def run_interactive() -> int:
         )
     )
     try:
+        entries = history()
+        if entries:
+            console.print('0. New configuration')
+            for index, batch in enumerate(entries, 1):
+                console.print(f'{index}. {command(batch)}', markup=False, highlight=False)
+            choice = Prompt.ask('Configuration', choices=[str(i) for i in range(len(entries) + 1)], default='0')
+            if choice != '0':
+                selected = entries[int(choice) - 1]
+                if Confirm.ask('Run this saved configuration?', default=False):
+                    return replay(console, selected)
+                print(retry_message(selected), file=sys.stderr)
+                return 0
         weights_dir = prompt_weights_dir(console)
         base_dir = Path(weights_dir)
         phases = prompt_phases(console)
@@ -181,14 +242,10 @@ def run_interactive() -> int:
                 resolve_alias=resolve_listing_model,
             )
             output = prompt_output_format(console)
-            return run_list_models(
-                argparse.Namespace(
-                    list_models=True,
-                    output=output,
-                    model_weights_dir=weights_dir,
-                    model_names=list(selection.values()),
-                )
-            )
+            argv = ['--list-models', '--output', output, '--model-weights-dir', weights_dir]
+            for name in selection.values():
+                argv.extend(['--model-name', name])
+            return replay(console, [argv])
         hf_token: str | None = None
         if PHASE_PULL_LLM in phases:
             hf_token = prompt_hf_token(console)
@@ -262,13 +319,16 @@ def run_interactive() -> int:
             args.keep_local = Confirm.ask("Keep verified files on this host?", default=False)
             console.print(f"Delivery: {args.ssh_host}:{args.destination_path}/<model>/ (one rsync worker)")
         args.interactive_plan = True
-        return execute(args)
+        return recoverable([phase_argv(args)], lambda: execute(args), remember=True)
     except (KeyboardInterrupt, EOFError):
-        console.print("\nAborted by user.")
+        print(f'\nAborted by user. Reopen interactive: {detect_command_prefix()}', file=sys.stderr)
         return 1
+    except (Exception, SystemExit):
+        print(f'Reopen interactive: {detect_command_prefix()}', file=sys.stderr)
+        raise
 
 
-def preview_plan(plan: PhasePlan) -> bool:
+def preview_plan(plan: PhasePlan, args: argparse.Namespace) -> bool:
     from src.planning import TASK_LABELS, render_plan
 
     def limit(label: str, default: int) -> int:
@@ -283,6 +343,8 @@ def preview_plan(plan: PhasePlan) -> bool:
         choices = ["run", "edit", "cancel"] if plan.selected_task_limits() else ["run", "cancel"]
         action = Prompt.ask("Plan", choices=choices, default="run")
         if action != "edit":
+            if action == 'cancel':
+                sys.stderr.write(retry_hint.get().decode())
             return action == "run"
         workers = limit("Max active models", plan.requested_workers)
         limits = plan.limits | {
@@ -290,6 +352,14 @@ def preview_plan(plan: PhasePlan) -> bool:
             for kind, current in plan.selected_task_limits().items()
         }
         plan.configure(workers, limits)
+        args.max_workers = workers
+        args.task_limit = list(plan.selected_task_limits().items())
+        for model in plan.models:
+            model.args.max_workers = workers
+            model.args.task_limit = args.task_limit
+        batch = [phase_argv(args)]
+        history(batch)
+        announce(batch)
 
 
 def prompt_cleanup(console: Console, weights_dir: str) -> int:
@@ -310,6 +380,7 @@ def prompt_cleanup(console: Console, weights_dir: str) -> int:
             resolve_alias=resolve_cleanup_model,
         )
         if not models:
+            print(f'Reopen interactive: {detect_command_prefix()}', file=sys.stderr)
             return 0
         plans = make_cleanup_plans(
             argparse.Namespace(
@@ -330,15 +401,25 @@ def prompt_cleanup(console: Console, weights_dir: str) -> int:
             console.print("Final cleanup preview (selected categories only):")
         for plan, selected in batch:
             render_cleanup(plan, selected)
-        return apply_cleanup_batch(
-            batch,
-            confirm=lambda: Confirm.ask(
+        if not batch:
+            print(f'Reopen interactive: {detect_command_prefix()}', file=sys.stderr)
+            return 0
+        commands = []
+        for plan, selected in batch:
+            argv = ['--cleanup', '--model-weights-dir', weights_dir, '--model-name', plan.directory.name,
+                    '--delete', ','.join(sorted(selected)), '--yes']
+            if plan.prefix:
+                argv.extend(['--docker-pull-prefix', plan.prefix])
+            commands.append(argv)
+        return recoverable(commands, lambda: apply_cleanup_batch(
+            batch, confirm=lambda: confirm_run(
                 f"Remove the selected local data for {len(batch)} model(s)?",
                 default=False,
             ),
-        )
+        ), remember=True)
     except (OSError, RuntimeError, ValueError) as exc:
         print(f"Cleanup failed: {exc}")
+        print(f'Reopen interactive: {detect_command_prefix()}', file=sys.stderr)
         return 1
 
 
@@ -390,8 +471,7 @@ def prompt_distribution(console: Console, weights_dir: str) -> int:
             break
     if Confirm.ask("Delete the source payload after all destinations are verified?", default=False):
         argv.append("--delete-source")
-    console.print(shlex.join(["python3", "main.py", *argv]))
-    return execute(parse_args(argv)) if Confirm.ask("Start distribution?", default=True) else 0
+    return recoverable([argv], lambda: execute(parse_args(argv)) if confirm_run("Start distribution?", default=True) else 0, remember=True)
 
 
 def prompt_transfer(console: Console, weights_dir: str) -> int:
@@ -413,8 +493,5 @@ def prompt_transfer(console: Console, weights_dir: str) -> int:
         argv.extend(["--max-workers", str(workers)])
     if dry_run:
         argv.append("--dry-run")
-    args = parse_args(argv)
     console.print(f"Transfer {', '.join(models)} to {host}:{destination}/<model>/")
-    if not Confirm.ask("Start now?", default=True):
-        return 0
-    return execute(args)
+    return recoverable([argv], lambda: execute(parse_args(argv)) if confirm_run("Start now?", default=True) else 0, remember=True)

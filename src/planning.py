@@ -827,6 +827,8 @@ def make_plan(args: argparse.Namespace, *, allow_sudo: bool = False) -> PhasePla
         delivering=PHASE_DELIVER_LLM in phases, keep_local=getattr(args, "keep_local", False),
     )
     plan.configure_auto(workers, measure_resources(docker="docker" in storage and current.get().name == "docker"))
+    if overrides := getattr(args, 'task_limit', None):
+        plan.configure(workers, plan.limits | {task: int(count) for task, count in overrides})
     return plan
 
 

@@ -32,6 +32,7 @@ from src.constants import (
 )
 from src.files import part_files_exist
 from src.naming import docker_pull_tag, docker_repo_name, part_label
+from src.network_retry import replaying
 from src.run_logging import log_file
 from src.runtime import current as selected_runtime
 from src.runtime import select_runtime
@@ -70,6 +71,7 @@ def _run_docker_logged(
     log_file(logging.INFO, "Docker command started [command=%s] %r", command_id, command)
     # Capture only a bounded stderr tail for the exception; the file gets the full output.
     error_tail: deque[str] = deque(maxlen=12)
+    output_tail: deque[str] = deque(maxlen=12)
     with runtime_process(
         command, text=True, errors="replace", stdout=subprocess.PIPE, stderr=subprocess.PIPE
     ) as process:
@@ -87,6 +89,7 @@ def _run_docker_logged(
         reader.start()
         try:
             for line in stdout:
+                output_tail.append(line[-2000:])
                 log_file(logging.INFO, "Docker stdout [command=%s] %s", command_id, line.rstrip("\r\n"))
                 print(line, end="", flush=True)
                 if on_stdout is not None:
@@ -106,7 +109,7 @@ def _run_docker_logged(
         status,
     )
     if status:
-        raise subprocess.CalledProcessError(status, command, stderr="".join(error_tail))
+        raise subprocess.CalledProcessError(status, command, output="".join(output_tail), stderr="".join(error_tail))
     return subprocess.CompletedProcess(command, status)
 
 
@@ -425,6 +428,18 @@ def remove_local_image(reference: str) -> None:
 
 
 def push_image_digest(tag: str) -> str:
+    if replaying.get():
+        # A lost push acknowledgement is safe to accept only for the same image config.
+        runtime = selected_runtime.get()
+        local = subprocess.check_output(runtime.command("image", "inspect", "--format", "{{.Id}}", tag), text=True).strip()
+        remote = subprocess.run(runtime.command("manifest", "inspect", "--verbose", tag), capture_output=True, text=True, check=False)
+        if not remote.returncode:
+            manifest = json.loads(remote.stdout)
+            if isinstance(manifest, dict):
+                body = manifest.get("SchemaV2Manifest") or manifest.get("OCIManifest") or {}
+                candidate = manifest.get("Descriptor", {}).get("digest", "")
+                if local == body.get("config", {}).get("digest") and re.fullmatch(r"sha256:[0-9a-f]{64}", candidate):
+                    return candidate
     digest = None
 
     def capture_digest(line: str) -> None:

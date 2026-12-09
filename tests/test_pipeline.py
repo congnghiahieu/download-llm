@@ -7,6 +7,7 @@ import os
 import signal
 import tempfile
 import unittest
+from collections import Counter
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from threading import Event
@@ -42,6 +43,37 @@ class PipelineTests(unittest.TestCase):
         return main.parse_args(
             ["--phases", phases, "--model-weights-dir", str(root), *extra]
         )
+
+    def test_recovery_drains_other_models_and_resets_only_on_checkpoint(self):
+        calls = []
+        counts: Counter[tuple[str, str]] = Counter()
+
+        def download(repo, name, _revision, dest):
+            key = (repo, name)
+            calls.append(key)
+            counts[key] += 1
+            if repo == "org/a" and (name == "stuck" or counts[key] < 6):
+                raise RuntimeError("registry returned HTTP 502")
+            dest.mkdir(parents=True, exist_ok=True)
+            (dest / name).write_bytes(b"x")
+            return dest / name
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            args = self._args(root, "pull_llm", "--huggingface-link", "https://huggingface.co/org/a,https://huggingface.co/org/b", "--max-workers", "1")
+            with (
+                patch("src.pipeline.model_snapshot", return_value=("b" * 40, [("recovers", 1), ("stuck", 1)])),
+                patch("src.pipeline.download_snapshot_file", side_effect=download),
+                patch("src.network_retry.time.sleep"),
+            ):
+                plan = make_plan(args)
+                plan.overlap = False
+                with self.assertRaisesRegex(RuntimeError, "3 recovery rounds without progress: download stuck"):
+                    run_models(plan.models, 1, plan.scheduler())
+            self.assertEqual(counts["org/a", "recovers"], 6)
+            self.assertEqual(counts["org/a", "stuck"], 9)
+            self.assertEqual(calls[8:10], [("org/b", "recovers"), ("org/b", "stuck")])
+            self.assertTrue(all(file["split"] for file in load_state(root / "b")["raw"]))
 
     def test_plan_report_shows_disk_per_model_and_only_selected_operations(
         self,
@@ -525,6 +557,7 @@ class PipelineTests(unittest.TestCase):
                 patch("src.pipeline.build_isolated_image", return_value=2),
                 patch("src.pipeline.docker_image_exists", return_value=True),
                 patch("src.pipeline.push_image_digest", side_effect=push) as push_mock,
+                patch("src.network_retry.time.sleep"),
                 patch("src.pipeline.remove_local_image"),
                 patch("src.planning.planning_cache_dir", return_value=None),
                 patch("src.planning.docker_storage", return_value=root),
@@ -539,6 +572,7 @@ class PipelineTests(unittest.TestCase):
                 self.assertFalse(is_pull_push_complete(first))
                 self.assertTrue(first["dockerfiles"][0]["pushed"])
                 self.assertFalse(first["dockerfiles"][1]["pushed"])
+                self.assertEqual(push_mock.call_count, 8, "one successful push and seven attempts for the failed tag")
                 push_mock.reset_mock(side_effect=True)
                 push_mock.return_value = "sha256:" + "c" * 64
                 plan = make_plan(args)

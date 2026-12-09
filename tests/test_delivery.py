@@ -150,6 +150,24 @@ class DeliveryTests(unittest.TestCase):
         self.assertFalse(source.parent.exists())
         self.assertTrue((directory / "state.json").exists())
 
+    def test_distribution_recovers_lost_publish_ack_without_resending(self):
+        self.manifest("m", {"weights": b"1234"}, staged=["weights"])
+        other = self.root / "other"
+        publish = Receiver.publish
+        calls = []
+
+        def lost_ack(receiver):
+            calls.append(receiver.root)
+            publish(receiver)
+            if receiver.root == str(self.destination):
+                raise ConnectionResetError("publish acknowledgement lost")
+
+        with patch.object(Receiver, "publish", lost_ack), patch("src.network_retry.time.sleep"):
+            self.assertEqual(self.distribute([self.destination, other], "--delete-source"), 0)
+        self.assertEqual(calls, [str(self.destination), str(other)])
+        self.assertEqual((self.destination / "m/weights").read_bytes(), b"1234")
+        self.assertFalse((self.weights / "m" / expected_restored_path("weights")).exists())
+
     def run_delivery(self, args):
         with patch(
             "src.planning.docker_storage",
@@ -325,6 +343,16 @@ class DeliveryTests(unittest.TestCase):
             self.assertEqual(execute(self.args("m", "deliver_llm", "--plan")), 0)
         self.delivery_connection.assert_not_called()
 
+    def test_preflight_network_outage_defers_then_reconnects(self):
+        self.manifest("m", {"weights": b"ok"}, staged=["weights"])
+        self.delivery_connection.side_effect = [*[ConnectionResetError()] * 4, nullcontext(self.connection)]
+        with (
+            patch("src.network_retry.time.sleep"),
+            patch.object(Receiver, "inspect", return_value=(True, {"weights"})),
+        ):
+            self.run_delivery(self.args("m", "deliver_llm", "--keep-local"))
+        self.assertEqual(self.delivery_connection.call_count, 5)
+
     def test_transfer_failure_does_not_stop_restore(self):
         directory = self.manifest("m", {"first": b"a", "second": b"bb"})
         delivery_started = Event()
@@ -351,6 +379,7 @@ class DeliveryTests(unittest.TestCase):
             patch("src.pipeline.remove_local_image"),
             patch.object(Receiver, "inspect", return_value=(False, set())),
             patch.object(Receiver, "file", side_effect=failed_copy) as send,
+            patch("src.network_retry.time.sleep"),
             self.assertLogs("download_llm", level="INFO") as logs,
         ):
             plan = make_plan(self.args("m", "pull_dockerhub,restore_llm,deliver_llm"))
@@ -363,7 +392,7 @@ class DeliveryTests(unittest.TestCase):
                 )
         self.assertIn("Restore [m]: done (2/2 files)", "\n".join(logs.output))
         self.assertIn("Delivery [m]: incomplete", "\n".join(logs.output))
-        send.assert_called_once()
+        self.assertEqual(send.call_count, 14, "4 initial attempts and 3 recovery rounds per file")
         self.assertEqual(
             (directory / expected_restored_path("first")).read_bytes(), b"a"
         )

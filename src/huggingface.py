@@ -218,17 +218,20 @@ def _list_model_files_stdlib(repo_id: str, revision: str) -> list[str]:
     return files
 
 
-def model_snapshot(repo_id: str, revision: str) -> tuple[str, list[tuple[str, int]]]:
+def model_snapshot(repo_id: str, revision: str, *, pins: dict[str, str] | None = None) -> tuple[str, list[tuple[str, int]]]:
     """Read the commit and file sizes without downloading file contents."""
     if _hf_is_offline():
         raise RuntimeError("Hugging Face is offline and no pinned snapshot is recorded")
     files: list[tuple[str, int]] = []
+    commit = (pins or {}).get(revision)
     if _HF_AVAILABLE:
         assert HfApi is not None
         api = HfApi()
-        commit = api.model_info(repo_id, revision=revision).sha
+        commit = commit or api.model_info(repo_id, revision=revision).sha
         if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
             raise RuntimeError("Hugging Face did not return a valid commit SHA")
+        if pins is not None:
+            pins[revision] = commit
         for entry in api.list_repo_tree(repo_id, revision=commit, recursive=True):
             size = getattr(entry, "size", None)
             if size is not None:
@@ -237,10 +240,13 @@ def model_snapshot(repo_id: str, revision: str) -> tuple[str, list[tuple[str, in
         endpoint = _hf_endpoint()
         headers = _hf_auth_headers()
         info_url = f"{endpoint}/api/models/{repo_id}/revision/{quote(revision, safe='')}"
-        with _hf_open(info_url, headers=headers) as response:
-            commit = json.load(response).get("sha")
+        if not commit:
+            with _hf_open(info_url, headers=headers) as response:
+                commit = json.load(response).get("sha")
         if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
             raise RuntimeError("Hugging Face did not return a valid commit SHA")
+        if pins is not None:
+            pins[revision] = commit
         url: str | None = f"{endpoint}/api/models/{repo_id}/tree/{commit}?recursive=true"
         while url:
             with _hf_open(url, headers=headers) as response:
@@ -297,8 +303,13 @@ def _hf_stream_body(
         else:
             mode = "wb"
         with response, target_path.open(mode) as target:
+            received = 0
             while chunk := response.read(BUFFER_SIZE):
                 target.write(chunk)
+                received += len(chunk)
+            length = (getattr(response, "headers", {}) or {}).get("Content-Length")
+            if length and str(length).isdigit() and received < int(length):
+                raise ConnectionError(f"Incomplete HTTP response for {filename}: received {received}/{length} bytes")
     except urllib.error.HTTPError as exc:
         detail = _hf_read_error_body(exc)
         raise RuntimeError(f"Hugging Face download failed: {filename} -> HTTP {exc.code} {detail}".strip())

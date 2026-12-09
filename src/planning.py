@@ -8,6 +8,7 @@ import time
 from collections import Counter, defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from functools import partial
 from typing import TYPE_CHECKING, Any, TextIO
 
 from src import cri
@@ -24,6 +25,7 @@ from src.execution import copy_args_for_model, resolve_pull_targets
 from src.files import extracted_parts_exist, restored_file_valid
 from src.huggingface import planning_cache_dir
 from src.naming import docker_pull_tag
+from src.network_retry import RecoveryExhausted, run_groups
 from src.pipeline import ModelPipeline, _pushed, prepare_model
 from src.planner_capacity import ResourceCapacity, measure_resources
 from src.run_logging import logger
@@ -355,6 +357,7 @@ class PhasePlan:
     serial_reason: str | None = None
     delivering: bool = False
     keep_local: bool = False
+    preparation_errors: dict[str, str] = field(default_factory=dict)
     # A host device can contain direct writes and several independent VHDX files.
     backing: dict[str, dict[str, int | None]] = field(default_factory=dict)
 
@@ -602,6 +605,7 @@ class PhasePlan:
                 self._model_output(model, estimate)
                 for model, estimate in zip(self.models, self.estimates)
             ],
+            **({"preparation_errors": self.preparation_errors} if self.preparation_errors else {}),
             "requested_model_workers": self.requested_workers,
             "model_workers": self.max_workers,
             "task_limits": self.limits,
@@ -760,15 +764,24 @@ def make_plan(args: argparse.Namespace, *, allow_sudo: bool = False) -> PhasePla
             "Multiple selected models resolve to the same weights directory; run with distinct model names"
         )
     containerd_push = PHASE_PUSH_DOCKER in phases and docker_uses_containerd_store()
-    models = [
-        prepare_model(
+    prepared, failures = run_groups({
+        ("prepare", name): partial(
+            prepare_model,
             copy_args_for_model(args, name, link),
             base / name,
             cache is not None,
             containerd_push=containerd_push,
         )
         for name, link in targets
-    ]
+    })
+    if failures and (not prepared or not all(isinstance(error, RecoveryExhausted) for error in failures.values())):
+        if len(failures) == 1:
+            raise next(iter(failures.values()))
+        raise RuntimeError("; ".join(f"{name}: {exc}" for (_, name), exc in failures.items()))
+    preparation_errors = {name: str(exc) for (_, name), exc in failures.items()}
+    for name, error in preparation_errors.items():
+        logger.error("Skipping model after metadata retries [%s]: %s", name, error)
+    models = [prepared["prepare", name] for name, _ in targets if ("prepare", name) in prepared]
     if not models:
         raise ValueError("No models selected")
     if PHASE_PUSH_DOCKER in phases:
@@ -810,7 +823,7 @@ def make_plan(args: argparse.Namespace, *, allow_sudo: bool = False) -> PhasePla
     estimates = [_model_estimate(model, devices) for model in models]
     workers = getattr(args, "max_workers", None) or len(models)
     plan = PhasePlan(
-        models, storage, estimates, volumes, workers, backing=backing,
+        models, storage, estimates, volumes, workers, backing=backing, preparation_errors=preparation_errors,
         delivering=PHASE_DELIVER_LLM in phases, keep_local=getattr(args, "keep_local", False),
     )
     plan.configure_auto(workers, measure_resources(docker="docker" in storage and current.get().name == "docker"))

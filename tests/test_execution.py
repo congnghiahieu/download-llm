@@ -47,6 +47,7 @@ class MultiExecutionTests(unittest.TestCase):
             ):
                 make_plan.return_value.output.return_value = {}
                 make_plan.return_value.storage = {}
+                make_plan.return_value.preparation_errors = {}
 
                 def check_token(*_args: object, expected_token: str | None = expected) -> None:
                     self.assertEqual(os.environ.get("HF_TOKEN"), expected_token)

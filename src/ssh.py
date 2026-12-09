@@ -15,7 +15,7 @@ class SSHSetupError(RuntimeError):
     pass
 
 
-class SSHConnectionLost(RuntimeError):
+class SSHConnectionLost(ConnectionError):
     pass
 
 
@@ -137,20 +137,25 @@ def ssh_connection(host: str, options: list[str]) -> Iterator[SSHConnection]:
             # Let OpenSSH own the prompt and report its native authentication and
             # host-key errors on stderr. Detach batch mode from the controlling
             # terminal too so a ProxyJump client cannot prompt independently.
-            result = subprocess.run(
-                master,
-                check=False,
-                start_new_session=batch,
-                stdin=subprocess.DEVNULL if batch else None,
-                env={**os.environ, "SSH_ASKPASS_REQUIRE": "never"},
-            )
+            # A background master may retain stderr. A pipe would wait for its exit.
+            with tempfile.TemporaryFile() as diagnostics:
+                result = subprocess.run(
+                    master,
+                    check=False,
+                    start_new_session=batch,
+                    stdin=subprocess.DEVNULL if batch else None,
+                    stderr=diagnostics,
+                    env={**os.environ, "SSH_ASKPASS_REQUIRE": "never"},
+                )
+                diagnostics.seek(0)
+                detail = diagnostics.read().decode(errors="replace").strip()
             if result.returncode != 0:
                 hint = (
                     "Batch mode cannot prompt; configure key/agent authentication and verify the host key in known_hosts."
                     if batch
                     else "Check the OpenSSH diagnostic above, then rerun."
                 )
-                raise SSHSetupError(f"Could not open SSH connection to {host}. {hint}")
+                raise SSHSetupError(f"Could not open SSH connection to {host}: {detail}. {hint}")
             if not connection.is_open():
                 raise SSHSetupError(
                     f"OpenSSH did not establish a reusable connection to {host}"

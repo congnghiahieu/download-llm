@@ -7,15 +7,19 @@ import re
 import shlex
 import subprocess
 import sys
+import tempfile
+from collections import deque
 from collections.abc import Iterator
-from contextlib import contextmanager, nullcontext
+from contextlib import ExitStack, contextmanager, nullcontext
+from functools import partial
 from pathlib import Path
 
 from src.delivery import Receiver, encode_manifest, receiver_source
 from src.delivery_remote import META, SUFFIX
+from src.network_retry import Job, diagnostic, run_groups, transient
 from src.run_logging import activity, logger
 from src.sizes import human_size
-from src.ssh import SSHConnection, ssh_connection, ssh_options
+from src.ssh import SSHConnection, SSHConnectionLost, ssh_connection, ssh_options
 from src.state import effective_base_dir, load_state, resolve_model_names
 from src.transfer import normalize_destination
 
@@ -60,11 +64,16 @@ def source_command(
 
 
 def distribute_to(
-    receiver: Receiver, source: SSHConnection | None, folder: Path, files: list[dict]
+    receiver: Receiver,
+    source: SSHConnection | None,
+    folder: Path,
+    files: list[dict],
+    checkpoints: set[str],
 ) -> None:
     label = f"{receiver.host}:{receiver.root}/{receiver.name}"
     with activity(f"Inspecting destination {label}"):
         published, verified = receiver.inspect()
+    checkpoints.update(verified)
     if published:
         logger.info("Already published and verified: %s", label)
         return
@@ -78,27 +87,62 @@ def distribute_to(
             f"Streaming and verifying {label}: file {index}/{len(files)} "
             f"{key!r} ({human_size(item['size_bytes'])})"
         )
-        with activity(message), subprocess.Popen(command, stdout=subprocess.PIPE) as reader:
+        with (
+            activity(message),
+            tempfile.TemporaryFile() as source_error,
+            subprocess.Popen(
+                command, stdout=subprocess.PIPE, stderr=source_error
+            ) as reader,
+        ):
             assert reader.stdout is not None
             try:
-                subprocess.run(
+                with subprocess.Popen(
                     [
                         *receiver.transport,
                         receiver.host,
                         receiver.command("stream", key),
                     ],
                     stdin=reader.stdout,
-                    check=True,
-                )
-            except BaseException:
-                reader.kill()
+                    stderr=subprocess.PIPE,
+                    text=True,
+                    errors="replace",
+                ) as writer:
+                    assert writer.stderr is not None
+                    tail: deque[str] = deque(maxlen=8)
+                    for line in writer.stderr:
+                        print(line, end="", file=sys.stderr, flush=True)
+                        tail.append(line[-2000:])
+                    if writer.wait():
+                        raise subprocess.CalledProcessError(
+                            writer.returncode, "ssh stream", stderr="".join(tail)
+                        )
+            except subprocess.CalledProcessError as exc:
+                if reader.poll() is None:
+                    reader.kill()
+                reader.wait()
+                source_error.seek(0)
+                detail = source_error.read().decode(errors="replace").strip()
+                if source and detail and transient(RuntimeError(detail)):
+                    raise SSHConnectionLost(detail) from exc
+                if not receiver.connection.is_open() or (
+                    source and not source.is_open()
+                ):
+                    raise SSHConnectionLost(f"Lost SSH stream for {key}") from exc
                 raise
             finally:
                 reader.stdout.close()
             if reader.wait():
-                raise RuntimeError(f"Source read failed for {folder / key}")
+                if source and not source.is_open():
+                    raise SSHConnectionLost(f"Lost SSH source for {key}")
+                source_error.seek(0)
+                raise RuntimeError(
+                    f"Source read failed for {folder / key}: {source_error.read().decode(errors='replace')}"
+                )
         verified.add(key)
-        logger.info("Verified %d/%d files at %s: %r", len(verified), len(files), label, key)
+        checkpoints.add(key)
+        logger.info(
+            "Verified %d/%d files at %s: %r", len(verified), len(files), label, key
+        )
     with activity(f"Verifying and publishing {label}"):
         receiver.publish()
 
@@ -121,67 +165,12 @@ def source_guard(source: SSHConnection | None, folder: Path) -> Iterator[None]:
             raise RuntimeError(f"Source guard lost: {folder}")
 
 
-def distribute_model(
-    name: str,
-    files: list[dict],
-    folder: Path,
-    source: SSHConnection | None,
-    targets: list[tuple[str, str]],
-    options: list[str],
-    delete_source: bool,
-) -> bool:
-    manifest = encode_manifest(files)
-    with activity(f"Checking source SHA-256: {source.host if source else 'local'}:{folder}"):
-        output = subprocess.check_output(
-            source_command(source, "source-check", folder), input=manifest
-        )
-    stamp = output.decode().strip()
-    complete = True
-    with source_guard(source, folder) if delete_source else nullcontext():
-        for index, (host, path) in enumerate(targets, 1):
-            logger.info("[%s] Destination %d/%d: %s:%s", name, index, len(targets), host, path)
-            try:
-                with ssh_connection(host, ssh_options(host, options)) as connection:
-                    distribute_to(
-                        Receiver(name, manifest, path, connection),
-                        source,
-                        folder,
-                        files,
-                    )
-                logger.info("Distributed %s to %s:%s", name, host, path)
-            except (
-                subprocess.CalledProcessError,
-                OSError,
-                ValueError,
-                RuntimeError,
-            ) as exc:
-                complete = False
-                logger.error(
-                    "Distribution failed [%s -> %s:%s]: %s",
-                    name,
-                    host,
-                    path,
-                    diagnostic(exc),
-                )
-    if complete and delete_source:
-        with activity(f"Rechecking and deleting verified source {folder}"):
-            subprocess.run(
-                source_command(source, "source-delete", folder, stamp),
-                input=manifest,
-                check=True,
-            )
-        logger.info("Removed verified source payload %s", folder)
-    return complete
-
-
-def diagnostic(exc: Exception) -> str:
-    # Subprocess commands contain the entire remote program; its stderr is already visible.
-    if isinstance(exc, subprocess.CalledProcessError):
-        return f"command exited {exc.returncode}"
-    return str(exc)
-
-
 def run_distribution(args: argparse.Namespace) -> int:
+    with ExitStack() as sessions:
+        return _run_distribution(args, sessions)
+
+
+def _run_distribution(args: argparse.Namespace, sessions: ExitStack) -> int:
     root = effective_base_dir(args)
     names = dict.fromkeys(resolve_model_names(args, "distribute", base_dir=root))
     models = {name: manifest_files(root / name) for name in names}
@@ -195,38 +184,127 @@ def run_distribution(args: argparse.Namespace) -> int:
         if args.source_host
         else root.absolute()
     )
-    session = (
-        ssh_connection(args.source_host, ssh_options(args.source_host, options))
-        if args.source_host
-        else nullcontext(None)
-    )
+    source_connection: SSHConnection | None = None
+
+    def source_session() -> SSHConnection | None:
+        nonlocal source_connection
+        if args.source_host and (
+            not source_connection or not source_connection.is_open()
+        ):
+            sessions.close()
+            source_connection = sessions.enter_context(
+                ssh_connection(args.source_host, ssh_options(args.source_host, options))
+            )
+        return source_connection
+
     logger.info(
         "Distributing %d model(s) from %s:%s to %d destination(s)",
-        len(models), args.source_host or "local", source_root, len(targets),
+        len(models),
+        args.source_host or "local",
+        source_root,
+        len(targets),
     )
-    with session as source:
-        for index, (name, files) in enumerate(models.items(), 1):
-            total = sum(item["size_bytes"] for item in files)
-            logger.info(
-                "Model %d/%d: %s (%d files, %s)",
-                index, len(models), name, len(files), human_size(total),
+    stamps: dict[str, str] = {}
+    checkpoints: dict[Job, set[str]] = {}
+    folders = {name: source_root / name for name in names}
+    if args.source_layout == "weights":
+        folders = {
+            name: path / "extracted" / "restored" for name, path in folders.items()
+        }
+
+    def deliver(key: Job, host: str, path: str, index: int) -> None:
+        name = key[0]
+        folder = folders[name]
+        manifest = encode_manifest(models[name])
+        logger.info(
+            "[%s] Destination %d/%d: %s:%s", name, index, len(targets), host, path
+        )
+        source = source_session()
+        try:
+            if name not in stamps:
+                with activity(f"Checking source SHA-256: {folder}"):
+                    stamps[name] = (
+                        subprocess.check_output(
+                            source_command(source, "source-check", folder),
+                            input=manifest,
+                            stderr=subprocess.PIPE,
+                        )
+                        .decode()
+                        .strip()
+                    )
+            guard = (
+                source_guard(source, folder) if args.delete_source else nullcontext()
             )
-            folder = source_root / name
-            if args.source_layout == "weights":
-                folder = folder / "extracted" / "restored"
+            with guard, ssh_connection(host, ssh_options(host, options)) as connection:
+                distribute_to(
+                    Receiver(name, manifest, path, connection),
+                    source,
+                    folder,
+                    models[name],
+                    checkpoints[key],
+                )
+        except (OSError, RuntimeError, subprocess.CalledProcessError) as exc:
+            if source and not source.is_open():
+                raise SSHConnectionLost(f"Lost SSH source for {name}") from exc
+            raise
+        logger.info("Distributed %s to %s:%s", name, host, path)
+
+    jobs = {}
+    for model_index, name in enumerate(models, 1):
+        total = sum(item["size_bytes"] for item in models[name])
+        logger.info(
+            "Model %d/%d: %s (%d files, %s)",
+            model_index,
+            len(models),
+            name,
+            len(models[name]),
+            human_size(total),
+        )
+        for index, (host, path) in enumerate(targets, 1):
+            key = (name, f"{host}:{path}")
+            checkpoints[key] = set()
+            jobs[key] = partial(deliver, key, host, path, index)
+    results, errors = run_groups(jobs, verified=lambda key: len(checkpoints[key]))
+    for key, error in errors.items():
+        logger.error("Distribution failed %s: %s", key, diagnostic(error))
+    if args.delete_source:
+        for name, folder in folders.items():
+            if not all((name, f"{host}:{path}") in results for host, path in targets):
+                continue
             try:
-                if not distribute_model(
-                    name, files, folder, source, targets, options, args.delete_source
-                ):
-                    failed = True
-            except (
-                subprocess.CalledProcessError,
-                OSError,
-                RuntimeError,
-                ValueError,
-            ) as exc:
+                source = source_session()
+                with activity(f"Rechecking and deleting verified source {folder}"):
+                    subprocess.run(
+                        source_command(source, "source-delete", folder, stamps[name]),
+                        input=encode_manifest(models[name]),
+                        stderr=subprocess.PIPE,
+                        check=True,
+                    )
+                logger.info("Removed verified source payload %s", folder)
+            except (OSError, RuntimeError, subprocess.CalledProcessError) as exc:
                 failed = True
                 logger.error(
-                    "Source operation failed [%s]: %s", folder, diagnostic(exc)
+                    "Source cleanup unconfirmed [%s]: %s", folder, diagnostic(exc)
                 )
-    return int(failed)
+                if args.source_host:
+                    try:
+                        status = subprocess.check_output(
+                            source_command(source_session(), "source-status", folder),
+                            stderr=subprocess.PIPE,
+                        )
+                        logger.error(
+                            "Source path after cleanup [%s]: %s",
+                            folder,
+                            status.decode().strip(),
+                        )
+                    except (
+                        OSError,
+                        RuntimeError,
+                        subprocess.CalledProcessError,
+                    ) as probe:
+                        logger.error(
+                            "Cannot confirm source path [%s]: %s",
+                            folder,
+                            diagnostic(probe),
+                        )
+    return int(failed or bool(errors))

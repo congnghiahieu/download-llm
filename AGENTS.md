@@ -50,6 +50,7 @@ This file guides coding agents working in this repository.
 11. Implement every CLI add, edit, or delete in both non-interactive mode (`src/cli.py`) and interactive mode (`src/interactive.py`) by default, and scope to one mode only on explicit instruction.
 12. The scheduled pipeline in `src/pipeline.py` uses Docker to publish; receiving can use Docker or crictl. CRI extraction uses a labeled disposable sandbox/container and bind mount, with job recovery under the model lock. Preserve pre-existing and shared CRI images.
 13. The first SIGINT or SIGTERM stops scheduler admission and drains running tasks through their state and cleanup callbacks; a second interrupt may abandon active work.
+14. A transient network job gets three short retries, then one attempt per recovery round after ordinary work drains. Stop after three consecutive rounds without a new verified checkpoint in that model (or model/destination for transfers); local restore errors are terminal.
 
 ## Verify
 

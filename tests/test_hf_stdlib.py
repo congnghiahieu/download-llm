@@ -1,17 +1,42 @@
 from __future__ import annotations
 
+import io
 import json
 import os
 import tempfile
 import unittest
+from email.message import Message
 from pathlib import Path
 from typing import ClassVar
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 from typing_extensions import Self
 
 
 class HfStdlibTests(unittest.TestCase):
+    def test_snapshot_retry_keeps_revision_and_honors_rate_limit(self):
+        from src import huggingface as hf
+        from src.network_retry import attempt
+
+        commit = "a" * 40
+        headers = Message()
+        headers["Retry-After"] = "30"
+        responses = [io.BytesIO(json.dumps({"sha": commit}).encode()), HTTPError("tree", 429, "busy", headers, None)]
+        class Response(io.BytesIO):
+            headers: ClassVar[dict[str, str]] = {}
+
+        tree = Response(b'[{"type":"file","path":"weights","size":42}]')
+        pins = {}
+        with (
+            patch.object(hf, "_HF_AVAILABLE", False),
+            patch("urllib.request.urlopen", side_effect=[*responses, tree]) as request,
+            patch("src.network_retry.pause") as pause,
+        ):
+            self.assertEqual(attempt(lambda: hf.model_snapshot("org/m", "main", pins=pins)), (commit, [("weights", 42)]))
+            self.assertEqual(request.call_args_list[1].args[0].full_url, request.call_args_list[2].args[0].full_url)
+            pause.assert_called_once_with(30)
+
     def test_stdlib_list_model_files_follows_pagination(self) -> None:
         from src import huggingface as hf
 

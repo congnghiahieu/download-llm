@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+import json
 import os
 import re
 import subprocess
@@ -17,11 +18,25 @@ from src.docker import (
     docker_uses_containerd_store,
     push_image_digest,
 )
+from src.network_retry import attempt
 from src.run_logging import run_logging
 from src.scheduling import docker_storage
 
 
 class DockerUtilsTests(unittest.TestCase):
+    def test_lost_push_ack_reconciles_remote_config_before_repush(self):
+        config = "sha256:" + "a" * 64
+        digest = "sha256:" + "b" * 64
+        manifest = {"Descriptor": {"digest": digest}, "SchemaV2Manifest": {"config": {"digest": config}}}
+        with (
+            patch("src.docker._run_docker_logged", side_effect=ConnectionResetError()) as push,
+            patch("src.docker.subprocess.check_output", return_value=config),
+            patch("src.docker.subprocess.run", return_value=subprocess.CompletedProcess([], 0, json.dumps(manifest))),
+            patch("src.network_retry.pause"),
+        ):
+            self.assertEqual(attempt(lambda: push_image_digest("org/model:part1")), digest)
+            push.assert_called_once()
+
     def test_pack_commit_failure_removes_container_and_preserves_parts(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -285,8 +285,9 @@ def _execute(args: argparse.Namespace) -> int:
                 if requested != "auto":
                     raise
                 # Offline previews can still estimate without a local image store.
-        render_plan(make_plan(args), args.output)
-        return 0
+        plan = make_plan(args)
+        render_plan(plan, args.output)
+        return int(bool(plan.preparation_errors))
 
     with run_logging():
         logger.info("Run started")
@@ -359,7 +360,7 @@ def _execute_pipeline(args: argparse.Namespace) -> int:
             return 1
     else:
         run_models(plan.models, plan.max_workers, plan.scheduler())
-    return 0
+    return int(bool(plan.preparation_errors))
 
 
 def main(argv: list[str] | None = None) -> int:

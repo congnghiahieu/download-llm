@@ -261,6 +261,14 @@ def receive(op: str, root: Path, name: str, identity: str, args: list[str]) -> N
 
 
 def serve_source(op: str, root: Path, args: list[str]) -> None:
+    if op == "source-status":
+        try:
+            root.lstat()
+        except FileNotFoundError:
+            print("absent")
+        else:
+            print("present")
+        return
     if not root.is_dir() or any(p.is_symlink() for p in (root, *root.parents)):
         raise ValueError(f"Invalid restored source directory: {root}")
     if op == "source-read":

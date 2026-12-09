@@ -19,7 +19,9 @@ from typing import TYPE_CHECKING, Any
 
 from src.delivery_remote import META, SUFFIX
 from src.files import path_matches
+from src.network_retry import Recovery, attempt, pause, replaying, transient
 from src.run_logging import activity, logger
+from src.shutdown import shutdown
 from src.ssh import SSHConnection, SSHConnectionLost, ssh_connection, ssh_options
 from src.state import expected_restored_path
 from src.transfer import normalize_destination
@@ -80,34 +82,6 @@ def validate_delivery(model: ModelPipeline) -> None:
     normalize_destination(model.args.destination_path)
 
 
-def _transient(exc: subprocess.CalledProcessError) -> bool:
-    error = (exc.stderr or "").lower()
-    if "delivery receiver:" in error or any(
-        text in error
-        for text in (
-            "permission denied",
-            "host key verification failed",
-            "remote host identification has changed",
-            "could not resolve hostname",
-            "bad configuration option",
-        )
-    ):
-        return False
-    return exc.returncode in {10, 30, 35} or any(
-        text in error
-        for text in (
-            "connection timed out",
-            "connection refused",
-            "connection reset",
-            "broken pipe",
-            "connection closed",
-            "operation timed out",
-            "no route to host",
-            "server not responding",
-        )
-    )
-
-
 def _check_delivery_connection(connection: SSHConnection, cause: Exception) -> None:
     if not connection.is_open():
         raise SSHConnectionLost(
@@ -119,7 +93,7 @@ def run_with_retry(
     command: list[str], data: bytes | None = None, *,
     connection: SSHConnection, timeout: int = 6 * 3600,
 ) -> str:
-    for attempt in range(3):
+    def run() -> str:
         try:
             result = subprocess.run(
                 command,
@@ -131,7 +105,7 @@ def run_with_retry(
             return result.stdout.decode()
         except subprocess.TimeoutExpired as exc:
             _check_delivery_connection(connection, exc)
-            raise RuntimeError(
+            raise TimeoutError(
                 f"{command[0]} exceeded the delivery command timeout"
             ) from None
         except subprocess.CalledProcessError as exc:
@@ -140,18 +114,10 @@ def run_with_retry(
             failure = subprocess.CalledProcessError(
                 exc.returncode, command[0], stderr=stderr
             )
-            if attempt == 2 or not _transient(failure):
-                raise RuntimeError(
-                    f"{command[0]} exited {exc.returncode}: {stderr}"
-                ) from failure
-            logger.warning(
-                "Transient %s failure; retrying (%d/2): %s",
-                command[0],
-                attempt + 1,
-                stderr,
-            )
-        time.sleep(2**attempt)
-    raise AssertionError("Unreachable retry state")
+            raise RuntimeError(f"{command[0]} exited {exc.returncode}: {stderr}") from failure
+
+    # Standalone callers do not own the master and cannot reopen a dead socket.
+    return attempt(run, retryable=lambda exc: not isinstance(exc, SSHConnectionLost) and transient(exc))
 
 
 def receiver_source() -> str:
@@ -190,15 +156,24 @@ def encode_manifest(files: list[Record]) -> bytes:
 
 
 class Receiver:
-    def __init__(self, name: str, manifest: bytes, root: str, connection: SSHConnection) -> None:
-        self.connection = connection
+    def __init__(self, name: str, manifest: bytes, root: str, connection: SSHConnection | None, *, host: str = "") -> None:
+        self.session = connection
         self.name = name
         self.root = normalize_destination(root)
-        self.host = connection.host
-        self.transport = connection.transport
+        self.host = connection.host if connection else host
         self.manifest = manifest
         self.identity = hashlib.sha256(self.manifest).hexdigest()
         self.source = receiver_source()
+
+    @property
+    def connection(self) -> SSHConnection:
+        if self.session is None:
+            raise SSHConnectionLost(f"No SSH connection to {self.host}")
+        return self.session
+
+    @property
+    def transport(self) -> list[str]:
+        return self.connection.transport
 
     def command(self, op: str, *args: str) -> str:
         return shlex.join(
@@ -281,15 +256,17 @@ class Target:
     verified: set[str] = field(default_factory=set)
     handled: set[str] = field(default_factory=set)
     failure: Exception | None = None
+    recovery: Recovery = field(default_factory=Recovery)
 
 
 class Delivery:
     """Dispatch independently of restore limits; commit receipts on the coordinator."""
 
-    def __init__(self, notify: Callable[[], None], connection: SSHConnection) -> None:
+    def __init__(self, notify: Callable[[], None], connection: SSHConnection | None, reconnect: Callable[[], SSHConnection], setup_failure: Exception | None = None) -> None:
         self.notify = notify
         self.connection = connection
-        self.connection_failure: SSHConnectionLost | None = None
+        self.reconnect = reconnect
+        self.setup_failure = setup_failure
         self.worker = ThreadPoolExecutor(max_workers=1)
         self.targets: dict[str, Target] = {}
         self.failures: dict[str, Exception] = {}
@@ -304,10 +281,10 @@ class Delivery:
 
     def add(self, model: ModelPipeline) -> None:
         try:
-            target = Target(model, Receiver(model.name, encode_manifest(model.state["raw"]), model.args.destination_path, self.connection))
+            target = Target(model, Receiver(model.name, encode_manifest(model.state["raw"]), model.args.destination_path, self.connection, host=model.args.ssh_host))
             self.targets[model.name] = target
-            if self.connection_failure is not None:
-                target.failure = self.failures[model.name] = self.connection_failure
+            if self.setup_failure is not None:
+                target.recovery.defer(("inspect", ""), self.setup_failure)
         except (OSError, ValueError) as exc:
             self.failures[model.name] = exc
             logger.error("Delivery setup failed [%s]: %s", model.name, exc)
@@ -316,12 +293,28 @@ class Delivery:
         self, target: Target, op: str, raw: Record | None, work: Callable[[], Any]
     ) -> None:
         started = time.monotonic()
+        key = (op, raw["filename"] if raw else "")
+        recovery = key in target.recovery.pending
+        def perform() -> Any:
+            if self.connection is None or (replaying.get() and not self.connection.is_open()):
+                self.connection = self.reconnect()
+                self.setup_failure = None
+            receiver = target.receiver
+            receiver.session = self.connection
+            if replaying.get() and op != "inspect":
+                published, verified = receiver.inspect()
+                if op == "publish" and published:
+                    return None
+                if raw and raw["filename"] in verified:
+                    return receiver.file(target.model.output_path(raw), raw, True)
+            return work()
+
         def run() -> Any:
             label = f"Delivery {op} [{target.model.name} -> {target.receiver.host}:{target.receiver.root}]"
             if raw is not None:
                 label += f" {raw['filename']!r} ({len(target.verified)}/{len(target.model.state['raw'])} files verified)"
             with activity(label):
-                return work()
+                return attempt(perform, recovery=recovery)
 
         future = self.worker.submit(run)
         self.running = target, op, raw, future, started
@@ -335,6 +328,7 @@ class Delivery:
             return False
         self.running = None
         model = target.model
+        key = (op, raw["filename"] if raw else "")
         try:
             result = future.result()
             if op == "inspect":
@@ -367,18 +361,17 @@ class Delivery:
                             record["deleted"] = True
                             break
                     model.save()
+            target.recovery.checkpoint(key)
         except Exception as exc:  # noqa: BLE001 - isolate delivery from pull/restore
+            if future.exception() is exc and transient(exc):
+                target.recovery.defer(key, exc)
+                return True
             target.failure = self.failures[model.name] = exc
             logger.error("Delivery failed [%s] (%s): %s", model.name, op, exc)
-            if isinstance(exc, SSHConnectionLost):
-                self.connection_failure = exc
-                for pending in self.targets.values():
-                    if not pending.published and pending.failure is None:
-                        pending.failure = self.failures[pending.model.name] = exc
         return True
 
-    def submit_next(self) -> bool:
-        if self.running is not None or self.connection_failure is not None:
+    def submit_next(self, *, recover: bool = False) -> bool:
+        if self.running is not None:
             return False
         candidates: list[tuple[int, Target, Record, Path]] = []
         publish: list[Target] = []
@@ -386,12 +379,16 @@ class Delivery:
             if target.failure is not None:
                 continue
             if not target.inspected:
+                if target.recovery.blocked(("inspect", "")):
+                    continue
                 self._submit(target, "inspect", None, target.receiver.inspect)
                 return True
             model = target.model
             raw_list = model.state["raw"]
             for raw in raw_list:
                 name = raw["filename"]
+                if target.recovery.blocked(("file", name)):
+                    continue
                 if name in target.handled or (
                     name in target.verified and model.args.keep_local
                 ):
@@ -401,7 +398,7 @@ class Delivery:
                 path = model.output_path(raw)
                 if path.is_file():
                     candidates.append((raw["size_bytes"], target, raw, path))
-            if len(target.verified) == len(raw_list) and not target.published:
+            if len(target.verified) == len(raw_list) and not target.published and not target.recovery.blocked(("publish", "")):
                 publish.append(target)
         if candidates:
             _, target, raw, path = max(candidates, key=lambda item: item[0])
@@ -414,6 +411,21 @@ class Delivery:
             target = publish[0]
             self._submit(target, "publish", None, target.receiver.publish)
             return True
+        if recover:
+            pending = [target for target in self.targets.values() if target.recovery.pending and not target.failure]
+            if pending:
+                for target in pending:
+                    try:
+                        target.recovery.advance()
+                    except RuntimeError as exc:
+                        target.failure = self.failures[target.model.name] = exc
+                eligible = [target for target in pending if not target.failure]
+                if not eligible:
+                    return False
+                pause(max(target.recovery.wait_seconds() for target in eligible))
+                if shutdown.signum:
+                    return False
+                return self.submit_next()
         return False
 
     def finish(self) -> None:

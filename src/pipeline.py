@@ -7,7 +7,7 @@ import os
 import re
 import tempfile
 import time
-from collections import defaultdict
+from collections import defaultdict, deque
 from collections.abc import Callable, Iterator
 from concurrent.futures import FIRST_COMPLETED, CancelledError, Future, wait
 from contextlib import ExitStack, closing
@@ -61,6 +61,7 @@ from src.huggingface import (
     parse_huggingface_url,
 )
 from src.naming import docker_pull_tag
+from src.network_retry import Recovery, attempt, pause, replaying, transient
 from src.run_logging import activity, log_file, logger
 from src.runtime import current
 from src.scheduling import Scheduler
@@ -96,10 +97,12 @@ class Task:
     commit: Callable[[Any], None]
     started: float = 0.0
 
-    def begin(self, model_name: str) -> Any:
+    def begin(self, model_name: str, recovery: bool = False) -> Any:
         if shutdown.signum:
             raise CancelledError
         with activity(f"Task {self.kind} running [model={model_name!r}, item={self.key[1]!r}]"):
+            if self.key[0] in {"download", "push", "pull"}:
+                return attempt(self.work, recovery=recovery)
             return self.work()
 
 
@@ -161,7 +164,8 @@ def _prepare_snapshot(
                 f"{model_dir.name}: legacy download has no pinned revision; use a new model directory "
                 "for pull_llm, or use existing state with push_docker/pull_dockerhub/restore_llm"
             )
-        commit, files = model_snapshot(repo, revision)
+        pins = vars(args).setdefault("snapshot_pins", {})
+        commit, files = model_snapshot(repo, revision, pins=pins)
         if not state:
             state.update(
                 make_initial_state(
@@ -288,6 +292,7 @@ class ModelPipeline:
     )
     send_done: bool = False
     receive_ready: bool = False
+    recovery: Recovery = field(default_factory=Recovery)
     failure: Exception | None = None
     restored: set[str] = field(default_factory=set)
     extracted: set[str] = field(default_factory=set)
@@ -782,9 +787,14 @@ class ModelPipeline:
                 ("pull", tag),
                 "docker_pull",
                 {"docker": 2 * self.image_estimate(entry)},
-                partial(cri.pull, reference) if current.get().name == "crictl" else partial(run_docker, ["pull", reference]),
+                partial(self._pull, reference),
                 partial(self._pulled, entry, reference),
             )
+
+    def _pull(self, reference: str) -> Any:
+        if replaying.get() and "@sha256:" in reference and docker_image_exists(reference):
+            return None
+        return cri.pull(reference) if current.get().name == "crictl" else run_docker(["pull", reference])
 
     def require_pull_digest(self, entry: Record) -> None:
         if self.state.get("cleanup_requires_pinned_pull") and not entry.get("digest"):
@@ -896,7 +906,8 @@ def run_models(
 
 
 def _run_models(models: list[ModelPipeline], max_workers: int, scheduler: Scheduler, forecast: DeliveryDiskForecast | None) -> None:
-    waiting = iter(models)
+    waiting = deque(models)
+    parked: list[ModelPipeline] = []
     active: list[ModelPipeline] = []
     failures: list[tuple[str, Exception]] = []
     admission_error: Exception | None = None
@@ -917,8 +928,22 @@ def _run_models(models: list[ModelPipeline], max_workers: int, scheduler: Schedu
         delivery = None
         reported_stop = False
         if args := next((model.args for model in models if model.delivering), None):
-            connection = services.enter_context(delivery_connection(args))
-            delivery = services.enter_context(closing(Delivery(scheduler.mark_change, connection)))
+            session = services.enter_context(ExitStack())
+
+            def connect():
+                session.close()
+                return session.enter_context(delivery_connection(args))
+
+            setup_failure = None
+            try:
+                connection = attempt(connect)
+            except Exception as exc:
+                if not transient(exc):
+                    raise
+                connection, setup_failure = None, exc
+            if shutdown.signum:
+                return
+            delivery = services.enter_context(closing(Delivery(scheduler.mark_change, connection, connect, setup_failure)))
         while True:
             generation = scheduler.generation
             if shutdown.signum and not reported_stop:
@@ -929,11 +954,26 @@ def _run_models(models: list[ModelPipeline], max_workers: int, scheduler: Schedu
                 reported_stop = True
             if delivery is not None:
                 delivery.collect()
+            if not active and not waiting and parked and not shutdown.signum and admission_error is None:
+                for model in parked:
+                    try:
+                        model.recovery.advance()
+                    except RuntimeError as exc:
+                        model.failure = exc
+                        failures.append((model.name, exc))
+                    else:
+                        waiting.append(model)
+                parked.clear()
+                if waiting:
+                    pause(max(model.recovery.wait_seconds() for model in waiting))
             while (
                 not shutdown.signum and admission_error is None
-                and len(active) < max_workers
-                and (model := next(waiting, None)) is not None
+                and len(active) < max_workers and waiting
             ):
+                model = waiting.popleft()
+                if model.recovery.rounds:
+                    active.append(model)
+                    continue
                 try:
                     model.directory.mkdir(parents=True, exist_ok=True)
                     locks.enter_context(model_lock(model.directory))
@@ -954,7 +994,7 @@ def _run_models(models: list[ModelPipeline], max_workers: int, scheduler: Schedu
             if not active:
                 if delivery is not None:
                     if not shutdown.signum:
-                        delivery.submit_next()
+                        delivery.submit_next(recover=True)
                     if delivery.running is not None:
                         if forecast is not None:
                             forecast.report(delivery, scheduler)
@@ -969,6 +1009,7 @@ def _run_models(models: list[ModelPipeline], max_workers: int, scheduler: Schedu
                         model.running.pop(key)
                         try:
                             task.commit(future.result())
+                            model.recovery.checkpoint(key)
                             if forecast is not None and key[0] == "restore":
                                 forecast.restored(model, key[1])
                             logger.info(
@@ -982,7 +1023,10 @@ def _run_models(models: list[ModelPipeline], max_workers: int, scheduler: Schedu
                             if not shutdown.signum:
                                 raise
                         except Exception as exc:  # noqa: BLE001 - preserve failures per model
-                            model.failure = model.failure or exc
+                            if key[0] in {"download", "push", "pull"} and future.exception() is exc and transient(exc):
+                                model.recovery.defer(key, exc)
+                            else:
+                                model.failure = model.failure or exc
                             logger.error(
                                 "Task %s failed [model=%r, item=%r] (%s)",
                                 task.kind,
@@ -1005,7 +1049,7 @@ def _run_models(models: list[ModelPipeline], max_workers: int, scheduler: Schedu
                         progressed = True
                 if model.failure is None and not shutdown.signum:
                     try:
-                        ready = model.tasks()
+                        ready = [task for task in model.tasks() if not model.recovery.blocked(task.key)]
                     except Exception as exc:  # noqa: BLE001 - preserve failures per model
                         model.failure = exc
                         ready = []
@@ -1042,6 +1086,8 @@ def _run_models(models: list[ModelPipeline], max_workers: int, scheduler: Schedu
                             model.name,
                             phase_progress(model.state),
                         )
+                    elif model.recovery.pending:
+                        parked.append(model)
                     elif not shutdown.signum:
                         logger.info(
                             "Pipeline finished [model=%r] (%.2fs)",
@@ -1071,7 +1117,7 @@ def _run_models(models: list[ModelPipeline], max_workers: int, scheduler: Schedu
                     continue
                 task.started = time.monotonic()
                 try:
-                    future = scheduler.submit(task.kind, task.disk, partial(task.begin, model.name))
+                    future = scheduler.submit(task.kind, task.disk, partial(task.begin, model.name, task.key in model.recovery.pending))
                 except Exception as exc:  # noqa: BLE001 - drain before surfacing admission failure
                     stop_admission(exc)
                     progressed = True

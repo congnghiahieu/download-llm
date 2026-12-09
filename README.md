@@ -235,6 +235,9 @@ WSL backing-drive probes use read-only Windows interop with the WSL registry and
 In `pull_llm,push_docker`, file downloads and splits can overlap with image builds and pushes as soon as each group has its parts.
 Builds use an isolated context; newly published pinned models record Docker image digests in `state.json` and are ready for the receiving machine only after the complete manifest is saved.
 For `pull_dockerhub,restore_llm`, a pulled image can be extracted immediately, and a file is restored when all its parts are present and verified.
+Add `--prefetch-images` to fetch all images of each model before extracting or restoring any file for that model (interactive default: No).
+Once the log reports that all images of that model are local, its restore can finish without registry access; other models may still need the registry.
+Use the same flag with `--plan` to include all missing images together in peak disk usage; `--keep-images` independently controls whether images are kept after extraction.
 Pass the sender's completed `state.json` to the receiving machine as before; `pull_dockerhub` alone still only pulls images.
 For a legacy download already in progress without a pinned commit, use a new model directory for `pull_llm`; existing completed legacy states can still be pushed or restored as appropriate.
 

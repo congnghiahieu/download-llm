@@ -257,19 +257,33 @@ class PipelineTests(unittest.TestCase):
             self.assertTrue(all(part["deleted"] for part in state["parts"]))
 
     def test_receive_pipeline_restores_ready_file_before_unrelated_pull(self) -> None:
+        self._check_receive_order(prefetch=False)
+
+    def test_prefetch_pulls_full_model_before_extract(self) -> None:
+        self._check_receive_order(prefetch=True)
+
+    def test_prefetch_can_keep_images_after_restore(self) -> None:
+        self._check_receive_order(prefetch=True, keep=True)
+
+    def _check_receive_order(self, prefetch: bool, keep: bool = False) -> None:
         first_restored = Event()
-        data = {"a-1": b"xx", "b-1": b"yy"}
+        image_size = 40 * 1024**2
+        data = {"a-1": b"xx", "b-1": b"yy", "c-1": b"zz", "d-1": b"dd"}
+        pulled = set()
 
         def sha(payload: bytes) -> str:
             return hashlib.sha256(payload).hexdigest()
 
         def pull(command):
-            if command[1].endswith("b"):
+            if not prefetch and command[1].endswith("b"):
                 self.assertTrue(
                     first_restored.wait(3), "restore a before pulling b finishes"
                 )
+            pulled.add(command[1])
 
         def extract(directory, entry, prefix, *, target_dir):
+            if prefetch:
+                self.assertEqual(pulled, {"o/m:b", "o/m:c", "o/m:d"})
             for part in entry["included_parts"]:
                 (target_dir / part).write_bytes(data[part])
 
@@ -286,7 +300,7 @@ class PipelineTests(unittest.TestCase):
             state = main.make_initial_state(
                 "model", "o/m", "main", "https://huggingface.co/o/m", 2, 2
             )
-            for filename in ("a", "b"):
+            for filename in ("a", "b", "c", "d"):
                 part = f"{filename}-1"
                 state["raw"].append(
                     {
@@ -310,24 +324,42 @@ class PipelineTests(unittest.TestCase):
                     {
                         "tag": f"o/m:{filename}",
                         "label": filename,
+                        "size_bytes": image_size,
                         "built": True,
                         "pushed": True,
                         "included_parts": [part],
                     }
                 )
             main.save_state(model, state)
+            options = []
+            if prefetch:
+                options.extend(["--prefetch-images", "--task-limit", "docker_pull", "1",
+                                "--task-limit", "extract_restore", "1"])
+            if keep:
+                options.append("--keep-images")
             args = self._args(
-                root, "pull_dockerhub,restore_llm", "--model-name", "model"
+                root, "pull_dockerhub,restore_llm", "--model-name", "model", *options,
             )
             with (
                 patch("src.planning.docker_storage", return_value=root),
+                patch("src.planning.docker_image_exists", side_effect=lambda ref: ref == "o/m:a"),
+                patch("src.pipeline.docker_image_exists", side_effect=lambda ref: ref == "o/m:a"),
                 patch("src.pipeline.run_docker", side_effect=pull),
                 patch("src.pipeline.extract_image_parts", side_effect=extract),
                 patch("src.pipeline.restore_raw_file", side_effect=restore),
-                patch("src.pipeline.remove_local_image"),
+                patch("src.pipeline.remove_local_image") as remove,
             ):
                 plan = make_plan(args)
+                if prefetch:
+                    estimate = plan.estimates[0]
+                    self.assertEqual(estimate.transfer["docker_download_uncompressed_estimate"], 3 * image_size)
+                    self.assertEqual(estimate.transfer["docker_reused_uncompressed_estimate"], image_size)
+                    volume = next(v for v in plan.volumes.values() if "docker" in v["roles"])
+                    self.assertGreaterEqual(volume["peak_additional_bytes"], 4 * image_size)
+                    self.assertEqual(volume["final_additional_bytes"] // image_size, 3 if keep else 0)
+                    self.assertTrue(plan.output()["prefetch_images"])
                 run_models(plan.models, plan.max_workers, plan.scheduler())
+                self.assertEqual(remove.call_count, 0 if keep else 4)
             self.assertEqual(
                 (model / "extracted" / "restored" / "a").read_bytes(), b"xx"
             )

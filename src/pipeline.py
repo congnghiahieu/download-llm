@@ -292,6 +292,7 @@ class ModelPipeline:
     )
     send_done: bool = False
     receive_ready: bool = False
+    prefetch_complete: bool = False
     recovery: Recovery = field(default_factory=Recovery)
     failure: Exception | None = None
     restored: set[str] = field(default_factory=set)
@@ -649,7 +650,7 @@ class ModelPipeline:
             cri.preflight(self.directory)
         for entry in self.state["dockerfiles"]:
             reference = docker_pull_tag(entry, self.args.docker_pull_prefix)
-            if (entry.get("pulled") or entry.get("digest")) and docker_image_exists(
+            if (self.args.prefetch_images or entry.get("pulled") or entry.get("digest")) and docker_image_exists(
                 reference
             ):
                 if not entry.get("pulled"):
@@ -734,6 +735,14 @@ class ModelPipeline:
     def _receive_tasks(self) -> Iterator[Task]:
         if not self.receive_ready:
             self._init_receive()
+        if self.args.prefetch_images and not self.prefetch_complete:
+            missing = [entry for entry in self.state["dockerfiles"] if entry["tag"] not in self.pulled]
+            if missing:
+                for entry in missing:
+                    yield self._pull_task(entry)
+                return
+            self.prefetch_complete = True
+            logger.info("All images are local [model=%r]; extraction can proceed", self.name)
         parts = {part["part_filename"]: part for part in self.state["parts"]}
         raw_parts: dict[str, list[Record]] = defaultdict(list)
         for part in parts.values():
@@ -782,14 +791,15 @@ class ModelPipeline:
                     continue
             elif tag in self.pulled:
                 continue
-            self.require_pull_digest(entry)
-            yield Task(
-                ("pull", tag),
-                "docker_pull",
-                {"docker": 2 * self.image_estimate(entry)},
-                partial(self._pull, reference),
-                partial(self._pulled, entry, reference),
-            )
+            yield self._pull_task(entry)
+
+    def _pull_task(self, entry: Record) -> Task:
+        self.require_pull_digest(entry)
+        reference = docker_pull_tag(entry, self.args.docker_pull_prefix)
+        return Task(
+            ("pull", entry["tag"]), "docker_pull", {"docker": 2 * self.image_estimate(entry)},
+            partial(self._pull, reference), partial(self._pulled, entry, reference),
+        )
 
     def _pull(self, reference: str) -> Any:
         if replaying.get() and "@sha256:" in reference and docker_image_exists(reference):
@@ -1102,7 +1112,7 @@ def _run_models(models: list[ModelPipeline], max_workers: int, scheduler: Schedu
                 len(model.awaiting_extract)
                 + sum(key[0] == "pull" for key in model.running)
                 for model in active
-                if model.restoring
+                if model.restoring and not model.args.prefetch_images
             )
             window = (
                 scheduler.limits["docker_pull"] + scheduler.limits["extract_restore"]
@@ -1112,7 +1122,7 @@ def _run_models(models: list[ModelPipeline], max_workers: int, scheduler: Schedu
             for _, model, task in sorted(candidates, key=lambda value: value[0]):
                 if shutdown.signum:
                     break
-                buffered_pull = task.kind == "docker_pull" and model.restoring
+                buffered_pull = task.kind == "docker_pull" and model.restoring and not model.args.prefetch_images
                 if buffered_pull and buffered >= window:
                     continue
                 task.started = time.monotonic()
@@ -1172,7 +1182,7 @@ def _run_models(models: list[ModelPipeline], max_workers: int, scheduler: Schedu
             if model.name in failed:
                 retry = model.args
                 if delivery is not None and model.name in delivery.failures and model.failure is None:
-                    retry = argparse.Namespace(**(vars(retry) | {"phases": [PHASE_DELIVER_LLM]}))
+                    retry = argparse.Namespace(**(vars(retry) | {"phases": [PHASE_DELIVER_LLM], "prefetch_images": False}))
                 command = build_retry_command(retry)
                 print(f"  {command}", flush=True)
                 log_file(

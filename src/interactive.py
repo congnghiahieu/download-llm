@@ -156,6 +156,7 @@ def build_args(
         keep_raw=bool(flags.get("keep_raw", False)),
         keep_parts=bool(flags.get("keep_parts", False)),
         keep_images=bool(flags.get("keep_images", False)),
+        prefetch_images=bool(flags.get("prefetch_images", False)),
         keep_extracted_parts=bool(flags.get("keep_extracted_parts", False)),
     )
 

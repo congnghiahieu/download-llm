@@ -277,35 +277,49 @@ def _estimate_receive(
                         sum(parts[p]["size_bytes"] for p in by_raw[name] & new_parts),
                     )
 
-    restore_ready()
-    for entry in state["dockerfiles"]:
-        missing = {
-            name
-            for name in entry["included_parts"]
-            if parts[name]["raw_filename"] in pending and name not in ready
-        }
-        if model.restoring and not missing:
-            continue
+    retained_image = args.keep_images or not model.restoring
+    temporary_images: set[str] = set()
+
+    def estimate_pull(entry: dict[str, Any]) -> None:
         size = model.image_estimate(entry)
         reference = docker_pull_tag(entry, args.docker_pull_prefix)
         local = (
-            (entry.get("pulled") or entry.get("digest"))
+            (args.prefetch_images or entry.get("pulled") or entry.get("digest"))
             and docker_image_exists(reference)
         ) or (entry["tag"] in local_builds and not args.docker_pull_prefix)
-        retained_image = args.keep_images or not model.restoring
         if not local:
             if not model.publishing or _pushed(entry, bool(state.get("snapshot"))):
                 model.require_pull_digest(entry)
             calc.transfer["docker_download_uncompressed_estimate"] += size
             calc.task("docker_pull", docker=2 * size)
-            calc.step("docker", 2 * size, size, temporary=False, kind="docker_pull")
+            calc.step("docker", 2 * size, size,
+                      temporary=args.prefetch_images and not retained_image, kind="docker_pull")
             if retained_image:
                 calc.keep("docker", size)
             else:
-                for device in calc.devices("docker"):
-                    calc.pull_backlog[device].append(size)
+                temporary_images.add(entry["tag"])
+                if not args.prefetch_images:
+                    for device in calc.devices("docker"):
+                        calc.pull_backlog[device].append(size)
         else:
             calc.transfer["docker_reused_uncompressed_estimate"] += size
+
+    if args.prefetch_images:
+        for entry in state["dockerfiles"]:
+            estimate_pull(entry)
+
+    restore_ready()
+    for entry in state["dockerfiles"]:
+        missing = {
+            name for name in entry["included_parts"]
+            if parts[name]["raw_filename"] in pending and name not in ready
+        }
+        if model.restoring and not missing:
+            if entry["tag"] in temporary_images:
+                calc.release("docker", model.image_estimate(entry))
+            continue
+        if not args.prefetch_images:
+            estimate_pull(entry)
         if not model.restoring:
             continue
         kept_parts = sum(parts[name]["size_bytes"] for name in missing)
@@ -321,8 +335,8 @@ def _estimate_receive(
             calc.keep("weights", kept_parts)
         ready.update(missing)
         new_parts.update(missing)
-        if not local and not retained_image:
-            calc.release("docker", size)
+        if entry["tag"] in temporary_images:
+            calc.release("docker", model.image_estimate(entry))
         restore_ready()
     if pending:
         raise ValueError(
@@ -607,6 +621,7 @@ class PhasePlan:
             ],
             **({"preparation_errors": self.preparation_errors} if self.preparation_errors else {}),
             "requested_model_workers": self.requested_workers,
+            "prefetch_images": any(getattr(model.args, "prefetch_images", False) for model in self.models),
             "model_workers": self.max_workers,
             "task_limits": self.limits,
             "run_task_limits": {
@@ -982,6 +997,8 @@ def render_plan(
         print(json.dumps(info, indent=2), file=stream)
         return
     print(f"Disk check: {_DISK_STATUS[info['disk_status']]}", file=stream)
+    if info["prefetch_images"]:
+        print("Prefetch: all images of each model must be local before extraction starts.", file=stream)
     if plan.delivering:
         print("Delivery uses one independent rsync worker. Disk figures below assume no delivery cleanup; the rolling peak is estimated during execution.", file=stream)
     print(

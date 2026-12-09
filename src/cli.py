@@ -134,6 +134,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument('--task-limit', nargs=2, action='append', metavar=('TASK', 'COUNT'), help='Override a phase plan task limit (repeatable).')
     parser.add_argument("--keep-parts", action="store_true")
     parser.add_argument("--keep-images", action="store_true")
+    parser.add_argument("--prefetch-images", action="store_true",
+                        help="Pull all images of each model before extracting any; use --keep-images to retain them afterward")
     parser.add_argument("--keep-extracted-parts", action="store_true")
     parser.add_argument("--keep-local", action="store_true", help="Keep restored files after deliver_llm verifies them remotely.")
     parser.add_argument("--transfer-models", action="store_true",
@@ -169,6 +171,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     if args.runtime == "crictl" and PHASE_PUSH_DOCKER in phases:
         parser.error("push_docker requires Docker; crictl cannot build or push images")
     delivering = PHASE_DELIVER_LLM in phases
+    if args.prefetch_images and not {PHASE_PULL_DOCKERHUB, PHASE_RESTORE_LLM}.issubset(phases):
+        parser.error("--prefetch-images requires both pull_dockerhub and restore_llm")
     if args.task_limit:
         from src.planning import TASK_LABELS
 

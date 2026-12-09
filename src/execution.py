@@ -106,7 +106,7 @@ def phase_argv(item: argparse.Namespace) -> list[str]:
         parts.extend(['--ssh-option', option])
     for task, count in getattr(item, 'task_limit', None) or []:
         parts.extend(['--task-limit', task, str(count)])
-    for flag in ("keep_raw", "keep_parts", "keep_images", "keep_extracted_parts", "keep_local", "accept_disk_peak_risk"):
+    for flag in ("keep_raw", "keep_parts", "keep_images", "prefetch_images", "keep_extracted_parts", "keep_local", "accept_disk_peak_risk"):
         if getattr(item, flag, False):
             parts.append(f"--{flag.replace('_', '-')}")
     return parts

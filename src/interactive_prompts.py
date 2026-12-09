@@ -280,6 +280,8 @@ def prompt_keep_flags(console: Console, phases: list[str]) -> dict[str, bool]:
         flags["keep_images"] = Confirm.ask(
             "Keep docker images locally?", default=False
         )
+    if PHASE_PULL_DOCKERHUB in phases and PHASE_RESTORE_LLM in phases:
+        flags["prefetch_images"] = Confirm.ask("Prefetch all container images before extracting?", default=False)
     if PHASE_RESTORE_LLM in phases:
         flags["keep_extracted_parts"] = Confirm.ask(
             "Keep extracted parts after restore?", default=False

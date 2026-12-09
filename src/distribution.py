@@ -17,6 +17,7 @@ from pathlib import Path
 from src.delivery import Receiver, encode_manifest, receiver_source
 from src.delivery_remote import META, SUFFIX
 from src.network_retry import Job, diagnostic, run_groups, transient
+from src.progress import PhaseProgress, current_byte_progress
 from src.run_logging import activity, logger
 from src.sizes import human_size
 from src.ssh import SSHConnection, SSHConnectionLost, ssh_connection, ssh_options
@@ -69,11 +70,15 @@ def distribute_to(
     folder: Path,
     files: list[dict],
     checkpoints: set[str],
+    progress: PhaseProgress,
 ) -> None:
     label = f"{receiver.host}:{receiver.root}/{receiver.name}"
-    with activity(f"Inspecting destination {label}"):
+    with progress.work(receiver.name, f"Inspecting destination {label}", stage="inspect"):
         published, verified = receiver.inspect()
     checkpoints.update(verified)
+    if published:
+        progress.published()
+    progress.reuse(verified)
     if published:
         logger.info("Already published and verified: %s", label)
         return
@@ -88,7 +93,7 @@ def distribute_to(
             f"{key!r} ({human_size(item['size_bytes'])})"
         )
         with (
-            activity(message),
+            progress.work(key, message),
             tempfile.TemporaryFile() as source_error,
             subprocess.Popen(
                 command, stdout=subprocess.PIPE, stderr=source_error
@@ -100,7 +105,7 @@ def distribute_to(
                     [
                         *receiver.transport,
                         receiver.host,
-                        receiver.command("stream", key),
+                        receiver.command("stream", key, "progress"),
                     ],
                     stdin=reader.stdout,
                     stderr=subprocess.PIPE,
@@ -109,7 +114,14 @@ def distribute_to(
                 ) as writer:
                     assert writer.stderr is not None
                     tail: deque[str] = deque(maxlen=8)
+                    report = current_byte_progress()
                     for line in writer.stderr:
+                        if line.startswith("download-llm-stream-bytes "):
+                            position = line.removeprefix("download-llm-stream-bytes ").strip()
+                            if position.isascii() and position.isdecimal():
+                                if report is not None:
+                                    report(int(position), 0)
+                                continue
                         print(line, end="", file=sys.stderr, flush=True)
                         tail.append(line[-2000:])
                     if writer.wait():
@@ -140,11 +152,13 @@ def distribute_to(
                 )
         verified.add(key)
         checkpoints.add(key)
+        progress.checkpoint(key)
         logger.info(
             "Verified %d/%d files at %s: %r", len(verified), len(files), label, key
         )
-    with activity(f"Verifying and publishing {label}"):
+    with progress.work(receiver.name, f"Verifying and publishing {label}", stage="publish"):
         receiver.publish()
+    progress.published()
 
 
 @contextmanager
@@ -206,6 +220,7 @@ def _run_distribution(args: argparse.Namespace, sessions: ExitStack) -> int:
     )
     stamps: dict[str, str] = {}
     checkpoints: dict[Job, set[str]] = {}
+    progress: dict[Job, PhaseProgress] = {}
     folders = {name: source_root / name for name in names}
     if args.source_layout == "weights":
         folders = {
@@ -242,6 +257,7 @@ def _run_distribution(args: argparse.Namespace, sessions: ExitStack) -> int:
                     folder,
                     models[name],
                     checkpoints[key],
+                    progress[key],
                 )
         except (OSError, RuntimeError, subprocess.CalledProcessError) as exc:
             if source and not source.is_open():
@@ -263,6 +279,11 @@ def _run_distribution(args: argparse.Namespace, sessions: ExitStack) -> int:
         for index, (host, path) in enumerate(targets, 1):
             key = (name, f"{host}:{path}")
             checkpoints[key] = set()
+            progress[key] = PhaseProgress(
+                f"distribute [{name} -> {host}:{path}]",
+                {item["filename"]: item["size_bytes"] for item in models[name]},
+                awaiting_publication=True,
+            )
             jobs[key] = partial(deliver, key, host, path, index)
     results, errors = run_groups(jobs, verified=lambda key: len(checkpoints[key]))
     for key, error in errors.items():

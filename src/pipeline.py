@@ -62,6 +62,7 @@ from src.huggingface import (
 )
 from src.naming import docker_pull_tag
 from src.network_retry import Recovery, attempt, pause, replaying, transient
+from src.progress import PhaseProgress, current_byte_progress
 from src.run_logging import activity, log_file, logger
 from src.runtime import current
 from src.scheduling import Scheduler
@@ -97,13 +98,23 @@ class Task:
     commit: Callable[[Any], None]
     started: float = 0.0
 
-    def begin(self, model_name: str, recovery: bool = False) -> Any:
+    def begin(
+        self, model_name: str, recovery: bool = False, progress: PhaseProgress | None = None,
+    ) -> Any:
         if shutdown.signum:
             raise CancelledError
-        with activity(f"Task {self.kind} running [model={model_name!r}, item={self.key[1]!r}]"):
-            if self.key[0] in {"download", "push", "pull"}:
-                return attempt(self.work, recovery=recovery)
-            return self.work()
+        op, item = self.key
+        message = f"Task {self.kind} running [model={model_name!r}, item={item!r}]"
+
+        def work() -> Any:
+            report = (
+                progress.work(item, message, stage="extract" if op == "extract" else None)
+                if progress else activity(message)
+            )
+            with report:
+                return self.work()
+
+        return attempt(work, recovery=recovery) if op in {"download", "push", "pull"} else work()
 
 
 def _validate_path(filename: str) -> Path:
@@ -303,6 +314,7 @@ class ModelPipeline:
     built: set[str] = field(default_factory=set)
     _verified: dict[Path, tuple[tuple[int, ...], str | None, bool]] = field(default_factory=dict)
     started: float = 0.0
+    progress: dict[str, PhaseProgress] = field(default_factory=dict, init=False)
 
     @property
     def name(self) -> str:
@@ -363,6 +375,24 @@ class ModelPipeline:
                     self.built.add(entry["tag"])
         if self.downloading or self.publishing:
             self.save()
+        raw_files = {raw["filename"]: raw["size_bytes"] for raw in self.state["raw"]}
+        entries = self.state["dockerfiles"]
+        tags = [entry["tag"] for entry in entries]
+        label = f"[{self.name}]"
+        if self.downloading:
+            self.progress["download"] = PhaseProgress(f"pull_llm / download {label}", raw_files)
+            self.progress["split"] = PhaseProgress(f"pull_llm / split {label}", raw_files)
+        if self.publishing:
+            pushed = [entry["tag"] for entry in entries if _pushed(entry, bool(self.state.get("snapshot")))]
+            self.progress["build"] = PhaseProgress(f"push_docker / build {label}", tags, unit="images")
+            self.progress["build"].reuse(self.built.union(pushed))
+            self.progress["push"] = PhaseProgress(f"push_docker / push {label}", tags, unit="images")
+            self.progress["push"].reuse(pushed)
+        if self.receiving:
+            self.progress["pull"] = PhaseProgress(f"pull_dockerhub {label}", tags, unit="images")
+        if self.restoring:
+            self.progress["restore"] = PhaseProgress(f"restore_llm {label}", raw_files, pending=True)
+            self.progress["extract"] = self.progress["restore"]
 
     def raw_path(self, raw: Record) -> Path:
         return resolve_state_path(self.directory, raw["path"])
@@ -470,9 +500,19 @@ class ModelPipeline:
         root.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix=".split-", dir=root) as tmp:
             staging = Path(tmp)
+            report = current_byte_progress()
+            processed = 0
+
+            def report_split(size: int) -> None:
+                nonlocal processed
+                processed += size
+                if report is not None:
+                    report(processed, 0)
+
             sha, parts = split_raw_file(
                 self.raw_path(raw), Path(raw["filename"]), staging, self.state["max_part_size_bytes"],
                 write_part=missing.__contains__,
+                progress_cb=report_split if report is not None else None,
             )
             previous = {part["part_filename"]: part for part in self.state["parts"]}
             if raw.get("sha256") and raw["sha256"] != sha:
@@ -577,12 +617,20 @@ class ModelPipeline:
         if self.downloading:
             required = self.required_send_parts(self.built)
             present = {name for name, part in parts.items() if name in required and self.part_available(part)}
+            downloaded = []
+            split_files = []
             for raw in self.state["raw"]:
                 split = self.needs_split(raw, present, required)
-                if not split and not self.args.keep_raw:
-                    continue
                 name, size = raw["filename"], raw["size_bytes"]
+                if not split:
+                    split_files.append(name)
+                if not split and not self.args.keep_raw:
+                    if ("download", name) not in self.running:
+                        downloaded.append(name)
+                    continue
                 if self.raw_available(raw):
+                    if ("download", name) not in self.running:
+                        downloaded.append(name)
                     if split:
                         missing = self.missing_split_parts(raw, present, required)
                         yield Task(
@@ -607,6 +655,8 @@ class ModelPipeline:
                         partial(self._download, raw),
                         partial(self._downloaded, raw),
                     )
+            self.progress["download"].reuse(downloaded)
+            self.progress["split"].reuse(split_files)
 
     def _init_receive(self) -> None:
         if not is_pull_push_complete(self.state):
@@ -659,6 +709,18 @@ class ModelPipeline:
                     self.pulled.add(entry["tag"])
                     if self.restoring:
                         self.awaiting_extract.add(entry["tag"])
+        satisfied = set(self.pulled)
+        if self.restoring:
+            self.progress["restore"].reuse(self.restored)
+            if not self.args.prefetch_images:
+                satisfied.update(
+                    entry["tag"] for entry in self.state["dockerfiles"]
+                    if all(
+                        name in self.extracted or parts[name]["raw_filename"] in self.restored
+                        for name in entry["included_parts"]
+                    )
+                )
+        self.progress["pull"].reuse(satisfied)
         self.receive_ready = True
 
     def _pulled(self, entry: Record, reference: str, result: Any) -> None:
@@ -1019,6 +1081,8 @@ def _run_models(models: list[ModelPipeline], max_workers: int, scheduler: Schedu
                         model.running.pop(key)
                         try:
                             task.commit(future.result())
+                            if key[0] != "extract" and (report := model.progress.get(key[0])) is not None:
+                                report.checkpoint(key[1])
                             model.recovery.checkpoint(key)
                             if forecast is not None and key[0] == "restore":
                                 forecast.restored(model, key[1])
@@ -1127,7 +1191,11 @@ def _run_models(models: list[ModelPipeline], max_workers: int, scheduler: Schedu
                     continue
                 task.started = time.monotonic()
                 try:
-                    future = scheduler.submit(task.kind, task.disk, partial(task.begin, model.name, task.key in model.recovery.pending))
+                    work = partial(
+                        task.begin, model.name, task.key in model.recovery.pending,
+                        model.progress.get(task.key[0]),
+                    )
+                    future = scheduler.submit(task.kind, task.disk, work)
                 except Exception as exc:  # noqa: BLE001 - drain before surfacing admission failure
                     stop_admission(exc)
                     progressed = True

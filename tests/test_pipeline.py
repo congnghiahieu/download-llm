@@ -20,6 +20,7 @@ from src.files import restore_raw_file
 from src.pipeline import run_models
 from src.planner_capacity import ResourceCapacity, measure_resources
 from src.planning import Estimate, PhasePlan, make_plan, render_plan
+from src.progress import PhaseProgress, current_byte_progress
 from src.scheduling import DEFAULT_LIMITS, DISK_HEADROOM, Storage
 from src.state import is_pull_push_complete, load_state
 
@@ -43,6 +44,50 @@ class PipelineTests(unittest.TestCase):
         return main.parse_args(
             ["--phases", phases, "--model-weights-dir", str(root), *extra]
         )
+
+    def test_progress_excludes_cached_and_failed_bytes_from_eta(self):
+        clock = Mock(return_value=0.0)
+        with patch("src.progress.monotonic", clock), self.assertLogs("download_llm", level="INFO") as logs:
+            progress = PhaseProgress("pull_llm [model]", {"cached": 100, "pending": 100})
+            progress.reuse(["cached"])
+            with self.assertRaises(ConnectionError), progress.work("pending", "Downloading"):
+                report = current_byte_progress()
+                assert report is not None
+                clock.return_value = 20.0
+                report(60, 40)
+                raise ConnectionError
+            clock.return_value = 40.0
+            with progress.work("pending", "Retrying"):
+                report = current_byte_progress()
+                assert report is not None
+                clock.return_value = 60.0
+                report(100, 60)
+                self.assertEqual(progress.measured, 0)
+            progress.checkpoint("pending")
+        output = "\n".join(logs.output)
+        self.assertIn("160B/200B (80.0%), 40B left (60B in flight)", output)
+        self.assertIn("elapsed 20.0s; ETA ~40.0s; avg 1B/s", output)
+        self.assertIn("100B/200B (50.0%), 100B left; active: 'pending'; elapsed 40.0s; ETA unknown", output)
+        self.assertIn("2/2 files (100.0%), 0 left, 1 already satisfied", output)
+
+    def test_hub_retry_drops_discarded_resume_offset(self):
+        from src import huggingface as hf
+
+        if not hf._HF_AVAILABLE:
+            self.skipTest("requires huggingface_hub")
+
+        def download(*, tqdm_class, **kwargs):
+            with tqdm_class(initial=40, total=100) as bar:
+                bar.update(20)
+                bar.update(-60)
+                bar.update(100)
+            return "weights"
+
+        progress = PhaseProgress("download", {"weights": 100})
+        with patch.object(hf, "hf_hub_download", side_effect=download), progress.work("weights", "Downloading"):
+            hf.download_model_file("org/model", "weights", "main", Path("."))
+        progress.checkpoint("weights")
+        self.assertEqual(progress.measured, 100)
 
     def test_recovery_drains_other_models_and_resets_only_on_checkpoint(self):
         calls = []
@@ -247,10 +292,16 @@ class PipelineTests(unittest.TestCase):
                 patch("src.pipeline.remove_local_image"),
                 patch("src.planning.planning_cache_dir", return_value=None),
                 patch("src.planning.docker_storage", return_value=root),
+                self.assertLogs("download_llm", level="INFO") as logs,
             ):
                 plan = make_plan(args)
                 self.assertFalse((root / "m").exists())
                 run_models(plan.models, plan.max_workers, plan.scheduler())
+            progress = "\n".join(logs.output)
+            for operation in ("pull_llm / download", "pull_llm / split"):
+                self.assertIn(f"{operation} [m]: 2/2 files (100.0%), 0 left; 4B/4B", progress)
+            for operation in ("push_docker / build", "push_docker / push"):
+                self.assertIn(f"{operation} [m]: 2/2 images (100.0%), 0 left", progress)
             state = load_state(root / "m")
             self.assertTrue(is_pull_push_complete(state))
             self.assertEqual(len(state["dockerfiles"]), 2)
@@ -348,6 +399,7 @@ class PipelineTests(unittest.TestCase):
                 patch("src.pipeline.extract_image_parts", side_effect=extract),
                 patch("src.pipeline.restore_raw_file", side_effect=restore),
                 patch("src.pipeline.remove_local_image") as remove,
+                self.assertLogs("download_llm", level="INFO") as logs,
             ):
                 plan = make_plan(args)
                 if prefetch:
@@ -360,6 +412,13 @@ class PipelineTests(unittest.TestCase):
                     self.assertTrue(plan.output()["prefetch_images"])
                 run_models(plan.models, plan.max_workers, plan.scheduler())
                 self.assertEqual(remove.call_count, 0 if keep else 4)
+            progress = "\n".join(logs.output)
+            image_summary = "pull_dockerhub [model]: 4/4 images (100.0%), 0 left"
+            if prefetch:
+                image_summary += ", 1 already satisfied"
+            self.assertIn(image_summary, progress)
+            self.assertIn("restore_llm [model] pending files: 'a', 'b', 'c', 'd'", progress)
+            self.assertIn("restore_llm [model]: 4/4 files (100.0%), 0 left; 8B/8B", progress)
             self.assertEqual(
                 (model / "extracted" / "restored" / "a").read_bytes(), b"xx"
             )

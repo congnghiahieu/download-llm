@@ -32,6 +32,7 @@ from src.constants import (
     HUGGINGFACE_DOMAIN,
     HUGGINGFACE_REPO_TYPE,
 )
+from src.progress import current_byte_progress
 
 HF_DEFAULT_ENDPOINT = "https://huggingface.co"
 HF_CACHE_ENV = "DOWNLOAD_LLM_CACHE"
@@ -303,10 +304,16 @@ def _hf_stream_body(
         else:
             mode = "wb"
         with response, target_path.open(mode) as target:
+            report = current_byte_progress()
+            initial = offset if mode == "ab" else 0
+            if report is not None:
+                report(initial, initial)
             received = 0
             while chunk := response.read(BUFFER_SIZE):
                 target.write(chunk)
                 received += len(chunk)
+                if report is not None:
+                    report(initial + received, initial)
             length = (getattr(response, "headers", {}) or {}).get("Content-Length")
             if length and str(length).isdigit() and received < int(length):
                 raise ConnectionError(f"Incomplete HTTP response for {filename}: received {received}/{length} bytes")
@@ -411,6 +418,33 @@ def download_model_file(
 ) -> Path:
     if _HF_AVAILABLE:
         assert hf_hub_download is not None
+        report = current_byte_progress()
+        options: dict[str, Any] = {}
+        if report is not None:
+            from tqdm import tqdm
+
+            class DownloadProgress(tqdm):
+                def __init__(self, *args: Any, **kwargs: Any) -> None:
+                    self.offset = kwargs.get("initial") or 0
+                    kwargs["disable"] = True
+                    super().__init__(*args, **kwargs)
+                    report(self.n, self.offset)
+
+                def update(self, n: float | None = 1) -> None:
+                    self.n += int(n or 0)
+                    # Hub rolls back the bar if an HTTP retry discards the partial file.
+                    self.offset = min(self.offset, self.n)
+                    report(self.n, self.offset)
+
+                # Xet can also report on-the-wire bytes; only reconstruction
+                # advances the payload-size counter shared with HTTP downloads.
+                def update_transfer(self, n: int) -> None:
+                    pass
+
+                def set_transfer_postfix_str(self, text: str, refresh: bool = True) -> None:
+                    pass
+
+            options["tqdm_class"] = DownloadProgress
         return Path(
             hf_hub_download(
                 repo_id=repo_id,
@@ -418,6 +452,7 @@ def download_model_file(
                 revision=revision,
                 repo_type=HUGGINGFACE_REPO_TYPE,
                 local_dir=local_dir,
+                **options,
             )
         )
     with ExitStack() as locks:

@@ -138,6 +138,19 @@ DOCKER_PULL_PREFIX=docker.internal/proxy-cache uv run python main.py --phases pu
 
 Run `docker login` before `push_docker` because Docker is called through the Docker CLI.
 
+### Monitor phase progress
+
+Interactive and non-interactive runs log progress to stderr and the run log, with separate counters per model and per delivery or distribution destination.
+
+1. `pull_llm` shows download and split separately, with file counts and payload sizes completed and remaining.
+2. `push_docker` shows build and push separately, and `pull_dockerhub` shows images complete and remaining. Docker and CRI image counters advance when an image operation finishes.
+3. `restore_llm` shows files and data restored and remaining. It lists pending file names when restore starts and shows the active extraction or restore work in progress updates.
+4. `deliver_llm` and `--distribute` show verified file counts and payload data prepared at each destination, including bytes in flight. Destination verification and publishing can take additional time after all payload bytes have been transferred.
+
+Each counter shows elapsed time and a rough ETA once there is enough observed progress. Existing checkpoints count toward completion; in-flight bytes are provisional until the file passes its checks and may drop on retry.
+Byte counters also show average payload throughput over elapsed time, excluding previously completed work and resumed offsets when known. For transfers, `Published and verified` confirms destination completion and includes time spent verifying and publishing.
+Set `NO_PROGRESS=1` to hide progress summaries while keeping ordinary logs.
+
 ## Restore and deliver to another host
 
 ```bash

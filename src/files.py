@@ -15,6 +15,7 @@ from src.constants import (
     RESTORED_DIRNAME,
 )
 from src.naming import part_label
+from src.progress import current_byte_progress
 from src.sizes import human_size
 
 
@@ -168,6 +169,7 @@ def restore_raw_file(
     parts: list[dict[str, Any]],
     progress_cb: Any | None = None,
 ) -> dict[str, Any]:
+    report = current_byte_progress()
     restored_path = model_dir / EXTRACTED_DIRNAME / RESTORED_DIRNAME / raw["filename"]
     restored_path.parent.mkdir(parents=True, exist_ok=True)
     digest = hashlib.sha256()
@@ -188,6 +190,8 @@ def restore_raw_file(
                         part_size += len(chunk)
                         if progress_cb is not None:
                             progress_cb(len(chunk))
+                        if report is not None:
+                            report(written, 0)
                 if part_size != part["size_bytes"] or part_hash.hexdigest() != part["sha256"]:
                     raise ValueError(f"Size or SHA256 mismatch for {part_path}")
             restored_sha = digest.hexdigest()

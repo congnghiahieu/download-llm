@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 import os
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from threading import Event, Thread
@@ -42,7 +42,7 @@ def log_file(level: int, message: str, *args: object, exc_info: bool = False) ->
 
 
 @contextmanager
-def activity(message: str) -> Iterator[None]:
+def activity(message: str, *, heartbeat: Callable[[], None] | None = None) -> Iterator[None]:
     """Keep opaque subprocess or filesystem work visible without polling it."""
     logger.info("%s", message)
     done = Event()
@@ -50,7 +50,10 @@ def activity(message: str) -> Iterator[None]:
 
     def report() -> None:
         while not done.wait(30):
-            logger.info("%s (still running, %.0fs elapsed)", message, monotonic() - started)
+            if heartbeat is None:
+                logger.info("%s (still running, %.0fs elapsed)", message, monotonic() - started)
+            else:
+                heartbeat()
 
     reporter = Thread(target=report, daemon=True)
     reporter.start()

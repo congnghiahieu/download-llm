@@ -5,10 +5,13 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
+import re
 import shlex
 import shutil
 import stat
 import subprocess
+import tempfile
 import time
 from collections.abc import Callable, Iterator
 from concurrent.futures import Future, ThreadPoolExecutor
@@ -20,7 +23,8 @@ from typing import TYPE_CHECKING, Any
 from src.delivery_remote import META, SUFFIX
 from src.files import path_matches
 from src.network_retry import Recovery, attempt, pause, replaying, transient
-from src.run_logging import activity, logger
+from src.progress import PhaseProgress, current_byte_progress
+from src.run_logging import logger
 from src.shutdown import shutdown
 from src.ssh import SSHConnection, SSHConnectionLost, ssh_connection, ssh_options
 from src.state import expected_restored_path
@@ -91,10 +95,12 @@ def _check_delivery_connection(connection: SSHConnection, cause: Exception) -> N
 
 def run_with_retry(
     command: list[str], data: bytes | None = None, *,
-    connection: SSHConnection, timeout: int = 6 * 3600,
+    connection: SSHConnection, timeout: int = 6 * 3600, rsync_progress: bool = False,
 ) -> str:
     def run() -> str:
         try:
+            if rsync_progress and (report := current_byte_progress()) is not None:
+                return _run_rsync_progress(command, timeout, report)
             result = subprocess.run(
                 command,
                 input=data or b"",
@@ -118,6 +124,43 @@ def run_with_retry(
 
     # Standalone callers do not own the master and cannot reopen a dead socket.
     return attempt(run, retryable=lambda exc: not isinstance(exc, SSHConnectionLost) and transient(exc))
+
+
+def _run_rsync_progress(command: list[str], timeout: int, report: Callable[[int, int], None]) -> str:
+    # Rsync emits carriage-return-delimited counters for reconstruction of the
+    # destination file. They include reused blocks, so these are payload bytes.
+    counter = re.compile(rb"\s*([\d,]+)\s+\d+%\s")
+    deadline = time.monotonic() + timeout
+    with tempfile.TemporaryFile() as output, subprocess.Popen(
+        [command[0], "--progress", "--outbuf=N", *command[1:]], stdin=subprocess.DEVNULL,
+        stdout=output, stderr=subprocess.PIPE, env={**os.environ, "LC_ALL": "C"},
+    ) as process:
+        report(0, 0)
+        offset = 0
+        pending = b""
+        try:
+            while True:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise subprocess.TimeoutExpired(command, timeout)
+                try:
+                    _, stderr = process.communicate(timeout=min(2, remaining))
+                except subprocess.TimeoutExpired:
+                    stderr = None
+                while chunk := os.pread(output.fileno(), 65536, offset):
+                    offset += len(chunk)
+                    *lines, pending = re.split(rb"[\r\n]", pending + chunk)
+                    for line in lines:
+                        if match := counter.match(line):
+                            report(int(match[1].replace(b",", b"")), 0)
+                if stderr is not None:
+                    if process.returncode:
+                        raise subprocess.CalledProcessError(process.returncode, command, stderr=stderr)
+                    return ""
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
 
 
 def receiver_source() -> str:
@@ -232,6 +275,7 @@ class Receiver:
                 f"{self.host}:download-llm-partial",
             ],
             connection=self.connection,
+            rsync_progress=True,
         )
         run_with_retry(
             [*self.transport, self.host, self.command("verify", raw["filename"])],
@@ -251,6 +295,7 @@ class Receiver:
 class Target:
     model: ModelPipeline
     receiver: Receiver
+    progress: PhaseProgress
     inspected: bool = False
     published: bool = False
     verified: set[str] = field(default_factory=set)
@@ -281,7 +326,13 @@ class Delivery:
 
     def add(self, model: ModelPipeline) -> None:
         try:
-            target = Target(model, Receiver(model.name, encode_manifest(model.state["raw"]), model.args.destination_path, self.connection, host=model.args.ssh_host))
+            receiver = Receiver(model.name, encode_manifest(model.state["raw"]), model.args.destination_path, self.connection, host=model.args.ssh_host)
+            progress = PhaseProgress(
+                f"deliver_llm [{model.name} -> {receiver.host}:{receiver.root}]",
+                {raw["filename"]: raw["size_bytes"] for raw in model.state["raw"]},
+                awaiting_publication=True,
+            )
+            target = Target(model, receiver, progress)
             self.targets[model.name] = target
             if self.setup_failure is not None:
                 target.recovery.defer(("inspect", ""), self.setup_failure)
@@ -313,8 +364,12 @@ class Delivery:
             label = f"Delivery {op} [{target.model.name} -> {target.receiver.host}:{target.receiver.root}]"
             if raw is not None:
                 label += f" {raw['filename']!r} ({len(target.verified)}/{len(target.model.state['raw'])} files verified)"
-            with activity(label):
-                return attempt(perform, recovery=recovery)
+            def report_work() -> Any:
+                item = raw["filename"] if raw is not None else target.model.name
+                with target.progress.work(item, label, stage=None if op == "file" else op):
+                    return perform()
+
+            return attempt(report_work, recovery=recovery)
 
         future = self.worker.submit(run)
         self.running = target, op, raw, future, started
@@ -334,14 +389,19 @@ class Delivery:
             if op == "inspect":
                 target.published, target.verified = result
                 target.inspected = True
+                if target.published:
+                    target.progress.published()
+                target.progress.reuse(target.verified)
             elif op == "publish":
                 target.published = True
+                target.progress.published()
             elif raw is not None:
                 name = raw["filename"]
                 if name not in target.verified:
                     self.sent_bytes += raw["size_bytes"]
                     self.send_seconds += time.monotonic() - started
                 target.verified.add(name)
+                target.progress.checkpoint(name)
                 target.handled.add(name)
                 logger.info("Delivered [%s] %s (SHA-256 verified)", model.name, name)
                 if result is not None and not model.args.keep_local:

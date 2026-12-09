@@ -202,6 +202,7 @@ def receive(op: str, root: Path, name: str, identity: str, args: list[str]) -> N
                     ).returncode
                 )
             if op == "stream":
+                machine_progress = command == ["progress"]
                 remaining = size
                 next_report = time.monotonic() + 15
                 with partial.open("wb") as output:
@@ -211,12 +212,13 @@ def receive(op: str, root: Path, name: str, identity: str, args: list[str]) -> N
                             raise ValueError(f"Incomplete stream: {key}")
                         output.write(chunk)
                         remaining -= len(chunk)
-                        if time.monotonic() >= next_report:
+                        if time.monotonic() >= next_report or (machine_progress and not remaining):
                             received = size - remaining
-                            print(
-                                f"Receiving {name}/{key}: {received}/{size} bytes ({received / size:.1%})",
-                                file=sys.stderr, flush=True,
+                            message = (
+                                f"download-llm-stream-bytes {received}" if machine_progress else
+                                f"Receiving {name}/{key}: {received}/{size} bytes ({received / size:.1%})"
                             )
+                            print(message, file=sys.stderr, flush=True)
                             next_report = time.monotonic() + 15
                     if sys.stdin.buffer.read(1):
                         raise ValueError(f"Oversized stream: {key}")

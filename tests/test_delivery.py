@@ -116,6 +116,11 @@ class DeliveryTests(unittest.TestCase):
         with self.assertLogs("download_llm", level="INFO") as logs:
             self.assertEqual(self.distribute([published, self.destination]), 0)
         output = "\n".join(logs.output)
+        self.assertIn("Progress distribute [m -> dest0:", output)
+        self.assertIn("Progress distribute [m -> dest1:", output)
+        self.assertEqual(output.count("2/2 files (100.0%), 0 left; 1.28MB/1.28MB"), 2)
+        self.assertEqual(output.count("payload verified, awaiting publication confirmation"), 2)
+        self.assertEqual(output.count("Published and verified distribute [m ->"), 2)
         for milestone in ("Model 1/1: m", "Checking source SHA-256", "Destination 2/2",
                           "file 1/2 'nested/weights'", "Verified 2/2 files", "Verifying and publishing"):
             self.assertIn(milestone, output)
@@ -267,10 +272,16 @@ class DeliveryTests(unittest.TestCase):
             )
             partial.write_bytes(b"sec")
             local.write_bytes(b"second")
-            self.run_delivery(self.args("m", "deliver_llm", "--keep-local"))
+            with self.assertLogs("download_llm", level="INFO") as logs:
+                self.run_delivery(self.args("m", "deliver_llm", "--keep-local"))
+            self.assertIn(
+                "2/2 files (100.0%), 0 left, 1 already satisfied; 11B/11B",
+                "\n".join(logs.output),
+            )
             self.assertEqual((final / a).read_bytes(), b"first")
             self.assertEqual((final / b).read_bytes(), b"second")
             self.assertFalse((final / META).exists())
+            self.assertIn("Published and verified deliver_llm [m ->", "\n".join(logs.output))
             self.assertFalse(stage.exists())
             self.assertTrue(local.exists())
             self.run_delivery(self.args())

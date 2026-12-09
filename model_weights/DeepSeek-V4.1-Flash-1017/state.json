@@ -1,0 +1,5351 @@
+{
+  "model_name": "DeepSeek-V4.1-Flash-1017",
+  "docker_repo_name": "deepseek-v4.1-flash-1017",
+  "repo_id": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "revision": "main",
+  "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "max_part_size_bytes": 5000000000,
+  "max_part_size": "5.00GB",
+  "max_docker_image_size_bytes": 5000000000,
+  "max_docker_image_size": "5.00GB",
+  "raw": [
+    {
+      "filename": ".gitattributes",
+      "path": "raw/.gitattributes",
+      "size_bytes": 1594,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "1.59KB",
+      "sha256": "ed873bb9e14080be645f511c16c90a303e6112d92f8a8b50d6bbc60eeae45453"
+    },
+    {
+      "filename": "LICENSE",
+      "path": "raw/LICENSE",
+      "size_bytes": 1084,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "1.08KB",
+      "sha256": "f2c6c602815669d292889e5be8c802f2ed950653b77999b1584e8e6aed25d040"
+    },
+    {
+      "filename": "README.md",
+      "path": "raw/README.md",
+      "size_bytes": 5231,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "5.23KB",
+      "sha256": "b72b796e4f4c739eca5d0ad360a7679b39118ca7eb64891f7151a527b292c42a"
+    },
+    {
+      "filename": "chat_template.jinja",
+      "path": "raw/chat_template.jinja",
+      "size_bytes": 16722,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "16.72KB",
+      "sha256": "95b7033a693b321ceaefb6f89ad07d1e0cf2b095305711f934a4ac649456739d"
+    },
+    {
+      "filename": "config.json",
+      "path": "raw/config.json",
+      "size_bytes": 3311,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "3.31KB",
+      "sha256": "8be45ce0476004a3f529fd896115a4a2e800a129ad2d3ec05b16050f52e21879"
+    },
+    {
+      "filename": "encoding/README.md",
+      "path": "raw/encoding/README.md",
+      "size_bytes": 12164,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "12.16KB",
+      "sha256": "a34a5ca98c65e5b5b2bedd693cc2e18e732fe50192723fb6937ae07219c23739"
+    },
+    {
+      "filename": "encoding/encoding.py",
+      "path": "raw/encoding/encoding.py",
+      "size_bytes": 37962,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "37.96KB",
+      "sha256": "13231c592e958fb39e2af6001dae69d90e7a36b265702b9b390236fb387599e2"
+    },
+    {
+      "filename": "encoding/test_encoding.py",
+      "path": "raw/encoding/test_encoding.py",
+      "size_bytes": 22449,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "22.45KB",
+      "sha256": "288b79c9ea7d018ae03b0dd3e54a8220cc3a2df1ff97f59907e75ed8112765d6"
+    },
+    {
+      "filename": "encoding/tests/test_input_1.json",
+      "path": "raw/encoding/tests/test_input_1.json",
+      "size_bytes": 2761,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "2.76KB",
+      "sha256": "6a5a86694e47169c8f0c9243a7e24cc5db05447be0d3d3a9891034e913c518de"
+    },
+    {
+      "filename": "encoding/tests/test_input_2.json",
+      "path": "raw/encoding/tests/test_input_2.json",
+      "size_bytes": 527,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "527B",
+      "sha256": "fd985cda88e8640b8e2404d8e659f7006cad204eb41f73c9e6662b1f218c01aa"
+    },
+    {
+      "filename": "encoding/tests/test_input_3.json",
+      "path": "raw/encoding/tests/test_input_3.json",
+      "size_bytes": 2554,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "2.55KB",
+      "sha256": "4207613f15c79b95ad92074bdb8b2b81c5ce9cfdf15b7a67f58ded6bb3ec4fa5"
+    },
+    {
+      "filename": "encoding/tests/test_input_4.json",
+      "path": "raw/encoding/tests/test_input_4.json",
+      "size_bytes": 712,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "712B",
+      "sha256": "4c3890a7bc042ec6396d98d024a39a73cdcffbe1d0253e852da0c35e65296f3e"
+    },
+    {
+      "filename": "encoding/tests/test_input_5.json",
+      "path": "raw/encoding/tests/test_input_5.json",
+      "size_bytes": 1143,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "1.14KB",
+      "sha256": "88289b0aac8d650aa55c4ffeb392818fff3a0ac83c2293ddfd90546804d5e5c4"
+    },
+    {
+      "filename": "encoding/tests/test_output_1.txt",
+      "path": "raw/encoding/tests/test_output_1.txt",
+      "size_bytes": 2476,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "2.48KB",
+      "sha256": "91f79aa955717b414a82aabfb38bcd83ab5a998bd47db89d2a26338e8d3de550"
+    },
+    {
+      "filename": "encoding/tests/test_output_2.txt",
+      "path": "raw/encoding/tests/test_output_2.txt",
+      "size_bytes": 294,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "294B",
+      "sha256": "9fa162587b73ab9b315be5c88d433f9e0e681b4b36926952f289099ed9bc1dab"
+    },
+    {
+      "filename": "encoding/tests/test_output_3.txt",
+      "path": "raw/encoding/tests/test_output_3.txt",
+      "size_bytes": 2481,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "2.48KB",
+      "sha256": "cf2b801d0738c88abb691bf4a096000c0e0737faab8a54a4ba5243c5513a3711"
+    },
+    {
+      "filename": "encoding/tests/test_output_4.txt",
+      "path": "raw/encoding/tests/test_output_4.txt",
+      "size_bytes": 574,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "574B",
+      "sha256": "94433b68370dcc69fa61efc5011b5d0e28685e4716fee1ee77fbbfc0c9935b54"
+    },
+    {
+      "filename": "encoding/tests/test_output_5.txt",
+      "path": "raw/encoding/tests/test_output_5.txt",
+      "size_bytes": 408,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "408B",
+      "sha256": "4d673091746553d1cb2e40a3fc01dc09a7c53c40627096a3e49c97a269a81f64"
+    },
+    {
+      "filename": "inference/README.md",
+      "path": "raw/inference/README.md",
+      "size_bytes": 2029,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "2.03KB",
+      "sha256": "2834402823199ee24e9a42bdf36a0fc6daf94448f444cb062c042a057a798f1c"
+    },
+    {
+      "filename": "inference/config.json",
+      "path": "raw/inference/config.json",
+      "size_bytes": 1982,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "1.98KB",
+      "sha256": "2e84f45cf1dac8c7fcbb200e96667d4b913275690668ed496f24c7747207a809"
+    },
+    {
+      "filename": "inference/convert.py",
+      "path": "raw/inference/convert.py",
+      "size_bytes": 9458,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "9.46KB",
+      "sha256": "035028340479145594a81d6084a8424e57363adf83c0d5983914783d95614d76"
+    },
+    {
+      "filename": "inference/engram.py",
+      "path": "raw/inference/engram.py",
+      "size_bytes": 8138,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "8.14KB",
+      "sha256": "11f35ecbead8150c35aa002b3d180ef290b05a25afe883a11884f94d476d3897"
+    },
+    {
+      "filename": "inference/examples/example.txt",
+      "path": "raw/inference/examples/example.txt",
+      "size_bytes": 332,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "332B",
+      "sha256": "8456a2f1d5a15b7aa1f697567e34f79af0522fb694df7ac789dae9853fff165d"
+    },
+    {
+      "filename": "inference/examples/example_harmony.json",
+      "path": "raw/inference/examples/example_harmony.json",
+      "size_bytes": 2156,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "2.16KB",
+      "sha256": "44ae84a3cbd360b1b8d303ed4006756afb77e5d014c4abb7c61ff9b9a094f6ea"
+    },
+    {
+      "filename": "inference/examples/images/carrots.jpeg",
+      "path": "raw/inference/examples/images/carrots.jpeg",
+      "size_bytes": 212495,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "212.50KB",
+      "sha256": "5df896a4a07e127281c60fc957f8b3d73f4735b3258a0bf762b4383557f8fa9a"
+    },
+    {
+      "filename": "inference/examples/images/corn.jpeg",
+      "path": "raw/inference/examples/images/corn.jpeg",
+      "size_bytes": 56122,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "56.12KB",
+      "sha256": "251fe7ad58f44db139a6af5ed489e027eca93ae60878b83f3e709c7d6f0112a1"
+    },
+    {
+      "filename": "inference/generate.py",
+      "path": "raw/inference/generate.py",
+      "size_bytes": 8722,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "8.72KB",
+      "sha256": "8668d67f7d108e32b90d50cb0d8606889ceb2219bfe95741d84e22f70768e9f0"
+    },
+    {
+      "filename": "inference/image_processor.py",
+      "path": "raw/inference/image_processor.py",
+      "size_bytes": 7699,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.70KB",
+      "sha256": "482759e3bcc4e9bb5ee582b244cc563f5d0e163d8b48dda91ebb7106e62f9272"
+    },
+    {
+      "filename": "inference/kernel.py",
+      "path": "raw/inference/kernel.py",
+      "size_bytes": 23790,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "23.79KB",
+      "sha256": "1236c3507019ed176f5dba5e04bcea58867cf654818c6cf138ed4845398c2455"
+    },
+    {
+      "filename": "inference/model.py",
+      "path": "raw/inference/model.py",
+      "size_bytes": 61669,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "61.67KB",
+      "sha256": "e5decd76fe70fd56ef2f10124d245c6f64fb6a0003cc9068a1d3182a168b8d2d"
+    },
+    {
+      "filename": "inference/requirements.txt",
+      "path": "raw/inference/requirements.txt",
+      "size_bytes": 98,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "98B",
+      "sha256": "be82bcd5775ccf8361ddd22cac53ef7b3b83434697fc3c61c75870450fb9437e"
+    },
+    {
+      "filename": "inference/run.sh",
+      "path": "raw/inference/run.sh",
+      "size_bytes": 1759,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "1.76KB",
+      "sha256": "91eddd7895f9fcd9bace53c21128c506e741e770f3c1a02464eff51f60401dfb"
+    },
+    {
+      "filename": "inference/vision.py",
+      "path": "raw/inference/vision.py",
+      "size_bytes": 4457,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "4.46KB",
+      "sha256": "5d49edc196a4ef22384abe76d35a40098cbe1e74b586c8f66a2edff4f076b26c"
+    },
+    {
+      "filename": "model-00001-of-00048.safetensors",
+      "path": "raw/model-00001-of-00048.safetensors",
+      "size_bytes": 970533624,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "970.53MB",
+      "sha256": "13bd121075f0b68cb7e8e8021a1011d42a81a83f557a2602fd9c07d52fddb0ec"
+    },
+    {
+      "filename": "model-00002-of-00048.safetensors",
+      "path": "raw/model-00002-of-00048.safetensors",
+      "size_bytes": 1323858272,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "1.32GB",
+      "sha256": "43616eebd88dd4f1f1b642772356fc160478d1d9d04edd240431e7d065d2eda7"
+    },
+    {
+      "filename": "model-00003-of-00048.safetensors",
+      "path": "raw/model-00003-of-00048.safetensors",
+      "size_bytes": 7389759032,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "41611994fc9b27829b757d72257570d65a976fe65b8c6df8641adcd139d65ded"
+    },
+    {
+      "filename": "model-00004-of-00048.safetensors",
+      "path": "raw/model-00004-of-00048.safetensors",
+      "size_bytes": 7389759032,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "e8e901b3cb1ab46f32729c7eaab37bd774a09094f0a02c51a60e883f779f2c39"
+    },
+    {
+      "filename": "model-00005-of-00048.safetensors",
+      "path": "raw/model-00005-of-00048.safetensors",
+      "size_bytes": 7405953784,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.41GB",
+      "sha256": "c5df71c02d6a22bcb20a0dbbcda9c6b65aa104f44415102a9a6a03bee92bb9de"
+    },
+    {
+      "filename": "model-00006-of-00048.safetensors",
+      "path": "raw/model-00006-of-00048.safetensors",
+      "size_bytes": 7389759032,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "a5d42afde2aee33619fb7a674b4c737c38d1f1d47a636a26f3edfb3b54164167"
+    },
+    {
+      "filename": "model-00007-of-00048.safetensors",
+      "path": "raw/model-00007-of-00048.safetensors",
+      "size_bytes": 7389759032,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "24856942add8f73f5e1fbaea1e9c9b6ff597fd1b4aa4651d789833dd3a5a2ab9"
+    },
+    {
+      "filename": "model-00008-of-00048.safetensors",
+      "path": "raw/model-00008-of-00048.safetensors",
+      "size_bytes": 7389759032,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "7bf5f7afb5d2bacad49feffb049989fb365d6dbf96986e76265bd7a7a3469564"
+    },
+    {
+      "filename": "model-00009-of-00048.safetensors",
+      "path": "raw/model-00009-of-00048.safetensors",
+      "size_bytes": 7389759032,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "e6ae47e9daca138fda8c04f833c8328eb21671c37d1c8e2c3f7a82aac26649f6"
+    },
+    {
+      "filename": "model-00010-of-00048.safetensors",
+      "path": "raw/model-00010-of-00048.safetensors",
+      "size_bytes": 7389759032,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "835e9a8b0a28cc571cb1cf9e6014b3d5eb84ac41990a8aa4519e1ac435d7e23c"
+    },
+    {
+      "filename": "model-00011-of-00048.safetensors",
+      "path": "raw/model-00011-of-00048.safetensors",
+      "size_bytes": 7405953784,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.41GB",
+      "sha256": "5df968edefe59033e451ff8512bef57da2cf97b57b4e7a1380118489dd02915b"
+    },
+    {
+      "filename": "model-00012-of-00048.safetensors",
+      "path": "raw/model-00012-of-00048.safetensors",
+      "size_bytes": 7389759032,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "4f97bf292f58178ecdf593b55252a401d6e9102f18625a4fccc52b8ee57e7be0"
+    },
+    {
+      "filename": "model-00013-of-00048.safetensors",
+      "path": "raw/model-00013-of-00048.safetensors",
+      "size_bytes": 7389761368,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "1b8567854887396840eb5392ca763101308064a142cb36156159096e581659eb"
+    },
+    {
+      "filename": "model-00014-of-00048.safetensors",
+      "path": "raw/model-00014-of-00048.safetensors",
+      "size_bytes": 7389761368,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "e5ba6d7e4380728ad70b8208676075a898f80a64c3618060f1b81e4218a159d1"
+    },
+    {
+      "filename": "model-00015-of-00048.safetensors",
+      "path": "raw/model-00015-of-00048.safetensors",
+      "size_bytes": 7389761368,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "f4b29d936024e68f44fb14d0ffffb15b42b27be04b4a0296acdae695afa94c30"
+    },
+    {
+      "filename": "model-00016-of-00048.safetensors",
+      "path": "raw/model-00016-of-00048.safetensors",
+      "size_bytes": 7389761368,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "3aa67228351c80e708dab4ac7f6e56b19000649cce2cd655def3168a3de4115c"
+    },
+    {
+      "filename": "model-00017-of-00048.safetensors",
+      "path": "raw/model-00017-of-00048.safetensors",
+      "size_bytes": 7405956128,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.41GB",
+      "sha256": "b704eec7b7aa1bad6c9d57fa7f61f2db28862e8e5fc2468fd9d872689c778c7d"
+    },
+    {
+      "filename": "model-00018-of-00048.safetensors",
+      "path": "raw/model-00018-of-00048.safetensors",
+      "size_bytes": 7389761368,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "1405cf03376739f46e72e6cdd4d404969f1b94c717bb01782a300e2fbbd17e29"
+    },
+    {
+      "filename": "model-00019-of-00048.safetensors",
+      "path": "raw/model-00019-of-00048.safetensors",
+      "size_bytes": 7389761368,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "a84beaded1913e8d6119ac111f25040c8ec42e59f200dbe04c3a991cac512669"
+    },
+    {
+      "filename": "model-00020-of-00048.safetensors",
+      "path": "raw/model-00020-of-00048.safetensors",
+      "size_bytes": 7389761368,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "038914f79cf5499da90f0bfb8e1b7761cc37d5f4dd132e2431a6d02c9fb9fdfe"
+    },
+    {
+      "filename": "model-00021-of-00048.safetensors",
+      "path": "raw/model-00021-of-00048.safetensors",
+      "size_bytes": 7389761368,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "2ba49f59c8cec144e41370f9f820f268899d0b5cd0501e881908ca65bccd2dc2"
+    },
+    {
+      "filename": "model-00022-of-00048.safetensors",
+      "path": "raw/model-00022-of-00048.safetensors",
+      "size_bytes": 7389761368,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "52f12cceca5e2fdd0191dfbd33b808b6c7ce844cf9351c119413c5ba3bcd28c8"
+    },
+    {
+      "filename": "model-00023-of-00048.safetensors",
+      "path": "raw/model-00023-of-00048.safetensors",
+      "size_bytes": 7400713088,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.40GB",
+      "sha256": "d6e47e8b7147c64eb6619732694dda811e1a9f8af1894977919af9522724ca31"
+    },
+    {
+      "filename": "model-00024-of-00048.safetensors",
+      "path": "raw/model-00024-of-00048.safetensors",
+      "size_bytes": 7389761368,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "9d611d65374d37f5e02fdae14e680cb69bf55af8a8478802ac465b97c65be22b"
+    },
+    {
+      "filename": "model-00025-of-00048.safetensors",
+      "path": "raw/model-00025-of-00048.safetensors",
+      "size_bytes": 7389761368,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "8db532a7cbb23cd4b5aa775636ca13af95b758501290fb935074348f660a29cd"
+    },
+    {
+      "filename": "model-00026-of-00048.safetensors",
+      "path": "raw/model-00026-of-00048.safetensors",
+      "size_bytes": 7389761368,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "2d6d7261937d2a98c7398a55ed48dbf129d9b4f188aa9148e46ea9f720255115"
+    },
+    {
+      "filename": "model-00027-of-00048.safetensors",
+      "path": "raw/model-00027-of-00048.safetensors",
+      "size_bytes": 7395337384,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.40GB",
+      "sha256": "8e76de6a5cdc7ac0923526d1c1a2e6459c55bbfa692793b29cdfe07b4f9fbc52"
+    },
+    {
+      "filename": "model-00028-of-00048.safetensors",
+      "path": "raw/model-00028-of-00048.safetensors",
+      "size_bytes": 7389761368,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "3c0e5ad6a4e8e811c1a55fd8f5b59c9fa329b241c671997c28fc7a01944d5a77"
+    },
+    {
+      "filename": "model-00029-of-00048.safetensors",
+      "path": "raw/model-00029-of-00048.safetensors",
+      "size_bytes": 7389761368,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "392a950bcb062b89f683abc52d49a17e92c66f80cd1cb6fb92b71091da75319b"
+    },
+    {
+      "filename": "model-00030-of-00048.safetensors",
+      "path": "raw/model-00030-of-00048.safetensors",
+      "size_bytes": 7389761368,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "0b44d1364e578fc26dc0cc86564e49a92871a51063fb7f2f3b51cb020de44ab0"
+    },
+    {
+      "filename": "model-00031-of-00048.safetensors",
+      "path": "raw/model-00031-of-00048.safetensors",
+      "size_bytes": 7395337384,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.40GB",
+      "sha256": "d3230ffc32e11c5a34505c5acaeaff642aed5c770b297695e1f7a94071d361ac"
+    },
+    {
+      "filename": "model-00032-of-00048.safetensors",
+      "path": "raw/model-00032-of-00048.safetensors",
+      "size_bytes": 7389761368,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "96d284016ac885415859346d971c0de43bd9e7947337edfb53c34462866ef1d7"
+    },
+    {
+      "filename": "model-00033-of-00048.safetensors",
+      "path": "raw/model-00033-of-00048.safetensors",
+      "size_bytes": 7389761368,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "313953b3b6aaa6d4c60bbcfc177dda5d8d1380c9fe72d82560ba078f55278a8d"
+    },
+    {
+      "filename": "model-00034-of-00048.safetensors",
+      "path": "raw/model-00034-of-00048.safetensors",
+      "size_bytes": 7389761368,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "98eb27655774796bb3feadb35ec64a9849104b88c4c6ae7cabf6fc1ee317a056"
+    },
+    {
+      "filename": "model-00035-of-00048.safetensors",
+      "path": "raw/model-00035-of-00048.safetensors",
+      "size_bytes": 7395337384,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.40GB",
+      "sha256": "4a321a28c048389039e4595641fe0b1f130428c61fc8f655545afe0083d37cd9"
+    },
+    {
+      "filename": "model-00036-of-00048.safetensors",
+      "path": "raw/model-00036-of-00048.safetensors",
+      "size_bytes": 7389761368,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "97c7910a8a14002dd941f45f6ddb2bd335eaf6fa05f4a76b2ff9285d6557b65d"
+    },
+    {
+      "filename": "model-00037-of-00048.safetensors",
+      "path": "raw/model-00037-of-00048.safetensors",
+      "size_bytes": 7389761368,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "d37ee013b805344619536e299c73adf92df03744aa0a242f2c5465590015e5be"
+    },
+    {
+      "filename": "model-00038-of-00048.safetensors",
+      "path": "raw/model-00038-of-00048.safetensors",
+      "size_bytes": 7389761368,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "7713bf7a78319eb1c6214b312e0a2da8cac88d77dce851d50f1113d78f8975a4"
+    },
+    {
+      "filename": "model-00039-of-00048.safetensors",
+      "path": "raw/model-00039-of-00048.safetensors",
+      "size_bytes": 7395337384,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.40GB",
+      "sha256": "658a77d47d217995b9b78612e69ee0d0e33f6c2240f4ec629fecdca3ecb03f4c"
+    },
+    {
+      "filename": "model-00040-of-00048.safetensors",
+      "path": "raw/model-00040-of-00048.safetensors",
+      "size_bytes": 7389761368,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "6a9dbcc8d5894ba614b5e962764f45f6d0df7f14f1287b17f173d1f2cd762186"
+    },
+    {
+      "filename": "model-00041-of-00048.safetensors",
+      "path": "raw/model-00041-of-00048.safetensors",
+      "size_bytes": 7389761368,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "458308f08ed29b34850bd6b9d10bf769620729d3725c77f7bc0c1d14e01b47cc"
+    },
+    {
+      "filename": "model-00042-of-00048.safetensors",
+      "path": "raw/model-00042-of-00048.safetensors",
+      "size_bytes": 7389761368,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.39GB",
+      "sha256": "3d283a4ed6eb2d5013bacc97c3500361926a3261957943434513304df52adfd7"
+    },
+    {
+      "filename": "model-00043-of-00048.safetensors",
+      "path": "raw/model-00043-of-00048.safetensors",
+      "size_bytes": 1323837624,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "1.32GB",
+      "sha256": "4ae12b941c3facf8616ce62dd45bc6868076c2aeb82106f98123ea6c5bb64182"
+    },
+    {
+      "filename": "model-00044-of-00048.safetensors",
+      "path": "raw/model-00044-of-00048.safetensors",
+      "size_bytes": 2652728736,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "2.65GB",
+      "sha256": "3e8ac315c2bcca3e83c5e6e25c5758a75c03732063a6ff0c1b0e24b9ff49f6e6"
+    },
+    {
+      "filename": "model-00045-of-00048.safetensors",
+      "path": "raw/model-00045-of-00048.safetensors",
+      "size_bytes": 2573998176,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "2.57GB",
+      "sha256": "9c73b27c4343236790008979d5e0b565f687aa64440031b9e096fed1ab8039c5"
+    },
+    {
+      "filename": "model-00046-of-00048.safetensors",
+      "path": "raw/model-00046-of-00048.safetensors",
+      "size_bytes": 2706402896,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "2.71GB",
+      "sha256": "1dccc19a3741972c661de734572dc7d4b899e6e99bfbdf3ae4e057c707e5b339"
+    },
+    {
+      "filename": "model-00047-of-00048.safetensors",
+      "path": "raw/model-00047-of-00048.safetensors",
+      "size_bytes": 101535150936,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "101.54GB",
+      "sha256": "76a05106ece259be83d1bfea0dcb54f23377864ee60fd321690f35e6698a2af5"
+    },
+    {
+      "filename": "model-00048-of-00048.safetensors",
+      "path": "raw/model-00048-of-00048.safetensors",
+      "size_bytes": 101537926640,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "101.54GB",
+      "sha256": "9dc51433e195bc78b5ad846b68643cc0351d3b174e5e4309222d3b7402c83afd"
+    },
+    {
+      "filename": "model.safetensors.index.json",
+      "path": "raw/model.safetensors.index.json",
+      "size_bytes": 7470294,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "7.47MB",
+      "sha256": "74b0686a3d2891980d5e303251b075a3bccae2c2ff650747db2620a649b98fa8"
+    },
+    {
+      "filename": "tokenizer.json",
+      "path": "raw/tokenizer.json",
+      "size_bytes": 6367257,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "6.37MB",
+      "sha256": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b"
+    },
+    {
+      "filename": "tokenizer_config.json",
+      "path": "raw/tokenizer_config.json",
+      "size_bytes": 801,
+      "downloaded": true,
+      "split": true,
+      "deleted": true,
+      "size": "801B",
+      "sha256": "6ac8c8dc065ed118161d02dd532749ae3f52c243deac27872134fae2f50d8547"
+    }
+  ],
+  "parts": [
+    {
+      "raw_filename": ".gitattributes",
+      "index": 1,
+      "part_filename": ".gitattributes-part0001",
+      "path": "parts/.gitattributes-part0001",
+      "size_bytes": 1594,
+      "size": "1.59KB",
+      "sha256": "ed873bb9e14080be645f511c16c90a303e6112d92f8a8b50d6bbc60eeae45453",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "LICENSE",
+      "index": 1,
+      "part_filename": "LICENSE-part0001",
+      "path": "parts/LICENSE-part0001",
+      "size_bytes": 1084,
+      "size": "1.08KB",
+      "sha256": "f2c6c602815669d292889e5be8c802f2ed950653b77999b1584e8e6aed25d040",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "README.md",
+      "index": 1,
+      "part_filename": "README-part0001.md",
+      "path": "parts/README-part0001.md",
+      "size_bytes": 5231,
+      "size": "5.23KB",
+      "sha256": "b72b796e4f4c739eca5d0ad360a7679b39118ca7eb64891f7151a527b292c42a",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "chat_template.jinja",
+      "index": 1,
+      "part_filename": "chat_template-part0001.jinja",
+      "path": "parts/chat_template-part0001.jinja",
+      "size_bytes": 16722,
+      "size": "16.72KB",
+      "sha256": "95b7033a693b321ceaefb6f89ad07d1e0cf2b095305711f934a4ac649456739d",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "config.json",
+      "index": 1,
+      "part_filename": "config-part0001.json",
+      "path": "parts/config-part0001.json",
+      "size_bytes": 3311,
+      "size": "3.31KB",
+      "sha256": "8be45ce0476004a3f529fd896115a4a2e800a129ad2d3ec05b16050f52e21879",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "encoding/README.md",
+      "index": 1,
+      "part_filename": "encoding/README-part0001.md",
+      "path": "parts/encoding/README-part0001.md",
+      "size_bytes": 12164,
+      "size": "12.16KB",
+      "sha256": "a34a5ca98c65e5b5b2bedd693cc2e18e732fe50192723fb6937ae07219c23739",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "encoding/encoding.py",
+      "index": 1,
+      "part_filename": "encoding/encoding-part0001.py",
+      "path": "parts/encoding/encoding-part0001.py",
+      "size_bytes": 37962,
+      "size": "37.96KB",
+      "sha256": "13231c592e958fb39e2af6001dae69d90e7a36b265702b9b390236fb387599e2",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "encoding/test_encoding.py",
+      "index": 1,
+      "part_filename": "encoding/test_encoding-part0001.py",
+      "path": "parts/encoding/test_encoding-part0001.py",
+      "size_bytes": 22449,
+      "size": "22.45KB",
+      "sha256": "288b79c9ea7d018ae03b0dd3e54a8220cc3a2df1ff97f59907e75ed8112765d6",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "encoding/tests/test_input_1.json",
+      "index": 1,
+      "part_filename": "encoding/tests/test_input_1-part0001.json",
+      "path": "parts/encoding/tests/test_input_1-part0001.json",
+      "size_bytes": 2761,
+      "size": "2.76KB",
+      "sha256": "6a5a86694e47169c8f0c9243a7e24cc5db05447be0d3d3a9891034e913c518de",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "encoding/tests/test_input_2.json",
+      "index": 1,
+      "part_filename": "encoding/tests/test_input_2-part0001.json",
+      "path": "parts/encoding/tests/test_input_2-part0001.json",
+      "size_bytes": 527,
+      "size": "527B",
+      "sha256": "fd985cda88e8640b8e2404d8e659f7006cad204eb41f73c9e6662b1f218c01aa",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "encoding/tests/test_input_3.json",
+      "index": 1,
+      "part_filename": "encoding/tests/test_input_3-part0001.json",
+      "path": "parts/encoding/tests/test_input_3-part0001.json",
+      "size_bytes": 2554,
+      "size": "2.55KB",
+      "sha256": "4207613f15c79b95ad92074bdb8b2b81c5ce9cfdf15b7a67f58ded6bb3ec4fa5",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "encoding/tests/test_input_4.json",
+      "index": 1,
+      "part_filename": "encoding/tests/test_input_4-part0001.json",
+      "path": "parts/encoding/tests/test_input_4-part0001.json",
+      "size_bytes": 712,
+      "size": "712B",
+      "sha256": "4c3890a7bc042ec6396d98d024a39a73cdcffbe1d0253e852da0c35e65296f3e",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "encoding/tests/test_input_5.json",
+      "index": 1,
+      "part_filename": "encoding/tests/test_input_5-part0001.json",
+      "path": "parts/encoding/tests/test_input_5-part0001.json",
+      "size_bytes": 1143,
+      "size": "1.14KB",
+      "sha256": "88289b0aac8d650aa55c4ffeb392818fff3a0ac83c2293ddfd90546804d5e5c4",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "encoding/tests/test_output_1.txt",
+      "index": 1,
+      "part_filename": "encoding/tests/test_output_1-part0001.txt",
+      "path": "parts/encoding/tests/test_output_1-part0001.txt",
+      "size_bytes": 2476,
+      "size": "2.48KB",
+      "sha256": "91f79aa955717b414a82aabfb38bcd83ab5a998bd47db89d2a26338e8d3de550",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "encoding/tests/test_output_2.txt",
+      "index": 1,
+      "part_filename": "encoding/tests/test_output_2-part0001.txt",
+      "path": "parts/encoding/tests/test_output_2-part0001.txt",
+      "size_bytes": 294,
+      "size": "294B",
+      "sha256": "9fa162587b73ab9b315be5c88d433f9e0e681b4b36926952f289099ed9bc1dab",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "encoding/tests/test_output_3.txt",
+      "index": 1,
+      "part_filename": "encoding/tests/test_output_3-part0001.txt",
+      "path": "parts/encoding/tests/test_output_3-part0001.txt",
+      "size_bytes": 2481,
+      "size": "2.48KB",
+      "sha256": "cf2b801d0738c88abb691bf4a096000c0e0737faab8a54a4ba5243c5513a3711",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "encoding/tests/test_output_4.txt",
+      "index": 1,
+      "part_filename": "encoding/tests/test_output_4-part0001.txt",
+      "path": "parts/encoding/tests/test_output_4-part0001.txt",
+      "size_bytes": 574,
+      "size": "574B",
+      "sha256": "94433b68370dcc69fa61efc5011b5d0e28685e4716fee1ee77fbbfc0c9935b54",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "encoding/tests/test_output_5.txt",
+      "index": 1,
+      "part_filename": "encoding/tests/test_output_5-part0001.txt",
+      "path": "parts/encoding/tests/test_output_5-part0001.txt",
+      "size_bytes": 408,
+      "size": "408B",
+      "sha256": "4d673091746553d1cb2e40a3fc01dc09a7c53c40627096a3e49c97a269a81f64",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "inference/README.md",
+      "index": 1,
+      "part_filename": "inference/README-part0001.md",
+      "path": "parts/inference/README-part0001.md",
+      "size_bytes": 2029,
+      "size": "2.03KB",
+      "sha256": "2834402823199ee24e9a42bdf36a0fc6daf94448f444cb062c042a057a798f1c",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "inference/config.json",
+      "index": 1,
+      "part_filename": "inference/config-part0001.json",
+      "path": "parts/inference/config-part0001.json",
+      "size_bytes": 1982,
+      "size": "1.98KB",
+      "sha256": "2e84f45cf1dac8c7fcbb200e96667d4b913275690668ed496f24c7747207a809",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "inference/convert.py",
+      "index": 1,
+      "part_filename": "inference/convert-part0001.py",
+      "path": "parts/inference/convert-part0001.py",
+      "size_bytes": 9458,
+      "size": "9.46KB",
+      "sha256": "035028340479145594a81d6084a8424e57363adf83c0d5983914783d95614d76",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "inference/engram.py",
+      "index": 1,
+      "part_filename": "inference/engram-part0001.py",
+      "path": "parts/inference/engram-part0001.py",
+      "size_bytes": 8138,
+      "size": "8.14KB",
+      "sha256": "11f35ecbead8150c35aa002b3d180ef290b05a25afe883a11884f94d476d3897",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "inference/examples/example.txt",
+      "index": 1,
+      "part_filename": "inference/examples/example-part0001.txt",
+      "path": "parts/inference/examples/example-part0001.txt",
+      "size_bytes": 332,
+      "size": "332B",
+      "sha256": "8456a2f1d5a15b7aa1f697567e34f79af0522fb694df7ac789dae9853fff165d",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "inference/examples/example_harmony.json",
+      "index": 1,
+      "part_filename": "inference/examples/example_harmony-part0001.json",
+      "path": "parts/inference/examples/example_harmony-part0001.json",
+      "size_bytes": 2156,
+      "size": "2.16KB",
+      "sha256": "44ae84a3cbd360b1b8d303ed4006756afb77e5d014c4abb7c61ff9b9a094f6ea",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "inference/examples/images/carrots.jpeg",
+      "index": 1,
+      "part_filename": "inference/examples/images/carrots-part0001.jpeg",
+      "path": "parts/inference/examples/images/carrots-part0001.jpeg",
+      "size_bytes": 212495,
+      "size": "212.50KB",
+      "sha256": "5df896a4a07e127281c60fc957f8b3d73f4735b3258a0bf762b4383557f8fa9a",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "inference/examples/images/corn.jpeg",
+      "index": 1,
+      "part_filename": "inference/examples/images/corn-part0001.jpeg",
+      "path": "parts/inference/examples/images/corn-part0001.jpeg",
+      "size_bytes": 56122,
+      "size": "56.12KB",
+      "sha256": "251fe7ad58f44db139a6af5ed489e027eca93ae60878b83f3e709c7d6f0112a1",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "inference/generate.py",
+      "index": 1,
+      "part_filename": "inference/generate-part0001.py",
+      "path": "parts/inference/generate-part0001.py",
+      "size_bytes": 8722,
+      "size": "8.72KB",
+      "sha256": "8668d67f7d108e32b90d50cb0d8606889ceb2219bfe95741d84e22f70768e9f0",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "inference/image_processor.py",
+      "index": 1,
+      "part_filename": "inference/image_processor-part0001.py",
+      "path": "parts/inference/image_processor-part0001.py",
+      "size_bytes": 7699,
+      "size": "7.70KB",
+      "sha256": "482759e3bcc4e9bb5ee582b244cc563f5d0e163d8b48dda91ebb7106e62f9272",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "inference/kernel.py",
+      "index": 1,
+      "part_filename": "inference/kernel-part0001.py",
+      "path": "parts/inference/kernel-part0001.py",
+      "size_bytes": 23790,
+      "size": "23.79KB",
+      "sha256": "1236c3507019ed176f5dba5e04bcea58867cf654818c6cf138ed4845398c2455",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "inference/model.py",
+      "index": 1,
+      "part_filename": "inference/model-part0001.py",
+      "path": "parts/inference/model-part0001.py",
+      "size_bytes": 61669,
+      "size": "61.67KB",
+      "sha256": "e5decd76fe70fd56ef2f10124d245c6f64fb6a0003cc9068a1d3182a168b8d2d",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "inference/requirements.txt",
+      "index": 1,
+      "part_filename": "inference/requirements-part0001.txt",
+      "path": "parts/inference/requirements-part0001.txt",
+      "size_bytes": 98,
+      "size": "98B",
+      "sha256": "be82bcd5775ccf8361ddd22cac53ef7b3b83434697fc3c61c75870450fb9437e",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "inference/run.sh",
+      "index": 1,
+      "part_filename": "inference/run-part0001.sh",
+      "path": "parts/inference/run-part0001.sh",
+      "size_bytes": 1759,
+      "size": "1.76KB",
+      "sha256": "91eddd7895f9fcd9bace53c21128c506e741e770f3c1a02464eff51f60401dfb",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "inference/vision.py",
+      "index": 1,
+      "part_filename": "inference/vision-part0001.py",
+      "path": "parts/inference/vision-part0001.py",
+      "size_bytes": 4457,
+      "size": "4.46KB",
+      "sha256": "5d49edc196a4ef22384abe76d35a40098cbe1e74b586c8f66a2edff4f076b26c",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00001-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00001-of-00048-part0001.safetensors",
+      "path": "parts/model-00001-of-00048-part0001.safetensors",
+      "size_bytes": 970533624,
+      "size": "970.53MB",
+      "sha256": "13bd121075f0b68cb7e8e8021a1011d42a81a83f557a2602fd9c07d52fddb0ec",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00002-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00002-of-00048-part0001.safetensors",
+      "path": "parts/model-00002-of-00048-part0001.safetensors",
+      "size_bytes": 1323858272,
+      "size": "1.32GB",
+      "sha256": "43616eebd88dd4f1f1b642772356fc160478d1d9d04edd240431e7d065d2eda7",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00003-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00003-of-00048-part0001.safetensors",
+      "path": "parts/model-00003-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "708f98c2e3877697b5f160c196bd093edbe5ffc987c523d311558525f946e8ab",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00003-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00003-of-00048-part0002.safetensors",
+      "path": "parts/model-00003-of-00048-part0002.safetensors",
+      "size_bytes": 2389759032,
+      "size": "2.39GB",
+      "sha256": "30d58813875070c2587cea00f1be02a5d737810443028d72aa27a2a135d032c8",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00004-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00004-of-00048-part0001.safetensors",
+      "path": "parts/model-00004-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "942a8842cc1677b2b9936a610f8db3a7b1035f05ab242dbe5690a105503eef84",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00004-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00004-of-00048-part0002.safetensors",
+      "path": "parts/model-00004-of-00048-part0002.safetensors",
+      "size_bytes": 2389759032,
+      "size": "2.39GB",
+      "sha256": "02ff1454cd68a2578f0a3bee42956a544ad57520825c654c580525082dcce0e3",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00005-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00005-of-00048-part0001.safetensors",
+      "path": "parts/model-00005-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "6016890837e00cfd59e82518258078e492bed51fd360457b980de5b1b0ec3eb0",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00005-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00005-of-00048-part0002.safetensors",
+      "path": "parts/model-00005-of-00048-part0002.safetensors",
+      "size_bytes": 2405953784,
+      "size": "2.41GB",
+      "sha256": "3584a9dba5a35f9f871bb6a85ad28ac9d4ed437336e3c93efdb96c12c59a7516",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00006-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00006-of-00048-part0001.safetensors",
+      "path": "parts/model-00006-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "4b2b2e0c460869451db8b2c285f583e41a89a2f06271754ef5553693441e24c4",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00006-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00006-of-00048-part0002.safetensors",
+      "path": "parts/model-00006-of-00048-part0002.safetensors",
+      "size_bytes": 2389759032,
+      "size": "2.39GB",
+      "sha256": "0d7e058b7d512261beb2c9ee36f069699cf178b8502b8ed45f9f2cdb34d998c0",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00007-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00007-of-00048-part0001.safetensors",
+      "path": "parts/model-00007-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "0294c7870d19351a907c5e214be8f90cb1824efaddd2657bc35f342182e3301b",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00007-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00007-of-00048-part0002.safetensors",
+      "path": "parts/model-00007-of-00048-part0002.safetensors",
+      "size_bytes": 2389759032,
+      "size": "2.39GB",
+      "sha256": "12343193dfe4b0bf19a92eb7c9ff08fd6c5a32e0d43f0b19351a9ec06b3dffa5",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00008-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00008-of-00048-part0001.safetensors",
+      "path": "parts/model-00008-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "fb0b9c356dbc8d74f3a58bd9e6c5e6f7093ac56bb8941e4a715ed9759afdf5bd",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00008-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00008-of-00048-part0002.safetensors",
+      "path": "parts/model-00008-of-00048-part0002.safetensors",
+      "size_bytes": 2389759032,
+      "size": "2.39GB",
+      "sha256": "9d78be337055ad4f65de2859352511f1741181c389ae8c557558cdacba8c7678",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00009-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00009-of-00048-part0001.safetensors",
+      "path": "parts/model-00009-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "f100e8c4c8a19cfca5c4c9195f11628936f403649958deb2eca2acadf8333d26",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00009-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00009-of-00048-part0002.safetensors",
+      "path": "parts/model-00009-of-00048-part0002.safetensors",
+      "size_bytes": 2389759032,
+      "size": "2.39GB",
+      "sha256": "67e688610ae1f3fdbe3f2e03555a3fbdaf4c834497b7e9b4436ec4348f115e87",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00010-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00010-of-00048-part0001.safetensors",
+      "path": "parts/model-00010-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "b112e5bd9bb740e17bb05aa25d3ad3dca8aff649cc257a9d004d5dd6f57543ff",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00010-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00010-of-00048-part0002.safetensors",
+      "path": "parts/model-00010-of-00048-part0002.safetensors",
+      "size_bytes": 2389759032,
+      "size": "2.39GB",
+      "sha256": "55e2f713eace6efaeef2ece32ab08635a1746d02fae88ccec751936c17e76e34",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00011-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00011-of-00048-part0001.safetensors",
+      "path": "parts/model-00011-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "68f51427de267e7134b854a68195aa56837a56eef7a2bbfdecaef5957d966e38",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00011-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00011-of-00048-part0002.safetensors",
+      "path": "parts/model-00011-of-00048-part0002.safetensors",
+      "size_bytes": 2405953784,
+      "size": "2.41GB",
+      "sha256": "f829de7773dbaf491e8b1cf592ceffd15a652ac3c866dc0548b54b453f6eeef9",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00012-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00012-of-00048-part0001.safetensors",
+      "path": "parts/model-00012-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "362a7c74acbc7965e91b21a7cdce174cb2250ec6129721ff613196fc8be3b4f9",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00012-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00012-of-00048-part0002.safetensors",
+      "path": "parts/model-00012-of-00048-part0002.safetensors",
+      "size_bytes": 2389759032,
+      "size": "2.39GB",
+      "sha256": "daddfd350dbfc7c13ee96849ac17c2409c680299c2edd61a1665e474db308a34",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00013-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00013-of-00048-part0001.safetensors",
+      "path": "parts/model-00013-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "abfdc2f7437eead0ebedca95019afd203306e609cf2ec30f396eed15101ecba7",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00013-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00013-of-00048-part0002.safetensors",
+      "path": "parts/model-00013-of-00048-part0002.safetensors",
+      "size_bytes": 2389761368,
+      "size": "2.39GB",
+      "sha256": "0622768c80f5052ce5d307d21371465b7db132a4f742a93831b01a5aee6a41fc",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00014-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00014-of-00048-part0001.safetensors",
+      "path": "parts/model-00014-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "f8590135c9de2f4186107ed32a1370238e1e565976bdeda2c41b0165877a0212",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00014-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00014-of-00048-part0002.safetensors",
+      "path": "parts/model-00014-of-00048-part0002.safetensors",
+      "size_bytes": 2389761368,
+      "size": "2.39GB",
+      "sha256": "3b1373dc835ce754698d25b3ece200d313b4c9deed2e0399859a1dcd5e58d770",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00015-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00015-of-00048-part0001.safetensors",
+      "path": "parts/model-00015-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "d5aeee5919b88cfbe09da8568d02fa4d83b8f163e9634cefdf39fd82936c412b",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00015-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00015-of-00048-part0002.safetensors",
+      "path": "parts/model-00015-of-00048-part0002.safetensors",
+      "size_bytes": 2389761368,
+      "size": "2.39GB",
+      "sha256": "9163de95b39ae210cd16f18a63bf443140a18d0cf86815e40b19bf3717cf3521",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00016-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00016-of-00048-part0001.safetensors",
+      "path": "parts/model-00016-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "22a7de7227a64842ea7c2047694651c44e9e3b0e7c20aac39641f9cdf8dff62d",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00016-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00016-of-00048-part0002.safetensors",
+      "path": "parts/model-00016-of-00048-part0002.safetensors",
+      "size_bytes": 2389761368,
+      "size": "2.39GB",
+      "sha256": "b52b4b7d4a11693c6ddf4773dc44ca334342ce7210ce479a484a360aa72ffff5",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00017-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00017-of-00048-part0001.safetensors",
+      "path": "parts/model-00017-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "0d8db562b72dc849d2078b6b96c98c04f4ba7199c59873d5a70433b0cc56b2af",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00017-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00017-of-00048-part0002.safetensors",
+      "path": "parts/model-00017-of-00048-part0002.safetensors",
+      "size_bytes": 2405956128,
+      "size": "2.41GB",
+      "sha256": "7c808e2c050b962b0fde4e5aaf46b66994c11026811ae32ec7636959c9a62f9f",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00018-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00018-of-00048-part0001.safetensors",
+      "path": "parts/model-00018-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "467bdd0afabe419ecc4d8a8c7d7d83fe956c70c69c440a6f302f576919f94032",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00018-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00018-of-00048-part0002.safetensors",
+      "path": "parts/model-00018-of-00048-part0002.safetensors",
+      "size_bytes": 2389761368,
+      "size": "2.39GB",
+      "sha256": "e2c05751f8e771bfdfde11b53d0ef4b7f39294e2847f9c7fca1c7e6330f2afa4",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00019-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00019-of-00048-part0001.safetensors",
+      "path": "parts/model-00019-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "7f6783eb35f1cb253ee996ec8eed075a0482c90c71bce40fc50f9f512c4c0491",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00019-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00019-of-00048-part0002.safetensors",
+      "path": "parts/model-00019-of-00048-part0002.safetensors",
+      "size_bytes": 2389761368,
+      "size": "2.39GB",
+      "sha256": "8123e52d9d94c6f770941d1b60d9be639d2f422960128e7d4d7280d2806f8835",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00020-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00020-of-00048-part0001.safetensors",
+      "path": "parts/model-00020-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "f00829d49057eec3184afa7299e748ef982dc95295ad8acb9b7417c663ec53ce",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00020-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00020-of-00048-part0002.safetensors",
+      "path": "parts/model-00020-of-00048-part0002.safetensors",
+      "size_bytes": 2389761368,
+      "size": "2.39GB",
+      "sha256": "b8ea9cd9326a806959519b0f1e8f92b9e68e619de0938711da025737302213b4",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00021-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00021-of-00048-part0001.safetensors",
+      "path": "parts/model-00021-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "7b2fe06610d8cc4f0e784aba0ab919344df2996f9da7b614d1cc7a9b22e110c0",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00021-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00021-of-00048-part0002.safetensors",
+      "path": "parts/model-00021-of-00048-part0002.safetensors",
+      "size_bytes": 2389761368,
+      "size": "2.39GB",
+      "sha256": "a2a8f2250d5601d71dfaa0a1a7c4fa48e86041a27f7dff3b0f4b64d4cd20a1ac",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00022-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00022-of-00048-part0001.safetensors",
+      "path": "parts/model-00022-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "aff0b77b48f893c0ed00c430c76ed2ae770ce7730afa8b62f61606c5fe215e06",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00022-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00022-of-00048-part0002.safetensors",
+      "path": "parts/model-00022-of-00048-part0002.safetensors",
+      "size_bytes": 2389761368,
+      "size": "2.39GB",
+      "sha256": "b8e9a7782f899066dbba93c4bc4d2cbf1190aa4cae54cdab001c465ae885ace1",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00023-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00023-of-00048-part0001.safetensors",
+      "path": "parts/model-00023-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "42537622865195a886a059461071c8112aa2e315e186f2fcf6abe66402c6b6ff",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00023-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00023-of-00048-part0002.safetensors",
+      "path": "parts/model-00023-of-00048-part0002.safetensors",
+      "size_bytes": 2400713088,
+      "size": "2.40GB",
+      "sha256": "134b9e612cbe4eb96816f2808ab5f7e80c5433989e222c386aecd58e87ac342d",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00024-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00024-of-00048-part0001.safetensors",
+      "path": "parts/model-00024-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "a9fb73e85beec040ae31d6f5c627d6401e244b19020c667143446c7ba7a55d5a",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00024-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00024-of-00048-part0002.safetensors",
+      "path": "parts/model-00024-of-00048-part0002.safetensors",
+      "size_bytes": 2389761368,
+      "size": "2.39GB",
+      "sha256": "0f524716d559a26517d008a7f4b7566e2d2898e8e5db4745163a82eca8410b25",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00025-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00025-of-00048-part0001.safetensors",
+      "path": "parts/model-00025-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "a3ba9e47c9b70262287747bb02ab28fad58ce7827e97207d3802147db6845e10",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00025-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00025-of-00048-part0002.safetensors",
+      "path": "parts/model-00025-of-00048-part0002.safetensors",
+      "size_bytes": 2389761368,
+      "size": "2.39GB",
+      "sha256": "09b19bd4f5b8c8c40ad88c501f482b00cf1c34a8c798f2172a31ebac427d854b",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00026-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00026-of-00048-part0001.safetensors",
+      "path": "parts/model-00026-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "236d2a3a8f6c87fef1ca3f9f673ecf4260a4470f9bf1db795cb833f73ebbe627",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00026-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00026-of-00048-part0002.safetensors",
+      "path": "parts/model-00026-of-00048-part0002.safetensors",
+      "size_bytes": 2389761368,
+      "size": "2.39GB",
+      "sha256": "118888809d6cf0894ecd681c6c44e9fdd3ec88ad2592a643ed142c00610150ec",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00027-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00027-of-00048-part0001.safetensors",
+      "path": "parts/model-00027-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "a1203902cdc727beaca060c25edff1a245cdf84c487ae5dd379173e9aaa17fbf",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00027-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00027-of-00048-part0002.safetensors",
+      "path": "parts/model-00027-of-00048-part0002.safetensors",
+      "size_bytes": 2395337384,
+      "size": "2.40GB",
+      "sha256": "6c70b0df1350d8f8b00e5e8975b0bb8c2426f4f786974947633bd45feee8e92b",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00028-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00028-of-00048-part0001.safetensors",
+      "path": "parts/model-00028-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "68a249bfa7f009e982bacddc0ac7a6742fc31a49d9abcba7120cfe782450f86c",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00028-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00028-of-00048-part0002.safetensors",
+      "path": "parts/model-00028-of-00048-part0002.safetensors",
+      "size_bytes": 2389761368,
+      "size": "2.39GB",
+      "sha256": "beea1bef087b75d01a7cd5a5103480d346d67cc86635dbca850ec984f48513ae",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00029-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00029-of-00048-part0001.safetensors",
+      "path": "parts/model-00029-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "0ac8c6d7e72d59be54b9b8978e0dffa3d2472efa66a41aa588bc3303027eb766",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00029-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00029-of-00048-part0002.safetensors",
+      "path": "parts/model-00029-of-00048-part0002.safetensors",
+      "size_bytes": 2389761368,
+      "size": "2.39GB",
+      "sha256": "81fec40430edd5eb674ae59d124e7d875634f542a4128804feb6c3e62457557b",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00030-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00030-of-00048-part0001.safetensors",
+      "path": "parts/model-00030-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "3f22abbb12fe04a5a7d0c1b0a41241c174e06f733d03d93a7e3cbf649157d49e",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00030-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00030-of-00048-part0002.safetensors",
+      "path": "parts/model-00030-of-00048-part0002.safetensors",
+      "size_bytes": 2389761368,
+      "size": "2.39GB",
+      "sha256": "61350879e4dac2e08606f5693f9f560f1635c964d56e1c3c627be08242a35ce7",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00031-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00031-of-00048-part0001.safetensors",
+      "path": "parts/model-00031-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "38c9108cdaaddb7c6bf82b7f04a85acbbb62a1746405abe4dbbce4dc583facac",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00031-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00031-of-00048-part0002.safetensors",
+      "path": "parts/model-00031-of-00048-part0002.safetensors",
+      "size_bytes": 2395337384,
+      "size": "2.40GB",
+      "sha256": "6765ed158c78401c52a3870824f9cd403d8768f04b9961ed003932214d40b8b6",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00032-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00032-of-00048-part0001.safetensors",
+      "path": "parts/model-00032-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "c09d01bb147b547937c58b38b13383982187a074d426fad9e4ae1f316c09062b",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00032-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00032-of-00048-part0002.safetensors",
+      "path": "parts/model-00032-of-00048-part0002.safetensors",
+      "size_bytes": 2389761368,
+      "size": "2.39GB",
+      "sha256": "8338f026949f7be5de2e14c49ed37f8f89a92ed715c1dcb5eb211fe664cc3154",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00033-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00033-of-00048-part0001.safetensors",
+      "path": "parts/model-00033-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "477efeb38ed2f019df06f6daedba1759e73bc09451a0f935b46f0262131df59a",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00033-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00033-of-00048-part0002.safetensors",
+      "path": "parts/model-00033-of-00048-part0002.safetensors",
+      "size_bytes": 2389761368,
+      "size": "2.39GB",
+      "sha256": "df66a4c8b41ace08483858d54e3de23ba030532069ce1805747082a5a935ab7f",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00034-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00034-of-00048-part0001.safetensors",
+      "path": "parts/model-00034-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "0a4d159974e01b9eeaa252f03d3acc8dd3ec5f502cefe66374a630b34f10219d",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00034-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00034-of-00048-part0002.safetensors",
+      "path": "parts/model-00034-of-00048-part0002.safetensors",
+      "size_bytes": 2389761368,
+      "size": "2.39GB",
+      "sha256": "0692bb90244ba2bdb53923a8d31ad51b3150b13bafd36642985b6351a776dcdd",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00035-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00035-of-00048-part0001.safetensors",
+      "path": "parts/model-00035-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "2a7f82991768b793ee464051fd8f81a94531ad80b58e04dd7cd96410df8e6a92",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00035-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00035-of-00048-part0002.safetensors",
+      "path": "parts/model-00035-of-00048-part0002.safetensors",
+      "size_bytes": 2395337384,
+      "size": "2.40GB",
+      "sha256": "72f282c1b44a09c7a2f1314098a005ac8fb8b60ed0c12ddf247c48355db34c1a",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00036-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00036-of-00048-part0001.safetensors",
+      "path": "parts/model-00036-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "ed36cb49c94d3178bf641861771c2f896ff5b383d15e0204c4f58eb293859a44",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00036-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00036-of-00048-part0002.safetensors",
+      "path": "parts/model-00036-of-00048-part0002.safetensors",
+      "size_bytes": 2389761368,
+      "size": "2.39GB",
+      "sha256": "08f0502cd654f72337a766aa322270f559d188706ec69d634065a97822d990d7",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00037-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00037-of-00048-part0001.safetensors",
+      "path": "parts/model-00037-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "f84a8bec5fbd58935fe0d81287bb1656b2c5ef4a7daa0f1a3ce4d816c0c008dc",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00037-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00037-of-00048-part0002.safetensors",
+      "path": "parts/model-00037-of-00048-part0002.safetensors",
+      "size_bytes": 2389761368,
+      "size": "2.39GB",
+      "sha256": "22d65243ef8f34ead062eec3596747ffa6cef948448dd966142252f9a3e41e10",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00038-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00038-of-00048-part0001.safetensors",
+      "path": "parts/model-00038-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "4b321f41e37920a676756dea31ba6f7ffe68a27956490ff95fd8142a731e5412",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00038-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00038-of-00048-part0002.safetensors",
+      "path": "parts/model-00038-of-00048-part0002.safetensors",
+      "size_bytes": 2389761368,
+      "size": "2.39GB",
+      "sha256": "6256cb1db5f9e1b5224891bc547e0641b870dead0381421263a353cb2c23e03a",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00039-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00039-of-00048-part0001.safetensors",
+      "path": "parts/model-00039-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "9906d3412bd63a2bd0b59e59688cf5efc052b46bbf321e62701761671f1eda69",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00039-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00039-of-00048-part0002.safetensors",
+      "path": "parts/model-00039-of-00048-part0002.safetensors",
+      "size_bytes": 2395337384,
+      "size": "2.40GB",
+      "sha256": "3c58df991770b2fc88dd197e5fff538f7b9b39f8a7c9c25f3c15f44159c6f1e5",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00040-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00040-of-00048-part0001.safetensors",
+      "path": "parts/model-00040-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "942500a42e3fab6699dccd638d5e61bb99b627eaab9ca30f5792d5f2725ce898",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00040-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00040-of-00048-part0002.safetensors",
+      "path": "parts/model-00040-of-00048-part0002.safetensors",
+      "size_bytes": 2389761368,
+      "size": "2.39GB",
+      "sha256": "43eaa8a86ba96147dafb41aea8a5bd4ca1381de1bee23657814f6b4b0ddfdc9a",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00041-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00041-of-00048-part0001.safetensors",
+      "path": "parts/model-00041-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "b880f7e96b4057bb1d25217d9eee021f036b4e673ca2fe78aee292f8fef5871f",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00041-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00041-of-00048-part0002.safetensors",
+      "path": "parts/model-00041-of-00048-part0002.safetensors",
+      "size_bytes": 2389761368,
+      "size": "2.39GB",
+      "sha256": "641c08bd8344649b2902ed56ae3e4724517eee7704756d6c94661e36a0708edc",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00042-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00042-of-00048-part0001.safetensors",
+      "path": "parts/model-00042-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "e32ec59a438f1138f6c9e8a5bfb757c8c5f2094341d7ec05aec4c052fec9dc93",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00042-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00042-of-00048-part0002.safetensors",
+      "path": "parts/model-00042-of-00048-part0002.safetensors",
+      "size_bytes": 2389761368,
+      "size": "2.39GB",
+      "sha256": "957df31af9e657a709ce8653d01ad967c8b5c5a009ff372bbe7565d3bd8a2457",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00043-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00043-of-00048-part0001.safetensors",
+      "path": "parts/model-00043-of-00048-part0001.safetensors",
+      "size_bytes": 1323837624,
+      "size": "1.32GB",
+      "sha256": "4ae12b941c3facf8616ce62dd45bc6868076c2aeb82106f98123ea6c5bb64182",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00044-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00044-of-00048-part0001.safetensors",
+      "path": "parts/model-00044-of-00048-part0001.safetensors",
+      "size_bytes": 2652728736,
+      "size": "2.65GB",
+      "sha256": "3e8ac315c2bcca3e83c5e6e25c5758a75c03732063a6ff0c1b0e24b9ff49f6e6",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00045-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00045-of-00048-part0001.safetensors",
+      "path": "parts/model-00045-of-00048-part0001.safetensors",
+      "size_bytes": 2573998176,
+      "size": "2.57GB",
+      "sha256": "9c73b27c4343236790008979d5e0b565f687aa64440031b9e096fed1ab8039c5",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00046-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00046-of-00048-part0001.safetensors",
+      "path": "parts/model-00046-of-00048-part0001.safetensors",
+      "size_bytes": 2706402896,
+      "size": "2.71GB",
+      "sha256": "1dccc19a3741972c661de734572dc7d4b899e6e99bfbdf3ae4e057c707e5b339",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00047-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00047-of-00048-part0001.safetensors",
+      "path": "parts/model-00047-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "27e66fd78fb37d67003089ba106e9409a77a2a506f968938d153bf61c73f60d3",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00047-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00047-of-00048-part0002.safetensors",
+      "path": "parts/model-00047-of-00048-part0002.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "a96d99e5ed01d0492dab4a4bd1e4a0898c2d2ec107f915758f98dd612d791b36",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00047-of-00048.safetensors",
+      "index": 3,
+      "part_filename": "model-00047-of-00048-part0003.safetensors",
+      "path": "parts/model-00047-of-00048-part0003.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "6244b52f5d1b312734bb2d89e1b40cb2e82fc9d945a85aed38ec569f8858191f",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00047-of-00048.safetensors",
+      "index": 4,
+      "part_filename": "model-00047-of-00048-part0004.safetensors",
+      "path": "parts/model-00047-of-00048-part0004.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "39d9314d7ab659fc0c0594020a2317ffe1959c8e469ddf65013432fb4d6e3e3c",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00047-of-00048.safetensors",
+      "index": 5,
+      "part_filename": "model-00047-of-00048-part0005.safetensors",
+      "path": "parts/model-00047-of-00048-part0005.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "6221db86224d41b56b27ceffa57fb295f03c58555eb85b85f651d5324515af4e",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00047-of-00048.safetensors",
+      "index": 6,
+      "part_filename": "model-00047-of-00048-part0006.safetensors",
+      "path": "parts/model-00047-of-00048-part0006.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "063b8dc8c801d0cfda508408d393db20cf1cfc84383100f590f7a5bab19ef0c4",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00047-of-00048.safetensors",
+      "index": 7,
+      "part_filename": "model-00047-of-00048-part0007.safetensors",
+      "path": "parts/model-00047-of-00048-part0007.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "51b5f13060e4427018bec92dee52ce1c3ff3a8b1d0a76d59eb6f4f03e42920ae",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00047-of-00048.safetensors",
+      "index": 8,
+      "part_filename": "model-00047-of-00048-part0008.safetensors",
+      "path": "parts/model-00047-of-00048-part0008.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "01f6ea311a6776cb66d1e6f98b43943ad548e03e330f81b30ece1ea833578c08",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00047-of-00048.safetensors",
+      "index": 9,
+      "part_filename": "model-00047-of-00048-part0009.safetensors",
+      "path": "parts/model-00047-of-00048-part0009.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "0c56b854a9d1080cc9e49b39592a3d086e96fa962ba3b2b64c504fa92df9204b",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00047-of-00048.safetensors",
+      "index": 10,
+      "part_filename": "model-00047-of-00048-part0010.safetensors",
+      "path": "parts/model-00047-of-00048-part0010.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "2188a9bc643fa453881a1b8ac01b8f7d52fe1bdb879c4cd68eb0d5d25d9738aa",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00047-of-00048.safetensors",
+      "index": 11,
+      "part_filename": "model-00047-of-00048-part0011.safetensors",
+      "path": "parts/model-00047-of-00048-part0011.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "6f4dd9f9e9a7205a9947b9d5afa00eb681843d602536d00d22a1fd0fbc8a3cbd",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00047-of-00048.safetensors",
+      "index": 12,
+      "part_filename": "model-00047-of-00048-part0012.safetensors",
+      "path": "parts/model-00047-of-00048-part0012.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "e765992e9178a93af10162585ff67c73a4299443138eef45d03be46f818e320f",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00047-of-00048.safetensors",
+      "index": 13,
+      "part_filename": "model-00047-of-00048-part0013.safetensors",
+      "path": "parts/model-00047-of-00048-part0013.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "43729ee5f13b9177a917c4248814bededaf069dfebb33f51298284f9bc2d54c0",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00047-of-00048.safetensors",
+      "index": 14,
+      "part_filename": "model-00047-of-00048-part0014.safetensors",
+      "path": "parts/model-00047-of-00048-part0014.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "e1061b83c545a192037cb62a94324cdd3711bf7d4d02153b1c8f759598649dac",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00047-of-00048.safetensors",
+      "index": 15,
+      "part_filename": "model-00047-of-00048-part0015.safetensors",
+      "path": "parts/model-00047-of-00048-part0015.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "2f97ca51ea31f308320794cda75e6bdb2b38e115be615f074e482d25b9e5985a",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00047-of-00048.safetensors",
+      "index": 16,
+      "part_filename": "model-00047-of-00048-part0016.safetensors",
+      "path": "parts/model-00047-of-00048-part0016.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "7a9393252de6b2d65a84083fb06fb64060123f2a303a7a53f70795f3460b5eef",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00047-of-00048.safetensors",
+      "index": 17,
+      "part_filename": "model-00047-of-00048-part0017.safetensors",
+      "path": "parts/model-00047-of-00048-part0017.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "088014c67ec73886cc0a0b0b7a2adf7ff1b5b822f7a8d5a3705525bc17195c1b",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00047-of-00048.safetensors",
+      "index": 18,
+      "part_filename": "model-00047-of-00048-part0018.safetensors",
+      "path": "parts/model-00047-of-00048-part0018.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "5d3cd725d04d1fdd394adae76090ea53f6cbac390c34b19e0a5bd33856023bdd",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00047-of-00048.safetensors",
+      "index": 19,
+      "part_filename": "model-00047-of-00048-part0019.safetensors",
+      "path": "parts/model-00047-of-00048-part0019.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "8a25c23dc9597db574d85bf2b564adcdeee0f82662a3d99f479744e317c776bf",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00047-of-00048.safetensors",
+      "index": 20,
+      "part_filename": "model-00047-of-00048-part0020.safetensors",
+      "path": "parts/model-00047-of-00048-part0020.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "4d76be208e3c1b1185b573367e56ce2bbc7cee3cf0a370ffaba6fc48ac234274",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00047-of-00048.safetensors",
+      "index": 21,
+      "part_filename": "model-00047-of-00048-part0021.safetensors",
+      "path": "parts/model-00047-of-00048-part0021.safetensors",
+      "size_bytes": 1535150936,
+      "size": "1.54GB",
+      "sha256": "1092ec02166f7f1c4fe2600cd224aeaeb45c99c6fba21701b86bd5e059f3a6d9",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model.safetensors.index.json",
+      "index": 1,
+      "part_filename": "model.safetensors.index-part0001.json",
+      "path": "parts/model.safetensors.index-part0001.json",
+      "size_bytes": 7470294,
+      "size": "7.47MB",
+      "sha256": "74b0686a3d2891980d5e303251b075a3bccae2c2ff650747db2620a649b98fa8",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "tokenizer.json",
+      "index": 1,
+      "part_filename": "tokenizer-part0001.json",
+      "path": "parts/tokenizer-part0001.json",
+      "size_bytes": 6367257,
+      "size": "6.37MB",
+      "sha256": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "tokenizer_config.json",
+      "index": 1,
+      "part_filename": "tokenizer_config-part0001.json",
+      "path": "parts/tokenizer_config-part0001.json",
+      "size_bytes": 801,
+      "size": "801B",
+      "sha256": "6ac8c8dc065ed118161d02dd532749ae3f52c243deac27872134fae2f50d8547",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00048-of-00048.safetensors",
+      "index": 1,
+      "part_filename": "model-00048-of-00048-part0001.safetensors",
+      "path": "parts/model-00048-of-00048-part0001.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "6f530c58ddf16b6b0c7f67728bb4664eb54c8cecd041241a89ca61751957a844",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00048-of-00048.safetensors",
+      "index": 2,
+      "part_filename": "model-00048-of-00048-part0002.safetensors",
+      "path": "parts/model-00048-of-00048-part0002.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "88dae9c90d316d2aa74723499e950e3b46a6f9c70dcde740682201a12fcc8614",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00048-of-00048.safetensors",
+      "index": 3,
+      "part_filename": "model-00048-of-00048-part0003.safetensors",
+      "path": "parts/model-00048-of-00048-part0003.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "5029a7306fe39e0219d8f61d460a8af74d0d9f567c216bd5233acf8ed683cb25",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00048-of-00048.safetensors",
+      "index": 4,
+      "part_filename": "model-00048-of-00048-part0004.safetensors",
+      "path": "parts/model-00048-of-00048-part0004.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "8d76f51f7d9a8794dc9b4a57521ab86b2ed7f8f7f1cb01db7845e9a3e6ef36e1",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00048-of-00048.safetensors",
+      "index": 5,
+      "part_filename": "model-00048-of-00048-part0005.safetensors",
+      "path": "parts/model-00048-of-00048-part0005.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "eaca3f31d03dbe53248990a7d35b02d8465aa81694a48abca3f7c937d513121c",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00048-of-00048.safetensors",
+      "index": 6,
+      "part_filename": "model-00048-of-00048-part0006.safetensors",
+      "path": "parts/model-00048-of-00048-part0006.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "c833d5d547285bd7e61803d5e34a3063c012ab4c9349d09f7916744bd6cf50e4",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00048-of-00048.safetensors",
+      "index": 7,
+      "part_filename": "model-00048-of-00048-part0007.safetensors",
+      "path": "parts/model-00048-of-00048-part0007.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "7ee817f19b0a4aa2a67f49f3a9ffed034629a1bcd63f5eaa03057aa679ec369f",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00048-of-00048.safetensors",
+      "index": 8,
+      "part_filename": "model-00048-of-00048-part0008.safetensors",
+      "path": "parts/model-00048-of-00048-part0008.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "42de79ab68fcb3880ea43b9c1e9f823dcac548d7c1855e66f3590310deb1a4c8",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00048-of-00048.safetensors",
+      "index": 9,
+      "part_filename": "model-00048-of-00048-part0009.safetensors",
+      "path": "parts/model-00048-of-00048-part0009.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "484585c47515db73c3b83782c22775bdc5001622d1a8d7dd3e867402f0c00bb0",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00048-of-00048.safetensors",
+      "index": 10,
+      "part_filename": "model-00048-of-00048-part0010.safetensors",
+      "path": "parts/model-00048-of-00048-part0010.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "5d891e5ae23d87c0cd37de5a7945fca73187172d7e7238fc61571fa4c0736134",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00048-of-00048.safetensors",
+      "index": 11,
+      "part_filename": "model-00048-of-00048-part0011.safetensors",
+      "path": "parts/model-00048-of-00048-part0011.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "d010f882cab7a5b9230542d21dee86008104310814aac798502bd5b960cc4355",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00048-of-00048.safetensors",
+      "index": 12,
+      "part_filename": "model-00048-of-00048-part0012.safetensors",
+      "path": "parts/model-00048-of-00048-part0012.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "4fc3bffd03fcc2d1585d7b55f8cbd01fd541330431c7662093ec1f6093dfb034",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00048-of-00048.safetensors",
+      "index": 13,
+      "part_filename": "model-00048-of-00048-part0013.safetensors",
+      "path": "parts/model-00048-of-00048-part0013.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "1be968385dc81e346785f87fd1a49b443555f69d05bd75eb251ff510b4679d2e",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00048-of-00048.safetensors",
+      "index": 14,
+      "part_filename": "model-00048-of-00048-part0014.safetensors",
+      "path": "parts/model-00048-of-00048-part0014.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "68bd7eb53b4ead93af64e47aee78db8c0b43686db0b344da50d72cf0b9c28c4e",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00048-of-00048.safetensors",
+      "index": 15,
+      "part_filename": "model-00048-of-00048-part0015.safetensors",
+      "path": "parts/model-00048-of-00048-part0015.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "9429758543d25b0f2e133766da5032a6792d970fddd0b486ed359d3074ee2bf0",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00048-of-00048.safetensors",
+      "index": 16,
+      "part_filename": "model-00048-of-00048-part0016.safetensors",
+      "path": "parts/model-00048-of-00048-part0016.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "bc30654687d5b08dae84bd0458da77f02debf0ca7cb0d090c0c8bef920ac5fa7",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00048-of-00048.safetensors",
+      "index": 17,
+      "part_filename": "model-00048-of-00048-part0017.safetensors",
+      "path": "parts/model-00048-of-00048-part0017.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "d161c9b1fea76ae2a1f1cf3b68384f372295186b32fad60d4c885924269b6796",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00048-of-00048.safetensors",
+      "index": 18,
+      "part_filename": "model-00048-of-00048-part0018.safetensors",
+      "path": "parts/model-00048-of-00048-part0018.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "82a213a104f301c8ddb5349b3073f01f7657e0c55402c3fc75f66da2d13c5b37",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00048-of-00048.safetensors",
+      "index": 19,
+      "part_filename": "model-00048-of-00048-part0019.safetensors",
+      "path": "parts/model-00048-of-00048-part0019.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "0ff7c1e1707f0d5c4927f12265627e6c846afcb2f45f3b5d5313bef2b681f2c9",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00048-of-00048.safetensors",
+      "index": 20,
+      "part_filename": "model-00048-of-00048-part0020.safetensors",
+      "path": "parts/model-00048-of-00048-part0020.safetensors",
+      "size_bytes": 5000000000,
+      "size": "5.00GB",
+      "sha256": "9321d60c808e601eaacd80d65cfd10c62645a2f95274015f6af717bee044795e",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    },
+    {
+      "raw_filename": "model-00048-of-00048.safetensors",
+      "index": 21,
+      "part_filename": "model-00048-of-00048-part0021.safetensors",
+      "path": "parts/model-00048-of-00048-part0021.safetensors",
+      "size_bytes": 1537926640,
+      "size": "1.54GB",
+      "sha256": "f4b49ba9daa508821e641c85edb2073a5ebc29dbf69039bfa60d4b77a95335c9",
+      "deleted": true,
+      "extracted": false,
+      "restored": false
+    }
+  ],
+  "dockerfiles": [
+    {
+      "index": 1,
+      "label": "part0001",
+      "dockerfile": "dockerfiles/Dockerfile.part0001",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0001-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        ".gitattributes-part0001",
+        "LICENSE-part0001",
+        "README-part0001.md",
+        "chat_template-part0001.jinja",
+        "config-part0001.json",
+        "encoding/README-part0001.md",
+        "encoding/encoding-part0001.py",
+        "encoding/test_encoding-part0001.py",
+        "encoding/tests/test_input_1-part0001.json",
+        "encoding/tests/test_input_2-part0001.json",
+        "encoding/tests/test_input_3-part0001.json",
+        "encoding/tests/test_input_4-part0001.json",
+        "encoding/tests/test_input_5-part0001.json",
+        "encoding/tests/test_output_1-part0001.txt",
+        "encoding/tests/test_output_2-part0001.txt",
+        "encoding/tests/test_output_3-part0001.txt",
+        "encoding/tests/test_output_4-part0001.txt",
+        "encoding/tests/test_output_5-part0001.txt",
+        "inference/README-part0001.md",
+        "inference/config-part0001.json",
+        "inference/convert-part0001.py",
+        "inference/engram-part0001.py",
+        "inference/examples/example-part0001.txt",
+        "inference/examples/example_harmony-part0001.json",
+        "inference/examples/images/carrots-part0001.jpeg",
+        "inference/examples/images/corn-part0001.jpeg",
+        "inference/generate-part0001.py",
+        "inference/image_processor-part0001.py",
+        "inference/kernel-part0001.py",
+        "inference/model-part0001.py",
+        "inference/requirements-part0001.txt",
+        "inference/run-part0001.sh",
+        "inference/vision-part0001.py",
+        "model-00001-of-00048-part0001.safetensors",
+        "model-00002-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "removed": true,
+      "size_bytes": 4535894133,
+      "size": "4.54GB",
+      "digest": "sha256:9e1932b4d6e9fc5c2682036370887678fc28639cb9387c23accc141bd680c173",
+      "pulled": false,
+      "extracted": false
+    },
+    {
+      "index": 2,
+      "label": "part0002",
+      "dockerfile": "dockerfiles/Dockerfile.part0002",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0002-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00003-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "removed": true,
+      "size_bytes": 9658745946,
+      "size": "9.66GB",
+      "digest": "sha256:ea130de7e1954452fc1319794ca75db59e80a6c1abd5586380066d636b2e5ebd",
+      "pulled": false,
+      "extracted": false
+    },
+    {
+      "index": 3,
+      "label": "part0003",
+      "dockerfile": "dockerfiles/Dockerfile.part0003",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0003-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00003-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "removed": true,
+      "size_bytes": 4792509355,
+      "size": "4.79GB",
+      "digest": "sha256:6dcef00115eb3388abceaf42bf59d5bdbcf02d9d548b76b8db0c1f006748f624",
+      "pulled": false,
+      "extracted": false
+    },
+    {
+      "index": 4,
+      "label": "part0004",
+      "dockerfile": "dockerfiles/Dockerfile.part0004",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0004-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00004-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "removed": true,
+      "size_bytes": 9658716423,
+      "size": "9.66GB",
+      "digest": "sha256:f7512e5483a3ec45ce3ed6dcf7e17e4d94b506bc0bc5f2cfb71c2777bd66fec1",
+      "pulled": false,
+      "extracted": false
+    },
+    {
+      "index": 5,
+      "label": "part0005",
+      "dockerfile": "dockerfiles/Dockerfile.part0005",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0005-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00004-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "removed": true,
+      "size_bytes": 4792542650,
+      "size": "4.79GB",
+      "digest": "sha256:a9d6e61ac9c57c501221cd21369a7bde1519dd92945c86284bbc545dfbfaf599",
+      "pulled": false,
+      "extracted": false
+    },
+    {
+      "index": 6,
+      "label": "part0006",
+      "dockerfile": "dockerfiles/Dockerfile.part0006",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0006-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00005-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "removed": true,
+      "size_bytes": 9658728980,
+      "size": "9.66GB",
+      "digest": "sha256:0bc5039a933e17f60e3727c183a1c57c837bc3d816ae05ce812e7e6bfaa5cfa6",
+      "pulled": false,
+      "extracted": false
+    },
+    {
+      "index": 7,
+      "label": "part0007",
+      "dockerfile": "dockerfiles/Dockerfile.part0007",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0007-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00005-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "removed": true,
+      "size_bytes": 4824933584,
+      "size": "4.82GB",
+      "digest": "sha256:be927728b14cbd588b742b7cdde527257f277a1b01ea220896c25e1aae470e4a",
+      "pulled": false,
+      "extracted": false
+    },
+    {
+      "index": 8,
+      "label": "part0008",
+      "dockerfile": "dockerfiles/Dockerfile.part0008",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0008-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00006-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "removed": true,
+      "size_bytes": 9659301993,
+      "size": "9.66GB",
+      "digest": "sha256:af4bad3421e078e10c3fc8d8da1ccf8f4a8e5ba495c689b8ed71270f5c3515ac",
+      "pulled": false,
+      "extracted": false
+    },
+    {
+      "index": 9,
+      "label": "part0009",
+      "dockerfile": "dockerfiles/Dockerfile.part0009",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0009-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00006-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "removed": true,
+      "size_bytes": 4792509638,
+      "size": "4.79GB",
+      "digest": "sha256:6745aa1445b9f073f9be3ef84d171fffe68463eb5ccc6fbb876a5cebf894b7dc",
+      "pulled": false,
+      "extracted": false
+    },
+    {
+      "index": 10,
+      "label": "part0010",
+      "dockerfile": "dockerfiles/Dockerfile.part0010",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0010-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00007-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "removed": true,
+      "size_bytes": 9659163122,
+      "size": "9.66GB",
+      "digest": "sha256:fb486fd107b691f97b9acfbb5bd7cd338e4440e7f31d0cfc292056633261de2d",
+      "pulled": false,
+      "extracted": false
+    },
+    {
+      "index": 11,
+      "label": "part0011",
+      "dockerfile": "dockerfiles/Dockerfile.part0011",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0011-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00007-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "removed": true,
+      "size_bytes": 4792509733,
+      "size": "4.79GB",
+      "digest": "sha256:2453323535246f96ebb8210439275f3a2e4bfab27b1f61a2ba29122a6d30aed1",
+      "pulled": false,
+      "extracted": false
+    },
+    {
+      "index": 12,
+      "label": "part0012",
+      "dockerfile": "dockerfiles/Dockerfile.part0012",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0012-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00008-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "removed": true,
+      "size_bytes": 9659133502,
+      "size": "9.66GB",
+      "digest": "sha256:3fe764b023f7173f67ec4d11b3cecf3dea180c2a83cb9f1fa05fbd80bd86d869",
+      "pulled": false,
+      "extracted": false
+    },
+    {
+      "index": 13,
+      "label": "part0013",
+      "dockerfile": "dockerfiles/Dockerfile.part0013",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0013-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00008-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "removed": true,
+      "size_bytes": 4792519333,
+      "size": "4.79GB",
+      "pulled": false,
+      "extracted": false,
+      "digest": "sha256:19bb443810a817542070ac17dd032caa84b3f5bc41c65d302efde5cdc41c95ac"
+    },
+    {
+      "index": 14,
+      "label": "part0014",
+      "dockerfile": "dockerfiles/Dockerfile.part0014",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0014-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00009-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9659087589,
+      "size": "9.66GB",
+      "digest": "sha256:e3d26d8e4e2ece96ecabfe1bf13ad05dc5a9d988a9b1978583c3d04ff8c1b65f"
+    },
+    {
+      "index": 15,
+      "label": "part0015",
+      "dockerfile": "dockerfiles/Dockerfile.part0015",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0015-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00009-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792513249,
+      "size": "4.79GB",
+      "digest": "sha256:fc7f5b8f6e8f676176984a697757e2e81c998eaa3464f476966be1309d05c47c"
+    },
+    {
+      "index": 16,
+      "label": "part0016",
+      "dockerfile": "dockerfiles/Dockerfile.part0016",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0016-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00010-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9659199350,
+      "size": "9.66GB",
+      "digest": "sha256:0d7a7363fa80d528af32ba9ee32121208fdad9cbc548272fddc3d00cae0c920f"
+    },
+    {
+      "index": 17,
+      "label": "part0017",
+      "dockerfile": "dockerfiles/Dockerfile.part0017",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0017-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00010-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792509577,
+      "size": "4.79GB",
+      "digest": "sha256:1241995da9450ed09e88f218ba79f89eae9b046504a02b0f33a7a9f1bbbfad0c"
+    },
+    {
+      "index": 18,
+      "label": "part0018",
+      "dockerfile": "dockerfiles/Dockerfile.part0018",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0018-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00011-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9658810029,
+      "size": "9.66GB",
+      "digest": "sha256:e06be8070a33ad09a7f0dd87015c267d6f0f344b75be2ed17b93bad2bbce90f4"
+    },
+    {
+      "index": 19,
+      "label": "part0019",
+      "dockerfile": "dockerfiles/Dockerfile.part0019",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0019-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00011-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4824913077,
+      "size": "4.82GB",
+      "digest": "sha256:d98a3ee77dd99226946076975a9f690a5d4a6af6670835758e241e65a0ed2626"
+    },
+    {
+      "index": 20,
+      "label": "part0020",
+      "dockerfile": "dockerfiles/Dockerfile.part0020",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0020-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00012-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9659114359,
+      "size": "9.66GB",
+      "digest": "sha256:c205fd068188d5fc3aeb24fc13273e1745bae21a36fc8564a23037f160190bd3"
+    },
+    {
+      "index": 21,
+      "label": "part0021",
+      "dockerfile": "dockerfiles/Dockerfile.part0021",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0021-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00012-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792516055,
+      "size": "4.79GB",
+      "digest": "sha256:6bf2110ed327712728c91765bf686b0ba2d6fc4504bb872b5ba0295c43812383"
+    },
+    {
+      "index": 22,
+      "label": "part0022",
+      "dockerfile": "dockerfiles/Dockerfile.part0022",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0022-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00013-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9659024157,
+      "size": "9.66GB",
+      "digest": "sha256:f2f0443869006c67ca5c9ad559d579a84e0f43c49be8b0cd958f52c2bce5a6cf"
+    },
+    {
+      "index": 23,
+      "label": "part0023",
+      "dockerfile": "dockerfiles/Dockerfile.part0023",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0023-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00013-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792510171,
+      "size": "4.79GB",
+      "digest": "sha256:78e24c4500b49291ff6a843a57bc51a1e0bceb1091269a5995fec8db4bbcd075"
+    },
+    {
+      "index": 24,
+      "label": "part0024",
+      "dockerfile": "dockerfiles/Dockerfile.part0024",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0024-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00014-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9658831337,
+      "size": "9.66GB",
+      "digest": "sha256:47cb204c6de3518194792c16213d7ae229168a1c62a2c374cfa855547bcc422e"
+    },
+    {
+      "index": 25,
+      "label": "part0025",
+      "dockerfile": "dockerfiles/Dockerfile.part0025",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0025-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00014-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792519888,
+      "size": "4.79GB",
+      "digest": "sha256:843da6127dde1b988a80003384760f71c0397004e37a0e5b9a847cb4f1da9528"
+    },
+    {
+      "index": 26,
+      "label": "part0026",
+      "dockerfile": "dockerfiles/Dockerfile.part0026",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0026-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00015-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9658859796,
+      "size": "9.66GB",
+      "digest": "sha256:1dc4c88e00e0370b7b093a6f398f6944c82c847f6dd1c74981841869be3fd61f"
+    },
+    {
+      "index": 27,
+      "label": "part0027",
+      "dockerfile": "dockerfiles/Dockerfile.part0027",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0027-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00015-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792518449,
+      "size": "4.79GB",
+      "digest": "sha256:68d322ba4875a1fd71f061121db34293dc80d5bd81a2a611c6d800039ff571c9"
+    },
+    {
+      "index": 28,
+      "label": "part0028",
+      "dockerfile": "dockerfiles/Dockerfile.part0028",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0028-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00016-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9658666496,
+      "size": "9.66GB",
+      "digest": "sha256:2dfbd48bec329b1056acfc84cb0c96d76aa9392e9950f56363e74397ab46ebb4"
+    },
+    {
+      "index": 29,
+      "label": "part0029",
+      "dockerfile": "dockerfiles/Dockerfile.part0029",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0029-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00016-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792541251,
+      "size": "4.79GB",
+      "digest": "sha256:f8d3c5ed58d0d7552878651911e54b046d764a79d60fa5f6c715a5cfa68aec37"
+    },
+    {
+      "index": 30,
+      "label": "part0030",
+      "dockerfile": "dockerfiles/Dockerfile.part0030",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0030-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00017-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9658232599,
+      "size": "9.66GB",
+      "digest": "sha256:6e415a864ad5aac1d602d23c75c6e9ffcd7cfb1a7edaaf6f3edc09ff2004ac07"
+    },
+    {
+      "index": 31,
+      "label": "part0031",
+      "dockerfile": "dockerfiles/Dockerfile.part0031",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0031-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00017-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4824912964,
+      "size": "4.82GB",
+      "digest": "sha256:480c074cc16a3bbc333a28109e72dad30696e1a5232aabb329993052b97c83e8"
+    },
+    {
+      "index": 32,
+      "label": "part0032",
+      "dockerfile": "dockerfiles/Dockerfile.part0032",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0032-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00018-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9658792871,
+      "size": "9.66GB",
+      "digest": "sha256:f1677fbeb67214d69d137c30c73d2346188f157286dd464359a39b8e8b16d57b"
+    },
+    {
+      "index": 33,
+      "label": "part0033",
+      "dockerfile": "dockerfiles/Dockerfile.part0033",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0033-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00018-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792511070,
+      "size": "4.79GB",
+      "digest": "sha256:0d833d1eeb2c6c75f1e4fb8901f54206ca2a027dc93dbcedba7aa6c3a762e376"
+    },
+    {
+      "index": 34,
+      "label": "part0034",
+      "dockerfile": "dockerfiles/Dockerfile.part0034",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0034-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00019-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9658602671,
+      "size": "9.66GB",
+      "digest": "sha256:94f70e4c01f393b41ae134abb7ee06f80b509a7caba926d88246dc90daf4fbe0"
+    },
+    {
+      "index": 35,
+      "label": "part0035",
+      "dockerfile": "dockerfiles/Dockerfile.part0035",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0035-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00019-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792524699,
+      "size": "4.79GB",
+      "digest": "sha256:e7a2bc470f2f3ea9f90a97838fae44b4de244d7c336d636f3cc47c777e7f4c4e"
+    },
+    {
+      "index": 36,
+      "label": "part0036",
+      "dockerfile": "dockerfiles/Dockerfile.part0036",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0036-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00020-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9658515994,
+      "size": "9.66GB",
+      "digest": "sha256:0f31f41a5a9250e6fe4c3b2f75f14baee947b5db9ffb7ea4d39a4e380a93b107"
+    },
+    {
+      "index": 37,
+      "label": "part0037",
+      "dockerfile": "dockerfiles/Dockerfile.part0037",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0037-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00020-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792511756,
+      "size": "4.79GB",
+      "digest": "sha256:fec7a801ab2eaacf4be38247941e3a7fcd7fdfa38ed48af68de164342e74247e"
+    },
+    {
+      "index": 38,
+      "label": "part0038",
+      "dockerfile": "dockerfiles/Dockerfile.part0038",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0038-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00021-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9658687761,
+      "size": "9.66GB",
+      "digest": "sha256:04993832324e3f94d4d9fa0cb19a754dd43f442f95947f96420e8d996f124b89"
+    },
+    {
+      "index": 39,
+      "label": "part0039",
+      "dockerfile": "dockerfiles/Dockerfile.part0039",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0039-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00021-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792503353,
+      "size": "4.79GB",
+      "digest": "sha256:205e37b430078cb56e092f33e5cf486424ae7134fc1becd48d1c50fa36692c25"
+    },
+    {
+      "index": 40,
+      "label": "part0040",
+      "dockerfile": "dockerfiles/Dockerfile.part0040",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0040-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00022-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9658634799,
+      "size": "9.66GB",
+      "digest": "sha256:75c788e9e55d0f8cfd55b3815363284c58f52213363639d9b4003588ed6af513"
+    },
+    {
+      "index": 41,
+      "label": "part0041",
+      "dockerfile": "dockerfiles/Dockerfile.part0041",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0041-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00022-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792513037,
+      "size": "4.79GB",
+      "digest": "sha256:6afb80d58d604fad6fd662a62f88f4faf5e146fca9db19f2885de1a66062bc30"
+    },
+    {
+      "index": 42,
+      "label": "part0042",
+      "dockerfile": "dockerfiles/Dockerfile.part0042",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0042-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00023-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9658506606,
+      "size": "9.66GB",
+      "digest": "sha256:5aaefa62e481de3de0ab2a7fc90965ba10bd4b43f72015878dabcbd8cd99eb9f"
+    },
+    {
+      "index": 43,
+      "label": "part0043",
+      "dockerfile": "dockerfiles/Dockerfile.part0043",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0043-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00023-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4814423205,
+      "size": "4.81GB",
+      "digest": "sha256:6e45e96fbc75168f0f7ad3c3871341c61e9cebf90740cef23e900614ec8c8890"
+    },
+    {
+      "index": 44,
+      "label": "part0044",
+      "dockerfile": "dockerfiles/Dockerfile.part0044",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0044-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00024-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9658976240,
+      "size": "9.66GB",
+      "digest": "sha256:4a8e014546ded58843eefd62f235b34588c30a6ad6b15baa2363bfe97f40c830"
+    },
+    {
+      "index": 45,
+      "label": "part0045",
+      "dockerfile": "dockerfiles/Dockerfile.part0045",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0045-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00024-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792516479,
+      "size": "4.79GB",
+      "digest": "sha256:3b8991704f8ac92a8aac6b4e6afc4498292967655e37b311204a5d9f160e03a1"
+    },
+    {
+      "index": 46,
+      "label": "part0046",
+      "dockerfile": "dockerfiles/Dockerfile.part0046",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0046-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00025-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9658881847,
+      "size": "9.66GB",
+      "digest": "sha256:91ee7128b8831850b3bb87c9d92eaeb9c58a029b7154d93e2714a31ab3ae20c6"
+    },
+    {
+      "index": 47,
+      "label": "part0047",
+      "dockerfile": "dockerfiles/Dockerfile.part0047",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0047-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00025-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792515057,
+      "size": "4.79GB",
+      "digest": "sha256:2c70e9207171a732e3957a514be7664eca08bdf64ab54714557328c154b87597"
+    },
+    {
+      "index": 48,
+      "label": "part0048",
+      "dockerfile": "dockerfiles/Dockerfile.part0048",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0048-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00026-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9659092138,
+      "size": "9.66GB",
+      "digest": "sha256:a00e964b59dc279393643a6748791860ae9dce8547c7d7f9fcb2a87234ef485b"
+    },
+    {
+      "index": 49,
+      "label": "part0049",
+      "dockerfile": "dockerfiles/Dockerfile.part0049",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0049-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00026-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792519382,
+      "size": "4.79GB",
+      "digest": "sha256:b4e3b0ef0da5480f68f714a4e1cf8ee8f770ec767d8a3b50c801aa3c93e438d7"
+    },
+    {
+      "index": 50,
+      "label": "part0050",
+      "dockerfile": "dockerfiles/Dockerfile.part0050",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0050-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00027-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9658888824,
+      "size": "9.66GB",
+      "digest": "sha256:79327bae6b508cfe963c4bf80cd097ff7d1e2a225d0085e81b0c71bb20ce723e"
+    },
+    {
+      "index": 51,
+      "label": "part0051",
+      "dockerfile": "dockerfiles/Dockerfile.part0051",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0051-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00027-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4803665389,
+      "size": "4.80GB",
+      "digest": "sha256:dcbea4b2b22a91748f0c8b571a924ecaa83eb96e9b7ffb7369944d4718366c67"
+    },
+    {
+      "index": 52,
+      "label": "part0052",
+      "dockerfile": "dockerfiles/Dockerfile.part0052",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0052-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00028-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9659038924,
+      "size": "9.66GB",
+      "digest": "sha256:1dc4e4451bb697fb92b59a9ea481b330c3bac596c95406984314de5ac0d1eb31"
+    },
+    {
+      "index": 53,
+      "label": "part0053",
+      "dockerfile": "dockerfiles/Dockerfile.part0053",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0053-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00028-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792519922,
+      "size": "4.79GB",
+      "digest": "sha256:bbbe1ae99d0d77d58d324f9ea86763f7be5a532e29e6e2c83d126b7ba7f6c32b"
+    },
+    {
+      "index": 54,
+      "label": "part0054",
+      "dockerfile": "dockerfiles/Dockerfile.part0054",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0054-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00029-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9659275805,
+      "size": "9.66GB",
+      "digest": "sha256:35b582b8259b81ccf3deeaffb54a29ffc6ad74a9bdfc7a84b3bdfc0c44a480d8"
+    },
+    {
+      "index": 55,
+      "label": "part0055",
+      "dockerfile": "dockerfiles/Dockerfile.part0055",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0055-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00029-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792508323,
+      "size": "4.79GB",
+      "digest": "sha256:5f55d539df1c2dfc753f648f44babc52da453fbf3f8258f5cf5814f7a766cc0a"
+    },
+    {
+      "index": 56,
+      "label": "part0056",
+      "dockerfile": "dockerfiles/Dockerfile.part0056",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0056-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00030-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9659153783,
+      "size": "9.66GB",
+      "digest": "sha256:c3c2bf702f9c3d8d952500b1066e934e0761d397aec0fcdd47bbb01735804aa5"
+    },
+    {
+      "index": 57,
+      "label": "part0057",
+      "dockerfile": "dockerfiles/Dockerfile.part0057",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0057-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00030-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792524748,
+      "size": "4.79GB",
+      "digest": "sha256:5749eda6a74d1de11b68d1cc91d934672b9add671131afe40fcd317b1fbfd703"
+    },
+    {
+      "index": 58,
+      "label": "part0058",
+      "dockerfile": "dockerfiles/Dockerfile.part0058",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0058-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00031-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9659254896,
+      "size": "9.66GB",
+      "digest": "sha256:a586f6a54f6ecd63a9fb3428698d110ade9d68ca3790ee1dfaec1846abadf64c"
+    },
+    {
+      "index": 59,
+      "label": "part0059",
+      "dockerfile": "dockerfiles/Dockerfile.part0059",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0059-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00031-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4803676249,
+      "size": "4.80GB",
+      "digest": "sha256:54e862e0add82b3f60dc95b119dccb01b885ad5dc2234d6be770189d340c1eb0"
+    },
+    {
+      "index": 60,
+      "label": "part0060",
+      "dockerfile": "dockerfiles/Dockerfile.part0060",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0060-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00032-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9659074023,
+      "size": "9.66GB",
+      "digest": "sha256:71a035415665ba8b0176ac2f21bdff46d943bfd0b9026742f5e833b5336d0945"
+    },
+    {
+      "index": 61,
+      "label": "part0061",
+      "dockerfile": "dockerfiles/Dockerfile.part0061",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0061-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00032-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792516223,
+      "size": "4.79GB",
+      "digest": "sha256:6086376d03745774f4fc6b225dfac759f0726655eda0f5f44be995425f4ef9a0"
+    },
+    {
+      "index": 62,
+      "label": "part0062",
+      "dockerfile": "dockerfiles/Dockerfile.part0062",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0062-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00033-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9659332430,
+      "size": "9.66GB",
+      "digest": "sha256:ea9e34d8990bfb0fab99393b9d6f8ecd8dbb4b576c3c831495f053e179997c17"
+    },
+    {
+      "index": 63,
+      "label": "part0063",
+      "dockerfile": "dockerfiles/Dockerfile.part0063",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0063-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00033-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792508594,
+      "size": "4.79GB",
+      "digest": "sha256:911b7c7819178fddd22f57332913e20825518685345a46412cc3bb575f2a8591"
+    },
+    {
+      "index": 64,
+      "label": "part0064",
+      "dockerfile": "dockerfiles/Dockerfile.part0064",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0064-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00034-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9659171825,
+      "size": "9.66GB",
+      "digest": "sha256:00aa26b1b6ff0540eebf891797587350a1105cb4da698a01fc4511c35d2c21e0"
+    },
+    {
+      "index": 65,
+      "label": "part0065",
+      "dockerfile": "dockerfiles/Dockerfile.part0065",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0065-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00034-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792518326,
+      "size": "4.79GB",
+      "digest": "sha256:1530562a31ff66b68e9b8795d3695426206fb220ae52afa9ef53ab6ad44040a0"
+    },
+    {
+      "index": 66,
+      "label": "part0066",
+      "dockerfile": "dockerfiles/Dockerfile.part0066",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0066-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00035-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9659232406,
+      "size": "9.66GB",
+      "digest": "sha256:574aa35aa130a7a27aae9aa1ceb6c9d1bae6a36f059e2f5a51d90626a2b1b827"
+    },
+    {
+      "index": 67,
+      "label": "part0067",
+      "dockerfile": "dockerfiles/Dockerfile.part0067",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0067-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00035-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4803689285,
+      "size": "4.80GB",
+      "digest": "sha256:063ca83f17dca78b4fba54c9808dc18031ed6c0e8c5f4ec791ebc18c93564078"
+    },
+    {
+      "index": 68,
+      "label": "part0068",
+      "dockerfile": "dockerfiles/Dockerfile.part0068",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0068-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00036-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9659090212,
+      "size": "9.66GB",
+      "digest": "sha256:7306060fd41fabde248aca9b43935d40fcd8e72fd56559d4a6b1b53176c4c68f"
+    },
+    {
+      "index": 69,
+      "label": "part0069",
+      "dockerfile": "dockerfiles/Dockerfile.part0069",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0069-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00036-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792518345,
+      "size": "4.79GB",
+      "digest": "sha256:889fe022848df55e9f53490f657fa72d554677428d91610cd8a84696b11a2953"
+    },
+    {
+      "index": 70,
+      "label": "part0070",
+      "dockerfile": "dockerfiles/Dockerfile.part0070",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0070-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00037-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9659289345,
+      "size": "9.66GB",
+      "digest": "sha256:21e66ebcea02216a0274caeacb0702c99f0c6792997738f667edca71a2ec57cd"
+    },
+    {
+      "index": 71,
+      "label": "part0071",
+      "dockerfile": "dockerfiles/Dockerfile.part0071",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0071-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00037-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792496961,
+      "size": "4.79GB",
+      "digest": "sha256:c589877543bdcb17b5e7b1a81c00ebfba8ca5fab5e284851701bbe6678f0cc08"
+    },
+    {
+      "index": 72,
+      "label": "part0072",
+      "dockerfile": "dockerfiles/Dockerfile.part0072",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0072-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00038-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9658708223,
+      "size": "9.66GB",
+      "digest": "sha256:6020b0967ef2377d7625be0f4fac74ae5511e7805dd0e1faab223996064a03df"
+    },
+    {
+      "index": 73,
+      "label": "part0073",
+      "dockerfile": "dockerfiles/Dockerfile.part0073",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0073-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00038-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792507503,
+      "size": "4.79GB",
+      "digest": "sha256:2b474f0aff25667964883f5453edebf9b2e7a6046aa119e30a74aad72b3a1bd3"
+    },
+    {
+      "index": 74,
+      "label": "part0074",
+      "dockerfile": "dockerfiles/Dockerfile.part0074",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0074-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00039-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9658986025,
+      "size": "9.66GB",
+      "digest": "sha256:6a83c69acd7a8323e1ea3ad8be740f42443fb8ca86aa3844207c8c72ee33f16c"
+    },
+    {
+      "index": 75,
+      "label": "part0075",
+      "dockerfile": "dockerfiles/Dockerfile.part0075",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0075-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00039-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4803654717,
+      "size": "4.80GB",
+      "digest": "sha256:26e9255f72ab590d40569070ee7d6efcc669eacbe6b711c8b703c335b7043553"
+    },
+    {
+      "index": 76,
+      "label": "part0076",
+      "dockerfile": "dockerfiles/Dockerfile.part0076",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0076-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00040-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9659069216,
+      "size": "9.66GB",
+      "digest": "sha256:4f2cf6770c4ede174b80467c30224baad05c3170ec62765cbce7964b44799bf4"
+    },
+    {
+      "index": 77,
+      "label": "part0077",
+      "dockerfile": "dockerfiles/Dockerfile.part0077",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0077-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00040-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792515674,
+      "size": "4.79GB",
+      "digest": "sha256:de8cc475fe9c4b527c8d896277ded18740f8b72a4feec43e6c2340bd40243783"
+    },
+    {
+      "index": 78,
+      "label": "part0078",
+      "dockerfile": "dockerfiles/Dockerfile.part0078",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0078-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00041-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9659575827,
+      "size": "9.66GB",
+      "digest": "sha256:4a0a05d02458a5ce47aca484a591bce4b6ffcd50c143475040b5f69080b73555"
+    },
+    {
+      "index": 79,
+      "label": "part0079",
+      "dockerfile": "dockerfiles/Dockerfile.part0079",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0079-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00041-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4792524544,
+      "size": "4.79GB",
+      "digest": "sha256:5dd2f6b8056222ad0d489ec7fda1937f6e221282a6a31f7b17bbc7623b3c3885"
+    },
+    {
+      "index": 80,
+      "label": "part0080",
+      "dockerfile": "dockerfiles/Dockerfile.part0080",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0080-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00042-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 9659808786,
+      "size": "9.66GB",
+      "digest": "sha256:1ceadfc06f5b9942cdbe5e8e2a223062259305caa455063e99eb8e2082096a93"
+    },
+    {
+      "index": 81,
+      "label": "part0081",
+      "dockerfile": "dockerfiles/Dockerfile.part0081",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0081-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00042-of-00048-part0002.safetensors",
+        "model-00043-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 7401767935,
+      "size": "7.40GB",
+      "digest": "sha256:4bbaf91aa679e01614fb841a0dd82dbd707ae9f8f38ab060bee33e94fc45e039"
+    },
+    {
+      "index": 82,
+      "label": "part0082",
+      "dockerfile": "dockerfiles/Dockerfile.part0082",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0082-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00044-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 5171505036,
+      "size": "5.17GB",
+      "digest": "sha256:59022e60c11a95a59eeec3cf1513810d455e52b1ce2d3c1bb23ea5a7be79debd"
+    },
+    {
+      "index": 83,
+      "label": "part0083",
+      "dockerfile": "dockerfiles/Dockerfile.part0083",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0083-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00045-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 4989203003,
+      "size": "4.99GB",
+      "digest": "sha256:bec73843cace54326cd92963e4a16e61da5ec10348c493531aea52312bcbbfa3"
+    },
+    {
+      "index": 84,
+      "label": "part0084",
+      "dockerfile": "dockerfiles/Dockerfile.part0084",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0084-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00046-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 5166735691,
+      "size": "5.17GB",
+      "digest": "sha256:17c27694ae0f499f70dd0e9451a9dadecf21fa9e6408ae9f918e65afb47358b4"
+    },
+    {
+      "index": 85,
+      "label": "part0085",
+      "dockerfile": "dockerfiles/Dockerfile.part0085",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0085-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00047-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002269106,
+      "size": "10.00GB",
+      "digest": "sha256:7502d09f649a41f5dee863d287efcb3f4b17716034a4359853fd3185e1014b63"
+    },
+    {
+      "index": 86,
+      "label": "part0086",
+      "dockerfile": "dockerfiles/Dockerfile.part0086",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0086-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00047-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002605156,
+      "size": "10.00GB",
+      "digest": "sha256:4c65ad6a13accbee0e653925757987697e0b6b945df367618e987abb1c173401"
+    },
+    {
+      "index": 87,
+      "label": "part0087",
+      "dockerfile": "dockerfiles/Dockerfile.part0087",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0087-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00047-of-00048-part0003.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002361380,
+      "size": "10.00GB",
+      "digest": "sha256:5ca7510e23efa9cda0f658b3abdd369158c77a6ee0bfedb3fb982b5857b2cf23"
+    },
+    {
+      "index": 88,
+      "label": "part0088",
+      "dockerfile": "dockerfiles/Dockerfile.part0088",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0088-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00047-of-00048-part0004.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002440775,
+      "size": "10.00GB",
+      "digest": "sha256:062ad6d42822c47143a08e09e9c93300483aa6eccff9a9d138b25dd5c9103eda"
+    },
+    {
+      "index": 89,
+      "label": "part0089",
+      "dockerfile": "dockerfiles/Dockerfile.part0089",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0089-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00047-of-00048-part0005.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002421262,
+      "size": "10.00GB",
+      "digest": "sha256:1a5929f6b13cab9c086bc1b029ae88f05fffa2b19d073e428c45091685451a9d"
+    },
+    {
+      "index": 90,
+      "label": "part0090",
+      "dockerfile": "dockerfiles/Dockerfile.part0090",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0090-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00047-of-00048-part0006.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10001988469,
+      "size": "10.00GB",
+      "digest": "sha256:031c24db8d82f7e19229a93414c1494d748bf22d4bf657d27ad896ee96568847"
+    },
+    {
+      "index": 91,
+      "label": "part0091",
+      "dockerfile": "dockerfiles/Dockerfile.part0091",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0091-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00047-of-00048-part0007.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002156286,
+      "size": "10.00GB",
+      "digest": "sha256:89a4f540b19acafc3bbab42a53f2a4ae93b162f5a601a94f64ae16d3ae0297ed"
+    },
+    {
+      "index": 92,
+      "label": "part0092",
+      "dockerfile": "dockerfiles/Dockerfile.part0092",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0092-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00047-of-00048-part0008.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002945209,
+      "size": "10.00GB",
+      "digest": "sha256:a41b19fc216e339992edb253a1c46762a83a72e05a1a5d5bcec011050e3036ff"
+    },
+    {
+      "index": 93,
+      "label": "part0093",
+      "dockerfile": "dockerfiles/Dockerfile.part0093",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0093-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00047-of-00048-part0009.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002682926,
+      "size": "10.00GB",
+      "digest": "sha256:0e4295f6380a842744f66b36d6ec043297ab0c36dd6d8e3848046bc38a2508a4"
+    },
+    {
+      "index": 94,
+      "label": "part0094",
+      "dockerfile": "dockerfiles/Dockerfile.part0094",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0094-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00047-of-00048-part0010.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002894759,
+      "size": "10.00GB",
+      "digest": "sha256:23fa350c7668039ae4dd6e1e317a6d61b6c76400e6e66fa79833838bd10f3ba6"
+    },
+    {
+      "index": 95,
+      "label": "part0095",
+      "dockerfile": "dockerfiles/Dockerfile.part0095",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0095-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00047-of-00048-part0011.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002750832,
+      "size": "10.00GB",
+      "digest": "sha256:1c70468f6024410e1811ba6a4da1e87d500f474ca3920d349c290e57ba1f74f5"
+    },
+    {
+      "index": 96,
+      "label": "part0096",
+      "dockerfile": "dockerfiles/Dockerfile.part0096",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0096-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00047-of-00048-part0012.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002890195,
+      "size": "10.00GB",
+      "digest": "sha256:0753a4c69517919de91779bce60963af4b920cbe865fa606162e87ed0c269aa8"
+    },
+    {
+      "index": 97,
+      "label": "part0097",
+      "dockerfile": "dockerfiles/Dockerfile.part0097",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0097-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00047-of-00048-part0013.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10003451596,
+      "size": "10.00GB",
+      "digest": "sha256:30e5879049537c184992fece3bfdf0cd87b12db7931b8f44ef6f6cba4d447e00"
+    },
+    {
+      "index": 98,
+      "label": "part0098",
+      "dockerfile": "dockerfiles/Dockerfile.part0098",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0098-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00047-of-00048-part0014.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002832505,
+      "size": "10.00GB",
+      "digest": "sha256:e6f8bc5678c2bb7e60dbdde92b633e95f12e495ade89aae71fa779df963f339a"
+    },
+    {
+      "index": 99,
+      "label": "part0099",
+      "dockerfile": "dockerfiles/Dockerfile.part0099",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0099-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00047-of-00048-part0015.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002669295,
+      "size": "10.00GB",
+      "digest": "sha256:56029c9a0253231e7df3e5095a7178aa5656cd3a3bf6ec16f2b805d13fb4165b"
+    },
+    {
+      "index": 100,
+      "label": "part0100",
+      "dockerfile": "dockerfiles/Dockerfile.part0100",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0100-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00047-of-00048-part0016.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10003179283,
+      "size": "10.00GB",
+      "digest": "sha256:01cb4df64fb80e67b325d1b10a226e920749932894e55f5b2ffa2d72448812cc"
+    },
+    {
+      "index": 101,
+      "label": "part0101",
+      "dockerfile": "dockerfiles/Dockerfile.part0101",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0101-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00047-of-00048-part0017.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10003407614,
+      "size": "10.00GB",
+      "digest": "sha256:1b37d2651172c2accdc18cf0ab1558d1865676d9cc3c05da4a39007aeb4250e1"
+    },
+    {
+      "index": 102,
+      "label": "part0102",
+      "dockerfile": "dockerfiles/Dockerfile.part0102",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0102-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00047-of-00048-part0018.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002812941,
+      "size": "10.00GB",
+      "digest": "sha256:dc65a34486cd1ae5b1ec655ff2b530658d49aa6ad9d03e75cf2f7db9d98b3b56"
+    },
+    {
+      "index": 103,
+      "label": "part0103",
+      "dockerfile": "dockerfiles/Dockerfile.part0103",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0103-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00047-of-00048-part0019.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10003142551,
+      "size": "10.00GB",
+      "digest": "sha256:0b6d20e97421906170762f62fba02378adb36cac1452e18240076b5cf0e4eecf"
+    },
+    {
+      "index": 104,
+      "label": "part0104",
+      "dockerfile": "dockerfiles/Dockerfile.part0104",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0104-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00047-of-00048-part0020.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 8585991979,
+      "size": "8.59GB",
+      "digest": "sha256:23e1ceee37c70a894ea68d28b587303353497641d567bcb09c1146737d1b96c8"
+    },
+    {
+      "index": 105,
+      "label": "part0105",
+      "dockerfile": "dockerfiles/Dockerfile.part0105",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0105-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00047-of-00048-part0021.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 1936649013,
+      "size": "1.94GB",
+      "digest": "sha256:bb4a50f5cdc22bda463a3f672ab0dc167ec10b41d6dfd775b359bdd2ad21480a"
+    },
+    {
+      "index": 106,
+      "label": "part0106",
+      "dockerfile": "dockerfiles/Dockerfile.part0106",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0106-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00048-of-00048-part0001.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10001594032,
+      "size": "10.00GB",
+      "digest": "sha256:14f156909b2881c06c9b01d916ae297c983aea3df4b8ff81483432e5041b28ac"
+    },
+    {
+      "index": 107,
+      "label": "part0107",
+      "dockerfile": "dockerfiles/Dockerfile.part0107",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0107-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00048-of-00048-part0002.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10001979041,
+      "size": "10.00GB",
+      "digest": "sha256:5a72e67725796fcbc4df73168fe87a8be8772ac28c675a10a34da156a0087c29"
+    },
+    {
+      "index": 108,
+      "label": "part0108",
+      "dockerfile": "dockerfiles/Dockerfile.part0108",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0108-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00048-of-00048-part0003.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002121961,
+      "size": "10.00GB",
+      "digest": "sha256:38009247947b2d4a76208614aa20661c7382bcdb231c56eb6fbdb1b222b831f6"
+    },
+    {
+      "index": 109,
+      "label": "part0109",
+      "dockerfile": "dockerfiles/Dockerfile.part0109",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0109-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00048-of-00048-part0004.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002047172,
+      "size": "10.00GB",
+      "digest": "sha256:0626c35312857062f32a3ea76331a7268edb23defd12f9bf6ee67f8f4fdf66a1"
+    },
+    {
+      "index": 110,
+      "label": "part0110",
+      "dockerfile": "dockerfiles/Dockerfile.part0110",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0110-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00048-of-00048-part0005.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002021933,
+      "size": "10.00GB",
+      "digest": "sha256:0b741b4a1bd3eb73dedcf8be172b65950838c4f1d24e49179ad5db50b3ad232c"
+    },
+    {
+      "index": 111,
+      "label": "part0111",
+      "dockerfile": "dockerfiles/Dockerfile.part0111",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0111-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00048-of-00048-part0006.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002142362,
+      "size": "10.00GB",
+      "digest": "sha256:c85ea0f87ced0b0dea6d48e6073e46dd6afa57b59e62b73ddbb1ddbfca44dbf0"
+    },
+    {
+      "index": 112,
+      "label": "part0112",
+      "dockerfile": "dockerfiles/Dockerfile.part0112",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0112-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00048-of-00048-part0007.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002315864,
+      "size": "10.00GB",
+      "digest": "sha256:91ecb4943e278dfdb6616a064c9be005c2ff18a873949aaaf309c8a2448c8211"
+    },
+    {
+      "index": 113,
+      "label": "part0113",
+      "dockerfile": "dockerfiles/Dockerfile.part0113",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0113-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00048-of-00048-part0008.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002161625,
+      "size": "10.00GB",
+      "digest": "sha256:c2026a824f59de877dd2f8c45c1798476fc93dd75ead3774d22ebfa13e92f808"
+    },
+    {
+      "index": 114,
+      "label": "part0114",
+      "dockerfile": "dockerfiles/Dockerfile.part0114",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0114-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00048-of-00048-part0009.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002830843,
+      "size": "10.00GB",
+      "digest": "sha256:dbdade5a8c4aca87ab22940e3a7087271cae2bea624d8539659da15c6ed9e818"
+    },
+    {
+      "index": 115,
+      "label": "part0115",
+      "dockerfile": "dockerfiles/Dockerfile.part0115",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0115-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00048-of-00048-part0010.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002706328,
+      "size": "10.00GB",
+      "digest": "sha256:a8a3163fca30946b2ee204e2a4612502c30f67d4e7719e233bfbf3f27c0a89fe"
+    },
+    {
+      "index": 116,
+      "label": "part0116",
+      "dockerfile": "dockerfiles/Dockerfile.part0116",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0116-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00048-of-00048-part0011.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002327307,
+      "size": "10.00GB",
+      "digest": "sha256:19bf704c449b3a074a53cc9ce3cd2151b1d5d805622d511cf5c9459c84becc0e"
+    },
+    {
+      "index": 117,
+      "label": "part0117",
+      "dockerfile": "dockerfiles/Dockerfile.part0117",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0117-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00048-of-00048-part0012.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10003119071,
+      "size": "10.00GB",
+      "digest": "sha256:0adf5eb139cbe3ee5a9a0a4765ef00ddd507d416b8e8c9cac4880cbf73542278"
+    },
+    {
+      "index": 118,
+      "label": "part0118",
+      "dockerfile": "dockerfiles/Dockerfile.part0118",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0118-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00048-of-00048-part0013.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002541876,
+      "size": "10.00GB",
+      "digest": "sha256:a87832d289dc799296858e1ae4d9e196e23c1bd862b708b49952d55dc6412f25"
+    },
+    {
+      "index": 119,
+      "label": "part0119",
+      "dockerfile": "dockerfiles/Dockerfile.part0119",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0119-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00048-of-00048-part0014.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002595460,
+      "size": "10.00GB",
+      "digest": "sha256:435d643fe22a94b2784bd51f7ffad5926da0aa76abfc12fc1f8a7223428b9341"
+    },
+    {
+      "index": 120,
+      "label": "part0120",
+      "dockerfile": "dockerfiles/Dockerfile.part0120",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0120-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00048-of-00048-part0015.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10003038916,
+      "size": "10.00GB",
+      "digest": "sha256:ce8eb1ed2bc1b5bb871e80b1827ada7cc21945515d5b4306f5050d5134942574"
+    },
+    {
+      "index": 121,
+      "label": "part0121",
+      "dockerfile": "dockerfiles/Dockerfile.part0121",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0121-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00048-of-00048-part0016.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10003059625,
+      "size": "10.00GB",
+      "digest": "sha256:ebbf27930cc2169c33fbe6ec1757c05e3e22a4d6c8c5520647e0dcbe024295fe"
+    },
+    {
+      "index": 122,
+      "label": "part0122",
+      "dockerfile": "dockerfiles/Dockerfile.part0122",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0122-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00048-of-00048-part0017.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10003346908,
+      "size": "10.00GB",
+      "digest": "sha256:e4ebe6331c65eadc3b0121ff11b27ae6520af923430b585016c24e408e06fc0f"
+    },
+    {
+      "index": 123,
+      "label": "part0123",
+      "dockerfile": "dockerfiles/Dockerfile.part0123",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0123-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00048-of-00048-part0018.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002749673,
+      "size": "10.00GB",
+      "digest": "sha256:01ac85d9e0d5485d912de40a8d63837e1d887c1f0a95fc06737ec144fed42d52"
+    },
+    {
+      "index": 124,
+      "label": "part0124",
+      "dockerfile": "dockerfiles/Dockerfile.part0124",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0124-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00048-of-00048-part0019.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 10002749836,
+      "size": "10.00GB",
+      "digest": "sha256:31d2633469a2d6182fe0a11b23faf0f13a3b2d7ede1a381acdd30ed5f69dc132"
+    },
+    {
+      "index": 125,
+      "label": "part0125",
+      "dockerfile": "dockerfiles/Dockerfile.part0125",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0125-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00048-of-00048-part0020.safetensors"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 8586643874,
+      "size": "8.59GB",
+      "digest": "sha256:96a58221df05eb877930a1d7d839a2bae8b62fb8c39656b245db5126ea12fcc4"
+    },
+    {
+      "index": 126,
+      "label": "part0126",
+      "dockerfile": "dockerfiles/Dockerfile.part0126",
+      "tag": "hieucien/deepseek-v4.1-flash-1017:part0126-d4275502f03c2d2dc48ebaa20124fc4b184ecf81c1875fcb60aaf0da010a510d",
+      "included_parts": [
+        "model-00048-of-00048-part0021.safetensors",
+        "model.safetensors.index-part0001.json",
+        "tokenizer-part0001.json",
+        "tokenizer_config-part0001.json"
+      ],
+      "built": true,
+      "pushed": true,
+      "pulled": false,
+      "removed": true,
+      "extracted": false,
+      "size_bytes": 1951310028,
+      "size": "1.95GB",
+      "digest": "sha256:163b0e159cc2f1f8c04313070d5145b02107883a0f02fd672bc9d2dde99a115b"
+    }
+  ],
+  "restore": [],
+  "snapshot": {
+    "commit": "08c8657f02291e11b6f6b63e0e16014f8e748518",
+    "files": [
+      [
+        ".gitattributes",
+        1594
+      ],
+      [
+        "LICENSE",
+        1084
+      ],
+      [
+        "README.md",
+        5231
+      ],
+      [
+        "chat_template.jinja",
+        16722
+      ],
+      [
+        "config.json",
+        3311
+      ],
+      [
+        "encoding/README.md",
+        12164
+      ],
+      [
+        "encoding/encoding.py",
+        37962
+      ],
+      [
+        "encoding/test_encoding.py",
+        22449
+      ],
+      [
+        "encoding/tests/test_input_1.json",
+        2761
+      ],
+      [
+        "encoding/tests/test_input_2.json",
+        527
+      ],
+      [
+        "encoding/tests/test_input_3.json",
+        2554
+      ],
+      [
+        "encoding/tests/test_input_4.json",
+        712
+      ],
+      [
+        "encoding/tests/test_input_5.json",
+        1143
+      ],
+      [
+        "encoding/tests/test_output_1.txt",
+        2476
+      ],
+      [
+        "encoding/tests/test_output_2.txt",
+        294
+      ],
+      [
+        "encoding/tests/test_output_3.txt",
+        2481
+      ],
+      [
+        "encoding/tests/test_output_4.txt",
+        574
+      ],
+      [
+        "encoding/tests/test_output_5.txt",
+        408
+      ],
+      [
+        "inference/README.md",
+        2029
+      ],
+      [
+        "inference/config.json",
+        1982
+      ],
+      [
+        "inference/convert.py",
+        9458
+      ],
+      [
+        "inference/engram.py",
+        8138
+      ],
+      [
+        "inference/examples/example.txt",
+        332
+      ],
+      [
+        "inference/examples/example_harmony.json",
+        2156
+      ],
+      [
+        "inference/examples/images/carrots.jpeg",
+        212495
+      ],
+      [
+        "inference/examples/images/corn.jpeg",
+        56122
+      ],
+      [
+        "inference/generate.py",
+        8722
+      ],
+      [
+        "inference/image_processor.py",
+        7699
+      ],
+      [
+        "inference/kernel.py",
+        23790
+      ],
+      [
+        "inference/model.py",
+        61669
+      ],
+      [
+        "inference/requirements.txt",
+        98
+      ],
+      [
+        "inference/run.sh",
+        1759
+      ],
+      [
+        "inference/vision.py",
+        4457
+      ],
+      [
+        "model-00001-of-00048.safetensors",
+        970533624
+      ],
+      [
+        "model-00002-of-00048.safetensors",
+        1323858272
+      ],
+      [
+        "model-00003-of-00048.safetensors",
+        7389759032
+      ],
+      [
+        "model-00004-of-00048.safetensors",
+        7389759032
+      ],
+      [
+        "model-00005-of-00048.safetensors",
+        7405953784
+      ],
+      [
+        "model-00006-of-00048.safetensors",
+        7389759032
+      ],
+      [
+        "model-00007-of-00048.safetensors",
+        7389759032
+      ],
+      [
+        "model-00008-of-00048.safetensors",
+        7389759032
+      ],
+      [
+        "model-00009-of-00048.safetensors",
+        7389759032
+      ],
+      [
+        "model-00010-of-00048.safetensors",
+        7389759032
+      ],
+      [
+        "model-00011-of-00048.safetensors",
+        7405953784
+      ],
+      [
+        "model-00012-of-00048.safetensors",
+        7389759032
+      ],
+      [
+        "model-00013-of-00048.safetensors",
+        7389761368
+      ],
+      [
+        "model-00014-of-00048.safetensors",
+        7389761368
+      ],
+      [
+        "model-00015-of-00048.safetensors",
+        7389761368
+      ],
+      [
+        "model-00016-of-00048.safetensors",
+        7389761368
+      ],
+      [
+        "model-00017-of-00048.safetensors",
+        7405956128
+      ],
+      [
+        "model-00018-of-00048.safetensors",
+        7389761368
+      ],
+      [
+        "model-00019-of-00048.safetensors",
+        7389761368
+      ],
+      [
+        "model-00020-of-00048.safetensors",
+        7389761368
+      ],
+      [
+        "model-00021-of-00048.safetensors",
+        7389761368
+      ],
+      [
+        "model-00022-of-00048.safetensors",
+        7389761368
+      ],
+      [
+        "model-00023-of-00048.safetensors",
+        7400713088
+      ],
+      [
+        "model-00024-of-00048.safetensors",
+        7389761368
+      ],
+      [
+        "model-00025-of-00048.safetensors",
+        7389761368
+      ],
+      [
+        "model-00026-of-00048.safetensors",
+        7389761368
+      ],
+      [
+        "model-00027-of-00048.safetensors",
+        7395337384
+      ],
+      [
+        "model-00028-of-00048.safetensors",
+        7389761368
+      ],
+      [
+        "model-00029-of-00048.safetensors",
+        7389761368
+      ],
+      [
+        "model-00030-of-00048.safetensors",
+        7389761368
+      ],
+      [
+        "model-00031-of-00048.safetensors",
+        7395337384
+      ],
+      [
+        "model-00032-of-00048.safetensors",
+        7389761368
+      ],
+      [
+        "model-00033-of-00048.safetensors",
+        7389761368
+      ],
+      [
+        "model-00034-of-00048.safetensors",
+        7389761368
+      ],
+      [
+        "model-00035-of-00048.safetensors",
+        7395337384
+      ],
+      [
+        "model-00036-of-00048.safetensors",
+        7389761368
+      ],
+      [
+        "model-00037-of-00048.safetensors",
+        7389761368
+      ],
+      [
+        "model-00038-of-00048.safetensors",
+        7389761368
+      ],
+      [
+        "model-00039-of-00048.safetensors",
+        7395337384
+      ],
+      [
+        "model-00040-of-00048.safetensors",
+        7389761368
+      ],
+      [
+        "model-00041-of-00048.safetensors",
+        7389761368
+      ],
+      [
+        "model-00042-of-00048.safetensors",
+        7389761368
+      ],
+      [
+        "model-00043-of-00048.safetensors",
+        1323837624
+      ],
+      [
+        "model-00044-of-00048.safetensors",
+        2652728736
+      ],
+      [
+        "model-00045-of-00048.safetensors",
+        2573998176
+      ],
+      [
+        "model-00046-of-00048.safetensors",
+        2706402896
+      ],
+      [
+        "model-00047-of-00048.safetensors",
+        101535150936
+      ],
+      [
+        "model-00048-of-00048.safetensors",
+        101537926640
+      ],
+      [
+        "model.safetensors.index.json",
+        7470294
+      ],
+      [
+        "tokenizer.json",
+        6367257
+      ],
+      [
+        "tokenizer_config.json",
+        801
+      ]
+    ]
+  },
+  "publication": {
+    "complete": true,
+    "commit": "08c8657f02291e11b6f6b63e0e16014f8e748518"
+  }
+}
